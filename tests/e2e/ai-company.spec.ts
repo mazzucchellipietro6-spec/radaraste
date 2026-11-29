@@ -84,7 +84,7 @@ test('sede, control room, incarico, approvazioni, simulatore e documenti advisor
   // 2. scheda dell'avvocato AI e nuovo incarico (resta in coda: il servizio non è acceso)
   await room.getByRole('button', { name: /^Legal Counsel Agent/ }).click();
   const panel = page.locator('aside[aria-live="polite"]:visible');
-  await expect(panel.getByText('Avvocato aziendale AI')).toBeVisible();
+  await expect(panel.getByText('Contratti, normativa e rischi legali')).toBeVisible();
   await expect(panel.getByText('Da rivedere da un avvocato')).toBeVisible();
   await panel.getByLabel("Titolo dell'incarico").fill(taskTitle);
   await panel.getByLabel('Istruzioni').fill('Prepara una bozza di accordo di commissione con un fornitore di Carrara, con legge applicabile e foro.');
