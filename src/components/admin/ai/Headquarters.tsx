@@ -114,6 +114,11 @@ export default function Headquarters({ initial, isAdmin }: { initial: CompanySta
 
   return (
     <div className="mt-6 space-y-6">
+      {state.system?.paused && (
+        <div role="alert" className="rounded border border-danger bg-danger/10 px-4 py-3 text-[0.92rem]">
+          <strong className="text-danger">Tutti gli agenti sono sospesi.</strong> {state.system.reason ? `Motivo: ${state.system.reason}.` : ''} Nessun incarico viene eseguito finché l'amministratore non li riprende dalla control room.
+        </div>
+      )}
       {!connected && (
         <div role="status" className="rounded border border-brass/40 bg-marble px-4 py-3 text-[0.92rem]">
           <strong>Gli agenti non sono collegati.</strong>{' '}
@@ -163,7 +168,7 @@ export default function Headquarters({ initial, isAdmin }: { initial: CompanySta
         </aside>
       )}
 
-      <ControlRoom state={state} live={live} onSelect={showAgent} onOpenTask={setTask} />
+      <ControlRoom state={state} live={live} onSelect={showAgent} onOpenTask={setTask} onChanged={refresh} />
       {task && <TaskDetail id={task} onClose={() => setTask(null)} onOpenTask={setTask} onChanged={refresh} agents={state.agents} />}
     </div>
   );

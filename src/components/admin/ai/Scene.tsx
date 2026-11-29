@@ -8,23 +8,23 @@ import { Html, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { ACTIVITY_LABEL, STATUS_COLOR, STATUS_LABEL, type AgentView, type CompanyState } from './types';
 
-// Disposizione dei reparti: due file da tre zone
+// Disposizione delle divisioni: due file da tre zone, la direzione dell'AI CEO al centro in fondo
 const ZONES: Record<string, { x: number; z: number; tint: string; glass?: boolean }> = {
-  advisory: { x: -10.5, z: -4.6, tint: '#e9e2d4', glass: true },
-  direzione: { x: 0, z: -4.6, tint: '#e4dccb', glass: true },
-  prodotto: { x: 10.5, z: -4.6, tint: '#ece7dd' },
-  vendite: { x: -10.5, z: 4.6, tint: '#ece7dd' },
+  procurement: { x: -10.5, z: -4.6, tint: '#ece7dd' },
+  executive: { x: 0, z: -4.6, tint: '#e4dccb', glass: true },
+  finance: { x: 10.5, z: -4.6, tint: '#e9e2d4', glass: true },
+  sales: { x: -10.5, z: 4.6, tint: '#ece7dd' },
   marketing: { x: 0, z: 4.6, tint: '#efeae1' },
-  operazioni: { x: 10.5, z: 4.6, tint: '#ece7dd' },
+  operations: { x: 10.5, z: 4.6, tint: '#ece7dd' },
 };
-// Su schermi verticali (telefono) i reparti si dispongono su due colonne e tre file
+// Su schermi verticali (telefono) le divisioni si dispongono su due colonne e tre file
 const ZONES_PORTRAIT: Record<string, { x: number; z: number; tint: string; glass?: boolean }> = {
-  direzione: { ...ZONES.direzione, x: -5.0, z: -9.0 },
-  advisory: { ...ZONES.advisory, x: 5.0, z: -9.0 },
-  vendite: { ...ZONES.vendite, x: -5.0, z: 0 },
+  executive: { ...ZONES.executive, x: -5.0, z: -9.0 },
+  finance: { ...ZONES.finance, x: 5.0, z: -9.0 },
+  sales: { ...ZONES.sales, x: -5.0, z: 0 },
   marketing: { ...ZONES.marketing, x: 5.0, z: 0 },
-  prodotto: { ...ZONES.prodotto, x: -5.0, z: 9.0 },
-  operazioni: { ...ZONES.operazioni, x: 5.0, z: 9.0 },
+  procurement: { ...ZONES.procurement, x: -5.0, z: 9.0 },
+  operations: { ...ZONES.operations, x: 5.0, z: 9.0 },
 };
 const zonesFor = (portrait: boolean) => (portrait ? ZONES_PORTRAIT : ZONES);
 const ZONE_W = 9.2;
@@ -32,12 +32,12 @@ const ZONE_D = 7.4;
 
 // Colori degli abiti per reparto, tonalità della pelle e dei capelli
 const CLOTHES: Record<string, string[]> = {
-  direzione: ['#1f2a36', '#2b2b30', '#38302a'],
-  advisory: ['#3b3f4a', '#4a3b33', '#2f3d3a', '#443848', '#2d3545'],
-  vendite: ['#7a5e36', '#5d6b7a', '#6e4f3c', '#4f5f52', '#7b6a55'],
+  executive: ['#1f2a36', '#2b2b30', '#38302a'],
+  finance: ['#3b3f4a', '#4a3b33', '#2f3d3a', '#443848', '#2d3545', '#36404a'],
+  sales: ['#7a5e36', '#5d6b7a', '#6e4f3c', '#4f5f52', '#7b6a55'],
   marketing: ['#8a4f4a', '#5f5a7a', '#a07a4f', '#4f6f7a'],
-  prodotto: ['#5c6b5a', '#6a5d4f', '#4f5c6b', '#7a6f5c'],
-  operazioni: ['#4a5560', '#5a4a3f', '#3f5a52'],
+  procurement: ['#5c6b5a', '#6a5d4f', '#4f5c6b', '#7a6f5c', '#5a5f4c'],
+  operations: ['#4a5560', '#5a4a3f', '#3f5a52', '#55504a'],
 };
 const SKIN = ['#f1d3bd', '#e0b896', '#c99a76', '#a87555', '#8a5a3c', '#f5dccb', '#d6a988'];
 const HAIR = ['#2a1d14', '#4a3222', '#1b1714', '#7a5a3a', '#b9a58a', '#3a2a20', '#6b6460'];
@@ -233,7 +233,7 @@ function Chair() {
 function Person({ agent, reduced }: { agent: AgentView; reduced: boolean }) {
   const seed = seedOf(agent.id);
   const offline = agent.status === 'offline' || agent.status === 'disabled';
-  const outfit = (CLOTHES[agent.department] ?? CLOTHES.vendite)[seed % (CLOTHES[agent.department]?.length ?? 1)];
+  const outfit = (CLOTHES[agent.division] ?? CLOTHES.sales)[seed % (CLOTHES[agent.division]?.length ?? CLOTHES.sales.length)];
   const skin = SKIN[seed % SKIN.length];
   const hair = HAIR[(seed >> 3) % HAIR.length];
   const longHair = (seed >> 5) % 2 === 0;
@@ -483,13 +483,13 @@ function deskSlots(n: number): [number, number][] {
 export function positionsFor(agents: AgentView[], portrait = false): Record<string, [number, number, number]> {
   const pos: Record<string, [number, number, number]> = {};
   const byDept: Record<string, AgentView[]> = {};
-  for (const a of agents) (byDept[a.department] ??= []).push(a);
+  for (const a of agents) (byDept[a.division] ??= []).push(a);
   for (const [dept, list] of Object.entries(byDept)) {
     const z = zonesFor(portrait)[dept] ?? { x: 0, z: 12 };
     const sorted = [...list].sort((a, b) => (a.id === '01-ai-ceo' ? -1 : b.id === '01-ai-ceo' ? 1 : a.id.localeCompare(b.id)));
     // il CEO al centro della direzione
     const slots = deskSlots(sorted.length);
-    if (dept === 'direzione' && sorted.length >= 2) [slots[0], slots[1]] = [slots[1], slots[0]];
+    if (dept === 'executive' && sorted.length >= 2) [slots[0], slots[1]] = [slots[1], slots[0]];
     sorted.forEach((a, i) => (pos[a.id] = [z.x + slots[i][0], 0, z.z + slots[i][1]]));
   }
   return pos;
@@ -550,7 +550,7 @@ function Office({ state, selected, onSelect, portal }: { state: CompanyState; se
   const reduced = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const counts = useMemo(() => {
     const c: Record<string, number> = {};
-    for (const a of state.agents) c[a.department] = (c[a.department] ?? 0) + 1;
+    for (const a of state.agents) c[a.division] = (c[a.division] ?? 0) + 1;
     return c;
   }, [state.agents]);
   return (

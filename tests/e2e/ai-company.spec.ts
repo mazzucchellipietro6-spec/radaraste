@@ -17,14 +17,14 @@ let sql: postgres.Sql;
 async function syncAgents() {
   // stesso registro che usa il servizio agenti all'avvio (python -m wc_agents sync)
   const reg = JSON.parse(readFileSync('agents/config/agent-registry.json', 'utf8')) as {
-    id: string; name: string; department: string; team?: string; title: string; effort: string; monthly_budget_usd: number;
+    id: string; name: string; department: string; division: string; team?: string; title: string; effort: string; monthly_budget_usd: number;
     daily_task_limit: number; tools: string[]; can_delegate_to: string[]; objectives: string[]; kpis: string[];
   }[];
   for (const a of reg) {
-    await sql`insert into public.ai_agents (id, name, department, team, title, model, effort, monthly_budget_usd, daily_task_limit, tools, can_delegate_to, objectives, kpis)
-      values (${a.id}, ${a.name}, ${a.department}, ${a.team ?? null}, ${a.title}, 'claude-opus-5-5', ${a.effort}, ${a.monthly_budget_usd}, ${a.daily_task_limit},
+    await sql`insert into public.ai_agents (id, name, department, division, team, title, model, effort, monthly_budget_usd, daily_task_limit, tools, can_delegate_to, objectives, kpis)
+      values (${a.id}, ${a.name}, ${a.department}, ${a.division}, ${a.team ?? null}, ${a.title}, 'claude-opus-5-5', ${a.effort}, ${a.monthly_budget_usd}, ${a.daily_task_limit},
               ${a.tools}, ${a.can_delegate_to}, ${a.objectives}, ${sql.json(a.kpis)})
-      on conflict (id) do update set name = excluded.name, department = excluded.department, team = excluded.team, title = excluded.title,
+      on conflict (id) do update set name = excluded.name, department = excluded.department, division = excluded.division, team = excluded.team, title = excluded.title,
         tools = excluded.tools, can_delegate_to = excluded.can_delegate_to, objectives = excluded.objectives, kpis = excluded.kpis, enabled = true`;
   }
   return reg.length;
@@ -72,8 +72,10 @@ test('sede, control room, incarico, approvazioni, simulatore e documenti advisor
   await expect(page.locator('h1')).toHaveText("Sede dell'azienda AI");
   await expect(page.getByText('Gli agenti non sono collegati.')).toBeVisible();
   const room = page.getByRole('region', { name: 'Control room' });
-  await expect(room.getByText('Executive & Professional Advisory')).toBeVisible();
-  for (const n of ['AI CEO', 'Operations Manager', 'Business Process Engineer', 'Business Analyst', 'Legal Counsel Agent', 'Tax & Accounting Advisor']) {
+  for (const d of ['Procurement e fornitori', 'Marketing e pubblicità', 'Vendite e Luxury Concierge', 'Booking e Operations', 'Finance e Tecnologia']) {
+    await expect(room.getByText(d, { exact: true })).toBeVisible();
+  }
+  for (const n of ['AI CEO', 'Luxury Concierge', 'Operations Manager', 'Business Process Engineer', 'Business Analyst', 'Legal Counsel Agent', 'Tax & Accounting Advisor']) {
     await expect(room.getByRole('button', { name: new RegExp(`^${n.replace(/[&]/g, '\\$&')}`) })).toBeVisible();
   }
   await expect(room.getByText('Non collegato')).toHaveCount(25);
@@ -126,6 +128,25 @@ test('sede, control room, incarico, approvazioni, simulatore e documenti advisor
   expect(d.status).toBe('approved');
   expect(d.decided_by).toBeTruthy();
 
+  // 4b. kill switch: la sospensione di tutti gli agenti richiede un motivo, è registrata e si annulla
+  await page.goto('/admin/ai/');
+  const cr = page.getByRole('region', { name: 'Control room' });
+  for (const t of ['Clienti e lead', 'Fornitori e partner', 'Prenotazioni', 'Preventivi', 'Campagne pubblicitarie', "Report dell'AI CEO", 'Sicurezza', 'Avvisi per te', 'Costi AI']) {
+    await expect(cr.getByText(t, { exact: true })).toBeVisible();
+  }
+  await expect(cr.getByRole('button', { name: 'Sospendi tutto' })).toBeDisabled();
+  await cr.getByLabel('Motivo della sospensione').fill('Prova del blocco di emergenza');
+  await cr.getByRole('button', { name: 'Sospendi tutto' }).click();
+  await expect(page.getByText('Tutti gli agenti sono sospesi.')).toBeVisible();
+  const [paused] = await sql`select value from public.ai_settings where key = 'system_status'`;
+  expect(paused.value.paused).toBe(true);
+  const [ev] = await sql`select kind, severity from public.security_events where kind = 'kill_switch' order by id desc limit 1`;
+  expect(ev.kind).toBe('kill_switch');
+  await cr.getByRole('button', { name: 'Riprendi gli agenti' }).click();
+  await expect(page.getByText('Tutti gli agenti sono sospesi.')).toHaveCount(0);
+  const [resumed] = await sql`select value from public.ai_settings where key = 'system_status'`;
+  expect(resumed.value.paused).toBe(false);
+
   // 5. simulatore prezzi: stessi risultati del servizio agenti (caso CIF dei test condivisi)
   await page.goto('/admin/ai/pricing/');
   const fill = async (label: string, v: string, status = 'stimato') => {
@@ -145,7 +166,7 @@ test('sede, control room, incarico, approvazioni, simulatore e documenti advisor
   await expect(page.getByText('Qualità del risultato:')).toContainText('stimato');
 
   // 6. documenti advisory e nuove sezioni commerciali
-  for (const s of ['advisoryDocs/', 'leads/', 'opportunities/', 'crmActivities/', 'marketAnalyses/', 'marketingAssets/', 'purchaseOrders/', 'certifications/', 'aiSchedules/', 'suppression/', 'pricingSims/']) {
+  for (const s of ['advisoryDocs/', 'leads/', 'opportunities/', 'crmActivities/', 'marketAnalyses/', 'marketingAssets/', 'purchaseOrders/', 'certifications/', 'aiSchedules/', 'suppression/', 'pricingSims/', 'offers/', 'services/', 'itineraries/', 'campaigns/', 'dailyReports/', 'ownerAlerts/']) {
     const res = await page.goto(`/admin/${s}`);
     expect(res?.status(), s).toBe(200);
   }

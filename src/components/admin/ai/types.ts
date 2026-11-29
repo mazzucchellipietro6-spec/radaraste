@@ -5,6 +5,7 @@ export interface AgentView {
   id: string;
   name: string;
   department: string;
+  division: string;
   team: string | null;
   title: string;
   enabled: boolean;
@@ -46,7 +47,29 @@ export interface CompanyState {
   finance: { resale: number; commissions: number; gmv: number; cashIn: number; total: number; target: number; gap: number } | null;
   departments: { id: string; label: string }[];
   wsUrl: string | null;
+  system: { paused: boolean; reason: string | null };
+  business: {
+    leads: { total: number; new7d: number; qualified: number; requestsOpen: number };
+    suppliers: { active: number; unverified: number; partnersActive: number; partnersToVerify: number; offersOpen: number };
+    bookings: { toConfirm: number; confirmedUpcoming: number; next: { reference: string; item_title: string | null; preferred_date: string | null; participants: number | null; status: string }[] };
+    quotes: { draft: number; sent: number; sentValue: number; acceptedMonth: number };
+    campaigns: { pending: number; running: number; budget: number };
+    money: { toursRevenue: number; partnerCosts: number; toursMargin: number; purchaseOrders: number; aiCostUsd: number } | null;
+  };
+  security: { open: Record<string, number>; latest: { id: number; at: string; kind: string; severity: string; source: string; actor: string | null; message: string; resolved: boolean }[]; auditOk: boolean | null } | null;
+  alerts: { id: string; at: string; severity: string; title: string; body: string; agent_id: string | null; status: string }[] | null;
+  reports: { date: string; narrative: string | null; metrics: Record<string, unknown> }[];
+  isAdmin: boolean;
 }
+
+export const DIVISION_LABEL: Record<string, string> = {
+  executive: 'Direzione · AI CEO',
+  procurement: 'Procurement e fornitori',
+  marketing: 'Marketing e pubblicità',
+  sales: 'Vendite e Luxury Concierge',
+  operations: 'Booking e Operations',
+  finance: 'Finance e Tecnologia',
+};
 
 export const STATUS_LABEL: Record<AgentStatus, string> = {
   offline: 'Non collegato',

@@ -10,13 +10,14 @@ import type { CurrentUser, Profile } from './auth';
 type Tx = postgres.TransactionSql;
 type Row = Record<string, unknown>;
 
+/** Le cinque divisioni operative più la direzione dell'AI CEO (colonna ai_agents.division). */
 export const DEPARTMENTS: { id: string; label: string }[] = [
-  { id: 'direzione', label: 'Direzione' },
-  { id: 'advisory', label: 'Executive & Professional Advisory' },
-  { id: 'vendite', label: 'Vendite' },
-  { id: 'marketing', label: 'Marketing' },
-  { id: 'prodotto', label: 'Prodotto e fornitori' },
-  { id: 'operazioni', label: 'Operazioni e logistica' },
+  { id: 'procurement', label: 'Procurement e fornitori' },
+  { id: 'executive', label: 'Direzione · AI CEO' },
+  { id: 'finance', label: 'Finance e Tecnologia' },
+  { id: 'sales', label: 'Vendite e Luxury Concierge' },
+  { id: 'marketing', label: 'Marketing e pubblicità' },
+  { id: 'operations', label: 'Booking e Operations' },
 ];
 
 export type AgentStatus = 'offline' | 'disabled' | 'working' | 'waiting' | 'queued' | 'completed' | 'failed' | 'blocked' | 'idle';
@@ -76,6 +77,15 @@ export const KPI_LABEL: Record<string, string> = {
   legal_reviews_pending: 'Da rivedere da un avvocato',
   tax_docs_30d: 'Analisi fiscali (30 gg)',
   tax_reviews_pending: 'Da rivedere da un commercialista',
+  campaigns_prepared_30d: 'Campagne preparate (30 gg)',
+  offers_recorded_30d: 'Offerte dei fornitori registrate (30 gg)',
+  partners_found_30d: 'Partner trovati (30 gg)',
+  services_active: 'Servizi in vendita',
+  requests_open: 'Richieste dei clienti aperte',
+  itineraries_30d: 'Itinerari preparati (30 gg)',
+  bookings_to_confirm: 'Prenotazioni da confermare',
+  owner_alerts_open: 'Avvisi al proprietario aperti',
+  security_open: 'Eventi di sicurezza aperti',
 };
 
 const FINANCE_KPIS = new Set(['revenue_month', 'pipeline_value']);
@@ -104,7 +114,13 @@ async function kpiValues(tx: Tx): Promise<{ global: Record<string, number | null
       (select count(*) from public.orders where status not in ('delivered', 'cancelled')) as orders_open,
       (select round(avg(extract(epoch from (now() - created_at)) / 3600)::numeric, 1) from public.approvals where status = 'pending') as approvals_waiting_hours,
       (select count(*) from public.advisory_documents where category = 'legal' and review_status in ('required', 'in_review', 'changes_requested')) as legal_reviews_pending,
-      (select count(*) from public.advisory_documents where category = 'tax' and review_status in ('required', 'in_review', 'changes_requested')) as tax_reviews_pending`
+      (select count(*) from public.advisory_documents where category = 'tax' and review_status in ('required', 'in_review', 'changes_requested')) as tax_reviews_pending,
+      (select count(*) from public.tour_partners where created_at > now() - interval '30 days' and notes like '%Trovato da %') as partners_found_30d,
+      (select count(*) from public.service_catalog where status = 'active') as services_active,
+      (select count(*) from public.requests where status in ('new', 'in_progress', 'waiting_customer')) as requests_open,
+      (select count(*) from public.bookings where status in ('requested', 'checking')) as bookings_to_confirm,
+      (select count(*) from public.owner_alerts where status = 'open') as owner_alerts_open,
+      (select count(*) from public.security_events where not resolved) as security_open`
   )[0];
   const per = await tx<Row[]>`
     select a.id,
@@ -125,7 +141,10 @@ async function kpiValues(tx: Tx): Promise<{ global: Record<string, number | null
       (select count(*) from public.advisory_documents d where d.created_by_agent = a.id and d.kind = 'business_report' and d.created_at > now() - interval '30 days') as reports_30d,
       (select count(*) from public.advisory_documents d where d.created_by_agent = a.id and d.kind = 'forecast' and d.created_at > now() - interval '30 days') as forecasts_30d,
       (select count(*) from public.advisory_documents d where d.created_by_agent = a.id and d.category = 'legal' and d.created_at > now() - interval '30 days') as legal_docs_30d,
-      (select count(*) from public.advisory_documents d where d.created_by_agent = a.id and d.category = 'tax' and d.created_at > now() - interval '30 days') as tax_docs_30d
+      (select count(*) from public.advisory_documents d where d.created_by_agent = a.id and d.category = 'tax' and d.created_at > now() - interval '30 days') as tax_docs_30d,
+      (select count(*) from public.campaigns c where c.created_by_agent = a.id and c.created_at > now() - interval '30 days') as campaigns_prepared_30d,
+      (select count(*) from public.supplier_offers o where o.created_by_agent = a.id and o.created_at > now() - interval '30 days') as offers_recorded_30d,
+      (select count(*) from public.itineraries i where i.created_by_agent = a.id and i.created_at > now() - interval '30 days') as itineraries_30d
     from public.ai_agents a`;
   const global: Record<string, number | null> = {};
   for (const [k, v] of Object.entries(g ?? {})) global[k] = num(v);
@@ -169,6 +188,24 @@ export interface CompanyState {
   finance: Awaited<ReturnType<typeof financeMonth>> | null;
   departments: typeof DEPARTMENTS;
   wsUrl: string | null;
+  system: { paused: boolean; reason: string | null };
+  business: BusinessView;
+  security: { open: Record<string, number>; latest: SecurityRow[]; auditOk: boolean | null } | null;
+  alerts: AlertRow[] | null;
+  reports: { date: string; narrative: string | null; metrics: Row }[];
+  isAdmin: boolean;
+}
+
+export interface SecurityRow { id: number; at: string; kind: string; severity: string; source: string; actor: string | null; message: string; resolved: boolean }
+export interface AlertRow { id: string; at: string; severity: string; title: string; body: string; agent_id: string | null; status: string }
+
+export interface BusinessView {
+  leads: { total: number; new7d: number; qualified: number; requestsOpen: number };
+  suppliers: { active: number; unverified: number; partnersActive: number; partnersToVerify: number; offersOpen: number };
+  bookings: { toConfirm: number; confirmedUpcoming: number; next: { reference: string; item_title: string | null; preferred_date: string | null; participants: number | null; status: string }[] };
+  quotes: { draft: number; sent: number; sentValue: number; acceptedMonth: number };
+  campaigns: { pending: number; running: number; budget: number };
+  money: { toursRevenue: number; partnerCosts: number; toursMargin: number; purchaseOrders: number; aiCostUsd: number } | null;
 }
 
 export interface EventRow {
@@ -188,6 +225,7 @@ export interface AgentView {
   id: string;
   name: string;
   department: string;
+  division: string;
   team: string | null;
   title: string;
   enabled: boolean;
@@ -244,6 +282,7 @@ export async function companyState(user: CurrentUser, profile: Profile): Promise
         id: String(a.id),
         name: String(a.name),
         department: String(a.department),
+        division: String(a.division ?? 'executive'),
         team: (a.team as string) ?? null,
         title: String(a.title),
         enabled: !!a.enabled && a.autonomy !== 'disabled',
@@ -286,6 +325,57 @@ export async function companyState(user: CurrentUser, profile: Profile): Promise
                       from public.ai_usage where at >= date_trunc('month', now())`
     )[0];
     const pending = await tx<{ n: number }[]>`select count(*)::int as n from public.approvals where status = 'pending'`;
+    const sys = (await tx<Row[]>`select value from public.ai_settings where key = 'system_status'`)[0]?.value as { paused?: boolean; reason?: string | null } | undefined;
+    const b = (
+      await tx<Row[]>`select
+        (select count(*) from public.leads)::int as leads_total,
+        (select count(*) from public.leads where created_at > now() - interval '7 days')::int as leads_7d,
+        (select count(*) from public.leads where qualification = 'qualified')::int as leads_qualified,
+        (select count(*) from public.requests where status in ('new', 'in_progress', 'waiting_customer'))::int as requests_open,
+        (select count(*) from public.suppliers where active)::int as suppliers_active,
+        (select count(*) from public.suppliers where active and verification_status = 'unverified')::int as suppliers_unverified,
+        (select count(*) from public.tour_partners where active)::int as partners_active,
+        (select count(*) from public.tour_partners where active and verified_at is null)::int as partners_to_verify,
+        (select count(*) from public.supplier_offers where status in ('received', 'analyzed', 'pending_approval'))::int as offers_open,
+        (select count(*) from public.bookings where status in ('requested', 'checking'))::int as to_confirm,
+        (select count(*) from public.bookings where status in ('confirmed', 'awaiting_payment', 'paid') and (preferred_date is null or preferred_date >= current_date))::int as upcoming,
+        (select count(*) from public.quotes where status = 'draft')::int as quotes_draft,
+        (select count(*) from public.quotes where status = 'sent')::int as quotes_sent,
+        (select coalesce(sum(total), 0) from public.quotes where status = 'sent' and currency = 'EUR') as quotes_sent_value,
+        (select count(*) from public.quotes where status = 'accepted' and updated_at >= date_trunc('month', now()))::int as quotes_accepted_month,
+        (select count(*) from public.campaigns where status = 'pending_approval')::int as campaigns_pending,
+        (select count(*) from public.campaigns where status in ('approved', 'active'))::int as campaigns_running,
+        (select coalesce(sum(budget_total), 0) from public.campaigns where status in ('approved', 'active')) as campaigns_budget`
+    )[0];
+    const next = await tx<Row[]>`select reference, item_title, preferred_date::text as preferred_date, participants, status from public.bookings
+      where status in ('requested', 'checking', 'confirmed', 'awaiting_payment', 'paid') and (preferred_date is null or preferred_date >= current_date)
+      order by preferred_date nulls last, created_at limit 5`;
+    let money: BusinessView['money'] = null;
+    if (finance) {
+      const m = (
+        await tx<Row[]>`select
+          coalesce(sum(b.price) filter (where b.status in ('confirmed', 'awaiting_payment', 'paid', 'completed') and b.currency = 'EUR'), 0) as revenue,
+          coalesce(sum(bi.partner_cost) filter (where b.status in ('confirmed', 'awaiting_payment', 'paid', 'completed')), 0) as cost,
+          (select coalesce(sum(total), 0) from public.purchase_orders where status in ('approved', 'sent', 'confirmed') and created_at >= date_trunc('month', now())) as po
+        from public.bookings b left join public.booking_internal bi on bi.booking_id = b.id where b.created_at >= date_trunc('month', now())`
+      )[0];
+      money = { toursRevenue: Number(m.revenue), partnerCosts: Number(m.cost), toursMargin: Number(m.revenue) - Number(m.cost), purchaseOrders: Number(m.po), aiCostUsd: Number(costs?.month ?? 0) };
+    }
+    const isAdmin = profile.role === 'admin';
+    let security: CompanyState['security'] = null;
+    let alerts: AlertRow[] | null = null;
+    if (isAdmin) {
+      const open = await tx<Row[]>`select severity, count(*)::int as n from public.security_events where not resolved group by severity`;
+      const latest = await tx<Row[]>`select id, at, kind, severity, source, actor, message, resolved from public.security_events order by id desc limit 12`;
+      const chain = (await tx<Row[]>`select ok from public.audit_verify()`)[0];
+      security = { open: Object.fromEntries(open.map((r) => [String(r.severity), Number(r.n)])),
+        latest: latest.map((r) => ({ id: Number(r.id), at: iso(r.at)!, kind: String(r.kind), severity: String(r.severity), source: String(r.source), actor: (r.actor as string | null) ?? null, message: String(r.message), resolved: Boolean(r.resolved) })), auditOk: chain ? Boolean(chain.ok) : null };
+      alerts = (await tx<Row[]>`select id, at, severity, title, body, agent_id, status from public.owner_alerts where status <> 'closed' order by at desc limit 10`)
+        .map((r) => ({ id: String(r.id), at: iso(r.at)!, severity: String(r.severity), title: String(r.title), body: String(r.body), agent_id: (r.agent_id as string | null) ?? null, status: String(r.status) }));
+    }
+    const reports = (await tx<Row[]>`select report_date::text as report_date, narrative, metrics from public.daily_reports order by report_date desc limit 3`).map((r) => ({
+      date: String(r.report_date), narrative: (r.narrative as string) ?? null, metrics: (r.metrics as Row) ?? {},
+    }));
     return {
       generatedAt: new Date().toISOString(),
       runtime: { online, llmConfigured: llm, workers: rt.length, lastSeen: rt[0] ? iso(rt[0].last_seen) : null, version: rt[0] ? String(rt[0].version ?? '') : null },
@@ -297,6 +387,19 @@ export async function companyState(user: CurrentUser, profile: Profile): Promise
       finance: fin,
       departments: DEPARTMENTS,
       wsUrl: wsBase(),
+      system: { paused: !!sys?.paused, reason: sys?.reason ?? null },
+      business: {
+        leads: { total: b.leads_total as number, new7d: b.leads_7d as number, qualified: b.leads_qualified as number, requestsOpen: b.requests_open as number },
+        suppliers: { active: b.suppliers_active as number, unverified: b.suppliers_unverified as number, partnersActive: b.partners_active as number, partnersToVerify: b.partners_to_verify as number, offersOpen: b.offers_open as number },
+        bookings: { toConfirm: b.to_confirm as number, confirmedUpcoming: b.upcoming as number, next: next.map((r) => ({ reference: String(r.reference), item_title: (r.item_title as string | null) ?? null, preferred_date: (r.preferred_date as string | null) ?? null, participants: (r.participants as number | null) ?? null, status: String(r.status) })) },
+        quotes: { draft: b.quotes_draft as number, sent: b.quotes_sent as number, sentValue: Number(b.quotes_sent_value), acceptedMonth: b.quotes_accepted_month as number },
+        campaigns: { pending: b.campaigns_pending as number, running: b.campaigns_running as number, budget: Number(b.campaigns_budget) },
+        money,
+      },
+      security,
+      alerts,
+      reports,
+      isAdmin,
     };
   });
 }
@@ -372,6 +475,27 @@ export async function updateAgent(user: CurrentUser, id: string, b: { enabled?: 
       where id = ${id} returning id`;
     return r.length > 0;
   });
+}
+
+/** Sospensione immediata di tutti gli agenti (kill switch) o ripresa. Solo l'amministratore (RLS su ai_settings). */
+export async function setSystemPaused(user: CurrentUser, paused: boolean, reason: string) {
+  return withUser(user.claims, async (tx) => {
+    const value = { paused, reason: paused ? reason : null, by: user.id, at: new Date().toISOString() };
+    const r = await tx`insert into public.ai_settings (key, value) values ('system_status', ${tx.json(value)})
+      on conflict (key) do update set value = excluded.value returning key`;
+    return r.length > 0;
+  });
+}
+
+/** Segna come gestito un evento di sicurezza (solo amministratore, RLS). */
+export async function resolveSecurityEvent(user: CurrentUser, id: number) {
+  return withUser(user.claims, async (tx) => (await tx`update public.security_events set resolved = true where id = ${id} returning id`).length > 0);
+}
+
+/** Aggiorna lo stato di un avviso al proprietario (visto/chiuso). */
+export async function updateOwnerAlert(user: CurrentUser, id: string, status: 'seen' | 'closed') {
+  return withUser(user.claims, async (tx) =>
+    (await tx`update public.owner_alerts set status = ${status}, seen_by = ${user.id}, seen_at = now() where id = ${id} returning id`).length > 0);
 }
 
 /** Indirizzo WebSocket del servizio agenti, se pubblicato (AGENTS_PUBLIC_URL) e protetto (AGENTS_WS_SECRET). */

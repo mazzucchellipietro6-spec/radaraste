@@ -2,7 +2,7 @@
 // Scheda del dipendente selezionato: ruolo, stato, attività, KPI, obiettivi, nuovo incarico,
 // storico delle operazioni, memoria, note ricevute e (per l'amministratore) impostazioni.
 import { useEffect, useState } from 'react';
-import { ACTIVITY_LABEL, DATA_STATUS, STATUS_COLOR, STATUS_LABEL, TASK_STATUS, api, since, usd, when, type AgentView } from './types';
+import { ACTIVITY_LABEL, DATA_STATUS, DIVISION_LABEL, STATUS_COLOR, STATUS_LABEL, TASK_STATUS, api, since, usd, when, type AgentView } from './types';
 
 interface Detail {
   agent: Record<string, unknown>;
@@ -62,6 +62,20 @@ export default function AgentPanel({ agent, connected, isAdmin, onOpenTask, onCl
     }
   }
 
+  async function toggleEnabled() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await api(`/api/admin/ai/agents/${agent.id}`, { method: 'POST', body: JSON.stringify({ enabled: !agent.enabled }) });
+      setMsg(agent.enabled ? 'Agente sospeso: non prende nuovi incarichi e quello in corso si ferma al passo successivo.' : 'Agente riattivato.');
+      onChanged();
+    } catch (err) {
+      setMsg((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -85,11 +99,18 @@ export default function AgentPanel({ agent, connected, isAdmin, onOpenTask, onCl
       <header className="border-b border-stone p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[0.7rem] uppercase tracking-[0.2em] text-brass-deep">{agent.team ?? agent.department}</p>
+            <p className="text-[0.7rem] uppercase tracking-[0.2em] text-brass-deep">{DIVISION_LABEL[agent.division] ?? agent.team ?? agent.department}</p>
             <h2 className="font-display text-2xl leading-tight">{agent.name}</h2>
             <p className="text-[0.88rem] text-ash">{agent.title}</p>
           </div>
-          <button type="button" onClick={onClose} className="text-[0.85rem] text-ash underline" aria-label="Chiudi la scheda">Chiudi</button>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <button type="button" onClick={onClose} className="text-[0.85rem] text-ash underline" aria-label="Chiudi la scheda">Chiudi</button>
+            {isAdmin && (
+              <button type="button" disabled={busy} onClick={toggleEnabled} className={`rounded border px-2 py-0.5 text-[0.75rem] ${agent.enabled ? 'border-danger text-danger' : 'border-success text-success'}`}>
+                {agent.enabled ? 'Sospendi agente' : 'Riattiva agente'}
+              </button>
+            )}
+          </div>
         </div>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-ivory px-3 py-1 text-[0.82rem]">
           <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: STATUS_COLOR[agent.status] }} />

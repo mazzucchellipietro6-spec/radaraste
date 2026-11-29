@@ -25,11 +25,11 @@ const scenario: Record<string, { status: string; activity?: string; task?: strin
   '25-tax-accounting-advisor': { status: 'queued', queued: 1 },
   '23-business-analyst': { status: 'completed' },
 };
-type Reg = { id: string; name: string; department: string; team?: string; title: string; effort: string; monthly_budget_usd: number; daily_task_limit: number; objectives: string[]; kpis: string[] };
+type Reg = { id: string; name: string; department: string; division: string; team?: string; title: string; effort: string; monthly_budget_usd: number; daily_task_limit: number; objectives: string[]; kpis: string[] };
 const agents = (registry as Reg[]).map((a) => {
   const sc = scenario[a.id] ?? { status: 'idle' };
   return {
-    id: a.id, name: a.name, department: a.department, team: a.team ?? null, title: a.title, enabled: true, model: 'claude-opus-5-5',
+    id: a.id, name: a.name, department: a.department, division: a.division, team: a.team ?? null, title: a.title, enabled: true, model: 'claude-opus-5-5',
     effort: a.effort, monthlyBudget: a.monthly_budget_usd, dailyLimit: a.daily_task_limit, objectives: a.objectives,
     kpis: a.kpis.filter((k) => k !== 'revenue_month' && k !== 'pipeline_value').map((k) => ({ key: k, label: KPI_LABEL[k] ?? k, value: null })),
     status: sc.status, activity: sc.activity ?? null,
@@ -61,6 +61,28 @@ const state = {
   costs: { today: 0, month: 0, dailyCap: 25 }, approvalsPending: 0,
   finance: { resale: 0, commissions: 0, gmv: 0, cashIn: 0, total: 0, target: 30000, gap: 30000 },
   departments: DEPARTMENTS, wsUrl: null,
+  system: { paused: false, reason: null },
+  // numeri di esempio per mostrare le sezioni della control room: nel pannello vero arrivano dal gestionale
+  business: {
+    leads: { total: 14, new7d: 5, qualified: 6, requestsOpen: 3 },
+    suppliers: { active: 9, unverified: 4, partnersActive: 7, partnersToVerify: 3, offersOpen: 2 },
+    bookings: { toConfirm: 2, confirmedUpcoming: 1, next: [
+      { reference: 'ESEMPIO-B1', item_title: 'Cave di Carrara in fuoristrada (esempio)', preferred_date: '2026-12-12', participants: 4, status: 'requested' },
+      { reference: 'ESEMPIO-B2', item_title: 'Laboratorio di scultura (esempio)', preferred_date: '2026-12-18', participants: 2, status: 'confirmed' },
+    ] },
+    quotes: { draft: 2, sent: 3, sentValue: 18400, acceptedMonth: 1 },
+    campaigns: { pending: 1, running: 0, budget: 0 },
+    money: { toursRevenue: 0, partnerCosts: 0, toursMargin: 0, purchaseOrders: 0, aiCostUsd: 0 },
+  },
+  security: { open: { medium: 1 }, latest: [
+    { id: 2, at: ago(30), kind: 'login_failed', severity: 'medium', source: 'site', actor: 'm***@esempio.it', message: 'Esempio: 5 accessi falliti dallo stesso indirizzo in 10 minuti', resolved: false },
+    { id: 1, at: ago(240), kind: 'prompt_injection', severity: 'high', source: 'agents', actor: '03-lead-generation', message: 'Esempio: istruzioni sospette in una pagina web ignorate dall’agente', resolved: true },
+  ], auditOk: true },
+  alerts: [
+    { id: 'demo-alert', at: ago(20), severity: 'medium', title: 'Esempio: offerta di un nuovo fornitore da valutare', body: 'Esempio di avviso dell’AI CEO: un fornitore propone condizioni vincolanti di 12 mesi; serve la tua decisione.', agent_id: '01-ai-ceo', status: 'open' },
+  ],
+  reports: [{ date: new Date(now).toISOString().slice(0, 10), narrative: 'Esempio di report giornaliero dell’AI CEO: 3 richieste dei clienti aperte, 2 prenotazioni da confermare, 1 campagna in attesa di approvazione. Nessun ricavo registrato: i numeri reali arriveranno dal gestionale.', metrics: {} }],
+  isAdmin: true,
 };
 const children = [
   { id: T.lead, agent_id: '03-lead-generation', title: 'Importatori di marmo negli Emirati Arabi Uniti', status: 'running', result_summary: null, error: null },
