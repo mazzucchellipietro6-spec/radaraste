@@ -30,7 +30,7 @@ account e la vostra approvazione (punto 10). Nessun deploy, acquisto, attivazion
 | Test unitari (`npm run test:unit`) | 17/17 superati |
 | Database (`npm run test:db`): RLS, AI, sicurezza, operazioni | superati |
 | Servizio agenti (`pytest`): runtime, sicurezza, approvazioni, ciclo completo, carico della coda (150 incarichi, 2 worker, nessun doppione) | 67/67 superati |
-| End-to-end Playwright con database (pubblico, flussi, pannello, sicurezza) | vedi ultima riga di questo report |
+| End-to-end Playwright con database (pubblico desktop e mobile, flussi cliente, prenotazione, MFA, Stripe in prova, pannello e Control Room, sicurezza) | 33/33 superati (2 saltati: richiedono chiavi esterne). Un test della home in arabo è fallito una volta per un ricaricamento del server di sviluppo alla prima compilazione; rilanciato 3 volte: 3/3 superati |
 | Migrazioni (`scripts/migrate.mjs`): prova, applicazione, idempotenza, blocco su file modificato | superato |
 | Backup cifrato AES-256-GCM → ripristino su database temporaneo → verifica registro | superato; passphrase errata rifiutata |
 | Controllo segreti | nessun segreto nei file versionati; chiavi finte piantate in una prova: rilevate |
