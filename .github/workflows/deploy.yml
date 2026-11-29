@@ -1,0 +1,157 @@
+# Pubblicazione MANUALE su staging o produzione. Non parte mai da sola: si avvia da GitHub → Actions →
+# "Pubblicazione" → Run workflow. L'ambiente "production" va configurato su GitHub con l'approvazione
+# obbligatoria del proprietario (Settings → Environments → production → Required reviewers): senza la sua
+# approvazione nessun passo di produzione viene eseguito.
+# Segreti per ambiente (Settings → Environments → staging / production → Secrets), mai nel codice:
+#   DATABASE_URL, BACKUP_PASSPHRASE, VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID, FLY_API_TOKEN
+# Variabili per ambiente (Variables): SITE_URL (es. https://staging.whitecarrara.com), AGENTS_URL, FLY_APP
+name: Pubblicazione
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Ambiente
+        type: choice
+        options: [staging, production]
+        default: staging
+      component:
+        description: Cosa pubblicare
+        type: choice
+        options: [tutto, solo-sito, solo-agenti, solo-migrazioni]
+        default: tutto
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Controlli prima della pubblicazione
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run secrets:scan
+      - run: npm run check
+      - run: npm run test:unit
+      - run: node scripts/audit-check.mjs
+
+  database:
+    name: Backup cifrato e migrazioni (${{ inputs.target }})
+    needs: checks
+    if: inputs.component == 'tutto' || inputs.component == 'solo-migrazioni'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Client PostgreSQL 17 (pg_dump almeno della versione del server)
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Configurazione presente
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::manca il segreto DATABASE_URL nell'ambiente ${{ inputs.target }}"; exit 1; }
+          test -n "$BACKUP_PASSPHRASE" || { echo "::error::manca il segreto BACKUP_PASSPHRASE nell'ambiente ${{ inputs.target }}"; exit 1; }
+      - name: Backup cifrato prima delle migrazioni
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          BACKUP_DIR: ${{ runner.temp }}/backups
+        run: node scripts/backup.mjs --require-encryption
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-pre-deploy-${{ inputs.target }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/backups/
+          retention-days: 30
+      - name: Migrazioni (prova, poi applicazione)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          node scripts/migrate.mjs --dry-run
+          node scripts/migrate.mjs
+
+  site:
+    name: Sito su Vercel (${{ inputs.target }})
+    needs: [checks, database]
+    if: always() && needs.checks.result == 'success' && (needs.database.result == 'success' || needs.database.result == 'skipped') && (inputs.component == 'tutto' || inputs.component == 'solo-sito')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 30
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ENV: ${{ inputs.target == 'production' && 'production' || 'preview' }}
+      PROD_FLAG: ${{ inputs.target == 'production' && '--prod' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: test -n "$VERCEL_TOKEN" || { echo "::error::manca il segreto VERCEL_TOKEN nell'ambiente ${{ inputs.target }}"; exit 1; }
+      - run: npm ci --no-audit --no-fund
+      - name: Impostazioni del progetto Vercel (variabili d'ambiente comprese)
+        run: npx --yes vercel@65.12.1 pull --yes --environment=$VERCEL_ENV --token=$VERCEL_TOKEN
+      - name: Build
+        run: npx --yes vercel@65.12.1 build $PROD_FLAG --token=$VERCEL_TOKEN
+      - name: Pubblicazione
+        id: deploy
+        run: echo "url=$(npx --yes vercel@65.12.1 deploy --prebuilt $PROD_FLAG --token=$VERCEL_TOKEN)" >> "$GITHUB_OUTPUT"
+      - name: Verifica dopo la pubblicazione
+        env:
+          URL: ${{ vars.SITE_URL || steps.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/api/health") && [ "$code" = "200" ] && break
+            sleep 10
+          done
+          test "$code" = "200" || { echo "::error::/api/health risponde $code: valuta il ritorno alla versione precedente (Rollback)"; exit 1; }
+          curl -sf -o /dev/null "$URL/it/" && echo "Sito pubblicato e funzionante: $URL"
+
+  agents:
+    name: Servizio agenti su Fly.io (${{ inputs.target }})
+    needs: [checks, database]
+    if: always() && needs.checks.result == 'success' && (needs.database.result == 'success' || needs.database.result == 'skipped') && (inputs.component == 'tutto' || inputs.component == 'solo-agenti')
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 30
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      FLY_APP: ${{ vars.FLY_APP }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          test -n "$FLY_API_TOKEN" || { echo "::error::manca il segreto FLY_API_TOKEN nell'ambiente ${{ inputs.target }}"; exit 1; }
+          test -n "$FLY_APP" || { echo "::error::manca la variabile FLY_APP nell'ambiente ${{ inputs.target }}"; exit 1; }
+      # azione ufficiale di Fly.io (come nella loro documentazione); al primo rilascio riuscito fissare
+      # la versione di flyctl con "with: version: <versione>" per build ripetibili
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - name: Pubblicazione (immagine costruita dai server di Fly.io)
+        run: flyctl deploy . --config agents/fly.toml --dockerfile agents/Dockerfile --app "$FLY_APP" --env APP_ENV=${{ inputs.target }} --remote-only --strategy rolling --wait-timeout 600
+      - name: Verifica dopo la pubblicazione
+        env:
+          URL: ${{ vars.AGENTS_URL }}
+        run: |
+          test -n "$URL" || { echo "::warning::variabile AGENTS_URL assente: verifica saltata"; exit 0; }
+          for i in 1 2 3 4 5 6; do curl -sf "$URL/health" && exit 0; sleep 10; done
+          echo "::error::il servizio agenti non risponde su /health: valuta il ritorno alla versione precedente (Rollback)"; exit 1

@@ -22,3 +22,17 @@ test('il JSON-LD non può chiudere lo script', () => {
   assert.doesNotMatch(out, /<\/script>/i);
   assert.equal(JSON.parse(out).name, '</script><script>alert(1)</script>');
 });
+
+// avvisi di sicurezza di sanitize-html (novembre 2026): SVG/SMIL, textarea, noscript, meta refresh
+test('blocca le varianti XSS degli avvisi di novembre 2026', () => {
+  const cases = [
+    '<svg><animate attributeName="href" values="javascript:alert(1)"/></svg>',
+    '<textarea/><img src=x onerror=alert(1)></textarea/>',
+    '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></noscript>',
+    '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+  ];
+  for (const c of cases) {
+    const out = safeHtml(c);
+    assert.ok(!/onerror|javascript:|<svg|<meta|<script/i.test(out), `${c} -> ${out}`);
+  }
+});

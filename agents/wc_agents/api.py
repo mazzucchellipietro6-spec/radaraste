@@ -24,6 +24,7 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import __version__
@@ -116,15 +117,17 @@ def create_app(settings: Settings | None = None, *, db: Database | None = None, 
             raise HTTPException(401, "Non autorizzato")
 
     @app.get("/health")
-    async def health() -> dict:
+    async def health() -> JSONResponse:
+        # 503 se il database non risponde: i servizi di monitoraggio (uptime) e Fly.io lo vedono come guasto
         ok = True
         try:
             await state["db"].fetchone("select 1 as ok")
         except Exception:
             ok = False
         orch: Orchestrator = state["orch"]
-        return {"ok": ok, "version": __version__, "worker_id": orch.worker_id, "llm_configured": orch.llm is not None,
+        body = {"ok": ok, "version": __version__, "llm_configured": orch.llm is not None,
                 "agents": len(state["agents"]), "running": len(orch.running)}
+        return JSONResponse(body, status_code=200 if ok else 503)
 
     @app.get("/agents", dependencies=[Depends(auth)])
     async def agents() -> dict:

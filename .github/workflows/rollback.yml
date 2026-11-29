@@ -1,0 +1,46 @@
+# Ritorno alla versione precedente (manuale). Sito: ripromuove una pubblicazione Vercel precedente.
+# Agenti: ripubblica un'immagine Fly.io precedente (elenco con: flyctl releases --app <app> --image).
+# Database: le migrazioni sono additive; per tornare indietro sui dati si ripristina un backup (docs/GO-LIVE.md).
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Ambiente
+        type: choice
+        options: [staging, production]
+        default: production
+      site_deployment:
+        description: Sito · URL della pubblicazione Vercel da ripristinare (vuoto = non toccare il sito)
+        type: string
+        required: false
+      agents_image:
+        description: Agenti · immagine Fly.io da ripristinare, es. registry.fly.io/app:deployment-XXXX (vuoto = non toccare)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.target }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sito
+        if: inputs.site_deployment != ''
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx --yes vercel@65.12.1 rollback "${{ inputs.site_deployment }}" --token=$VERCEL_TOKEN --yes
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: inputs.agents_image != ''
+      - name: Agenti
+        if: inputs.agents_image != ''
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --config agents/fly.toml --app "${{ vars.FLY_APP }}" --image "${{ inputs.agents_image }}" --env APP_ENV=${{ inputs.target }} --strategy rolling

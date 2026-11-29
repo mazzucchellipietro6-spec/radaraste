@@ -1,0 +1,12 @@
+{
+  "_note": "Eccezioni ACCETTATE al controllo delle dipendenze di produzione. Ogni voce ha un motivo verificato e una scadenza: dopo la scadenza il controllo torna a fallire e va rivalutata. Vedi docs/AUDIT.md (S4).",
+  "advisories": [
+    {
+      "url": "https://github.com/advisories/GHSA-9wv6-86v2-598j",
+      "package": "path-to-regexp",
+      "via": "@astrojs/vercel > @vercel/routing-utils",
+      "reason": "Usato solo durante il build per generare la configurazione dei redirect di Vercel (dist/lib/redirects.js e hook dell'integrazione): non entra nella funzione eseguita in produzione e non riceve input degli utenti. L'unica correzione proposta è un declassamento di versione maggiore dell'adattatore.",
+      "expires": "2027-02-28"
+    }
+  ]
+}

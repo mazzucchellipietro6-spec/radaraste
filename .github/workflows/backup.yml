@@ -1,0 +1,81 @@
+# Backup notturno CIFRATO del database di produzione e prova di ripristino automatica su un Postgres usa e getta.
+# Usa l'ambiente GitHub "backup" (senza approvazione, solo questi segreti):
+#   DATABASE_URL       connessione in SOLA LETTURA al database di produzione (utente dedicato, vedi docs/GO-LIVE.md)
+#   BACKUP_PASSPHRASE  frase segreta di cifratura (conservatene una copia offline: senza, i backup non si leggono)
+#   facoltativi, per una copia fuori da GitHub (es. Cloudflare R2 o S3 in UE):
+#   BACKUP_S3_ENDPOINT, BACKUP_S3_BUCKET, BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY
+# Se i segreti non ci sono, il flusso si ferma con un avviso e non fa nulla.
+name: Backup notturno
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # ogni notte alle 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: backup
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: restore-test-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      BACKUP_DIR: ${{ github.workspace }}/backups
+    steps:
+      - name: Configurazione presente
+        id: cfg
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::ambiente 'backup' non configurato (DATABASE_URL, BACKUP_PASSPHRASE): nessun backup eseguito"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          node-version: '22'
+      - name: Client PostgreSQL
+        if: steps.cfg.outputs.ready == 'true'
+        # pg_dump deve essere almeno della versione del server (Supabase usa Postgres 15-17): client 17 dal repository PGDG
+        run: |
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+      - name: Backup cifrato (AES-256-GCM)
+        if: steps.cfg.outputs.ready == 'true'
+        run: node scripts/backup.mjs --require-encryption
+      - name: Prova di ripristino su database temporaneo
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          RESTORE_TEST_URL: postgres://postgres:restore-test-only@localhost:5432/postgres
+        run: node scripts/restore-test.mjs
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          name: backup-${{ github.run_id }}
+          path: backups/
+          retention-days: 30
+      - name: Copia fuori da GitHub (facoltativa)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
+        run: |
+          if [ -z "$ENDPOINT" ] || [ -z "$BUCKET" ]; then echo "copia esterna non configurata"; exit 0; fi
+          aws s3 cp backups/ "s3://$BUCKET/white-carrara/" --recursive --endpoint-url "$ENDPOINT"

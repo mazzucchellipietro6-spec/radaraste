@@ -1,0 +1,173 @@
+# Integrazione continua: a ogni push e pull request controlla tipi, test unitari, database (RLS, sicurezza,
+# operazioni), servizio agenti, segreti, dipendenze, build e test end-to-end. Non pubblica nulla.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  PYTHON_VERSION: '3.12'
+
+jobs:
+  site:
+    name: Sito · tipi, unit test, segreti, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Controllo dei segreti nel codice
+        run: npm run secrets:scan
+      - name: Controllo dei tipi
+        run: npm run check
+      - name: Test unitari
+        run: npm run test:unit
+      - name: Build di produzione
+        run: npm run build:only
+        env:
+          PUBLIC_SITE_URL: https://staging.example.invalid
+
+  database:
+    name: Database · migrazioni, RLS, sicurezza, operazioni
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-local
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Schema applicato due volte e test RLS/sicurezza/operazioni
+        run: npm run test:db
+      - name: Registro delle migrazioni (applica, verifica idempotenza)
+        run: |
+          psql "$TEST_DATABASE_URL" -c "create database wc_migrate"
+          psql "postgres://postgres:ci-only-local@localhost:5432/wc_migrate" -q -f supabase/tests/local-auth-stub.sql
+          MIGRATE_DATABASE_URL=postgres://postgres:ci-only-local@localhost:5432/wc_migrate node scripts/migrate.mjs
+          MIGRATE_DATABASE_URL=postgres://postgres:ci-only-local@localhost:5432/wc_migrate node scripts/migrate.mjs
+      - name: Backup cifrato e prova di ripristino
+        env:
+          DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc_migrate
+          BACKUP_DIR: /tmp/wc-backups
+          BACKUP_PASSPHRASE: ci-only-passphrase-not-a-secret-0123456789
+          RESTORE_TEST_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+        run: |
+          node scripts/backup.mjs --require-encryption
+          node scripts/restore-test.mjs
+
+  agents:
+    name: Servizio agenti · pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-local
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: agents
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: agents/requirements.txt
+      - run: pip install -r requirements.txt pytest pytest-asyncio pip-audit
+      - name: Test (runtime, sicurezza, ciclo completo, carico della coda)
+        env:
+          TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+        run: python -m pytest -q
+      - name: Vulnerabilità delle dipendenze Python
+        run: pip-audit -r requirements.txt
+
+  dependencies:
+    name: Vulnerabilità delle dipendenze npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # dipendenze di produzione: nessuna vulnerabilità alta o critica, salvo eccezioni motivate e a scadenza
+      # (security/audit-allowlist.json)
+      - run: node scripts/audit-check.mjs
+      # tutte le dipendenze, strumenti di sviluppo compresi: segnalate ma non bloccanti
+      - run: npm audit --audit-level=high || echo "::warning::vulnerabilità negli strumenti di sviluppo, vedi docs/AUDIT.md"
+
+  e2e:
+    name: Test end-to-end (sito, flussi, pannello, sicurezza)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: [site, database]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only-local
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc
+      TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc
+      PUBLIC_SUPABASE_URL: http://localhost:54330
+      PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-not-a-secret
+      SUPABASE_SERVICE_ROLE_KEY: ci-service-key-not-a-secret
+      ADMIN_EMAILS: admin@example.com
+      EMAIL_OUTBOX_DIR: /tmp/wc-outbox
+      AGENTS_PUBLIC_URL: http://localhost:8787
+      AGENTS_WS_SECRET: ci-ws-secret-not-a-secret
+      E2E_DB: '1'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Database di prova
+        run: |
+          psql "postgres://postgres:ci-only-local@localhost:5432/postgres" -c "create database wc"
+          psql "$DATABASE_URL" -q -f supabase/tests/local-auth-stub.sql
+          MIGRATE_DATABASE_URL="$DATABASE_URL" node scripts/migrate.mjs
+      - name: Playwright
+        run: npx playwright test --trace off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
