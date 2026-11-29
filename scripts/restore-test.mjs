@@ -83,7 +83,9 @@ try {
   // le estensioni (pgcrypto, citext) non sono nello schema public della copia: si ricreano prima delle tabelle
   const dump = readFileSync(plain, 'utf8')
     .replace(/^CREATE SCHEMA public;$/m, 'CREATE SCHEMA public;\nCREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA public;\nCREATE EXTENSION IF NOT EXISTS citext WITH SCHEMA public;')
-    .replace(/(REFERENCES auth\.users\(id\)[^;]*);/g, '$1 NOT VALID;');
+    .replace(/(REFERENCES auth\.users\(id\)[^;]*);/g, '$1 NOT VALID;')
+    // impostazione emessa da pg_dump 17+ e sconosciuta ai server precedenti: innocua da togliere
+    .replace(/^SET transaction_timeout = 0;$/m, '');
   writeFileSync(plain, dump, { mode: 0o600 });
   console.log(`restore-test: copia ${file} decifrata e decompressa (${(dump.length / 1024).toFixed(0)} KB di SQL)`);
 

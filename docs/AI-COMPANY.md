@@ -88,39 +88,43 @@ Scelte tecniche:
 - **Professionisti**: gli agenti legale e fiscale sono assistenti AI, non professionisti abilitati. I loro
   documenti sono bozze con revisione professionale obbligatoria (vincolo anche nel database).
 
-## 4. I 25 agenti
+## 4. I 25 agenti, in 5 divisioni più la direzione
 
-Definizioni in `agents/config/agent-registry.json`, prompt in `agents/config/agents/*.md`, regole comuni in
-`agents/wc_agents/prompts.py`. Strumenti comuni a tutti: `submit_result`, `memory_search`, `memory_save`,
-`send_note`, `request_approval`; chi può delegare ha anche `delegate_task` e `wait_for_delegates`.
+Definizioni in `agents/config/agent-registry.json` (campo `division`), prompt in `agents/config/agents/*.md`,
+regole comuni in `agents/wc_agents/prompts.py`. Strumenti comuni a tutti: `submit_result`, `memory_search`,
+`memory_save`, `send_note`, `request_approval` ed `escalate_to_ceo` (tutti tranne il CEO); chi può delegare
+ha anche `delegate_task` e `wait_for_delegates`. L'AI CEO coordina le cinque divisioni, scrive il report
+giornaliero (`daily_report_save`) e segnala al proprietario le decisioni importanti (`notify_owner`).
 
-| N. | Agente | Reparto | Ruolo | Strumenti specifici | Delega a | Ragionamento · budget/mese |
+| N. | Agente | Divisione | Ruolo | Strumenti specifici | Delega a | Ragionamento · budget/mese |
 |---|---|---|---|---|---|---|
-| 01 | **AI CEO** | Direzione | Amministratore delegato AI | `list_agents`, `company_overview`, `finance_summary`, `pipeline_summary`, `approvals_list`, `ai_stats`, `advisory_doc_search`, `process_metrics` | tutti | high · 40 $ |
-| 02 | **Chief Sales Officer** | Vendite | Direttore commerciale | `lead_search`, `opportunity_save`, `pipeline_summary`, `crm_add_activity`, `quote_draft`, `material_search`, `catalog_search` | 03, 04, 05, 13, 16, 17, 18 | medium · 25 $ |
-| 03 | **Lead Generation Agent** | Vendite | Ricerca nuovi clienti | `web_search`, `web_fetch`, `lead_search`, `lead_save`, `lead_update`, `suppression_check` | — | medium · 25 $ |
-| 04 | **Export Manager** | Vendite | Responsabile export | `web_search`, `web_fetch`, `market_analysis_save`, `market_analysis_search`, `shipment_search`, `lead_search` | 14, 24, 25 | medium · 20 $ |
-| 05 | **CRM & Follow-up Agent** | Vendite | Gestione CRM e follow-up | `lead_search`, `lead_update`, `crm_add_activity`, `opportunity_save`, `pipeline_summary`, `email_draft`, `suppression_check` | — | low · 15 $ |
-| 06 | **Marketing Director** | Marketing | Direttore marketing | `marketing_asset_save`, `marketing_search`, `web_search`, `catalog_search`, `market_analysis_search` | 07, 08, 09 | medium · 20 $ |
-| 07 | **Content Creator** | Marketing | Contenuti | `marketing_asset_save`, `marketing_search`, `catalog_search` | — | low · 15 $ |
-| 08 | **SEO & Website Manager** | Marketing | SEO e sito | `web_search`, `web_fetch`, `marketing_asset_save`, `marketing_search`, `catalog_search` | — | low · 15 $ |
-| 09 | **Advertising Agent** | Marketing | Pubblicità | `web_search`, `marketing_asset_save`, `marketing_search` | — | low · 15 $ |
-| 10 | **Product Manager** | Prodotto e fornitori | Catalogo e prodotto | `catalog_search`, `material_search`, `supplier_search` | — | low · 15 $ |
-| 11 | **Supplier Manager** | Prodotto e fornitori | Fornitori e acquisti | `supplier_search`, `supplier_detail`, `material_search`, `certification_list`, `purchase_order_draft` | — | medium · 20 $ |
-| 12 | **Quality Control Agent** | Prodotto e fornitori | Controllo qualità | `material_search`, `supplier_detail`, `certification_list`, `supplier_search` | — | low · 15 $ |
-| 13 | **Pricing Manager** | Prodotto e fornitori | Prezzi e margini | `pricing_simulate`, `material_search`, `supplier_detail`, `catalog_search`, `tax_simulate` | 23, 25 | medium · 20 $ |
-| 14 | **Logistics Manager** | Operazioni e logistica | Logistica | `shipment_search`, `order_search`, `web_search` | — | low · 15 $ |
-| 15 | **Order Manager** | Operazioni e logistica | Ordini | `order_search`, `order_detail`, `shipment_search`, `purchase_order_draft`, `supplier_detail` | — | low · 15 $ |
-| 16 | **Customer Success Agent** | Vendite | Assistenza clienti | `lead_search`, `order_search`, `crm_add_activity`, `opportunity_save` | — | low · 15 $ |
-| 17 | **Sample Kit Manager** | Operazioni e logistica | Campionature | `catalog_search`, `material_search`, `crm_add_activity`, `lead_search` | — | low · 10 $ |
-| 18 | **CFO / Controller** | Direzione | Finanza | `finance_summary`, `pricing_simulate`, `order_search`, `commission_search`, `pipeline_summary`, `tax_simulate`, `advisory_doc_search` | 13, 23, 25 | high · 25 $ |
-| 19 | **Business Intelligence Analyst** | Direzione | Analisi dati | `finance_summary`, `pipeline_summary`, `company_overview`, `ai_stats`, `lead_search`, `process_metrics` | — | medium · 15 $ |
-| 20 | **Compliance & Risk Manager** | Direzione | Conformità e rischi | `approvals_list`, `web_search`, `web_fetch`, `market_analysis_search`, `lead_search`, `suppression_check`, `advisory_doc_search` | 24, 25 | high · 20 $ |
-| 21 | **Operations Manager** | Executive & Professional Advisory · Ingegneria gestionale | Processi e coordinamento dei reparti | `process_metrics`, `process_doc_save`, `advisory_doc_search`, `schedule_propose`, `order_search`, `shipment_search`, `supplier_search`, `company_overview`, `list_agents`, `ai_stats` | 11, 14, 15, 17, 22, 23 | medium · 20 $ |
-| 22 | **Business Process Engineer** | Executive & Professional Advisory · Ingegneria gestionale | Flussi, procedure e KPI | `process_metrics`, `process_doc_save`, `advisory_doc_search`, `schedule_propose`, `company_overview`, `ai_stats` | 23 | medium · 15 $ |
-| 23 | **Business Analyst** | Executive & Professional Advisory · Ingegneria gestionale | Ricavi, costi, margini e previsioni | `finance_summary`, `revenue_history`, `revenue_forecast`, `profitability_analysis`, `sales_performance`, `pricing_simulate`, `pipeline_summary`, `process_doc_save`, `advisory_doc_search`, `commission_search` | 13, 19 | medium · 20 $ |
-| 24 | **Legal Counsel Agent** | Executive & Professional Advisory · Avvocato aziendale AI | Contratti, normativa e rischi legali | `web_search`, `web_fetch`, `legal_doc_save`, `advisory_doc_search`, `supplier_detail`, `order_detail`, `market_analysis_search`, `approvals_list` | 20, 25 | high · 25 $ |
-| 25 | **Tax & Accounting Advisor** | Executive & Professional Advisory · Commercialista AI | IVA, fiscalità, contabilità e cash flow | `web_search`, `web_fetch`, `tax_simulate`, `tax_doc_save`, `advisory_doc_search`, `finance_summary`, `revenue_history`, `revenue_forecast`, `profitability_analysis`, `pricing_simulate`, `commission_search`, `order_search` | 23, 24 | high · 25 $ |
+| 01 | **AI CEO** | Direzione | Amministratore delegato AI | `list_agents`, `company_overview`, `finance_summary`, `pipeline_summary`, `approvals_list`, `ai_stats`, `advisory_doc_search`, `process_metrics`, `ceo_dashboard`, `daily_report_save`, `notify_owner`, `security_overview`, `booking_search`, `campaign_search` | * | high · 40 $ |
+| 10 | **Product Manager** | Procurement e fornitori | Catalogo dei servizi e dei prodotti | `catalog_search`, `material_search`, `supplier_search`, `catalog_service_save`, `catalog_service_search`, `offer_search`, `tour_partner_search` | — | low · 15 $ |
+| 11 | **Supplier Manager** | Procurement e fornitori | Fornitori, partner e offerte | `supplier_search`, `supplier_detail`, `material_search`, `certification_list`, `purchase_order_draft`, `web_search`, `web_fetch`, `supplier_save`, `tour_partner_search`, `tour_partner_save`, `offer_save`, `offer_search`, `offer_accept_request` | 10, 12, 13, 17, 24 | medium · 20 $ |
+| 12 | **Quality Control Agent** | Procurement e fornitori | Controllo qualità | `material_search`, `supplier_detail`, `certification_list`, `supplier_search`, `tour_partner_search`, `offer_search`, `catalog_service_search` | — | low · 15 $ |
+| 13 | **Pricing Manager** | Procurement e fornitori | Prezzi e margini | `pricing_simulate`, `material_search`, `supplier_detail`, `catalog_search`, `tax_simulate`, `catalog_service_search`, `catalog_service_save`, `offer_search` | 23, 25 | medium · 20 $ |
+| 17 | **Sample Kit Manager** | Procurement e fornitori | Campionature | `catalog_search`, `material_search`, `crm_add_activity`, `lead_search` | — | low · 10 $ |
+| 06 | **Marketing Director** | Marketing e pubblicità | Direttore marketing | `marketing_asset_save`, `marketing_search`, `web_search`, `catalog_search`, `market_analysis_search`, `campaign_prepare`, `campaign_search` | 07, 08, 09 | medium · 20 $ |
+| 07 | **Content Creator** | Marketing e pubblicità | Contenuti | `marketing_asset_save`, `marketing_search`, `catalog_search` | — | low · 15 $ |
+| 08 | **SEO & Website Manager** | Marketing e pubblicità | SEO e sito | `web_search`, `web_fetch`, `marketing_asset_save`, `marketing_search`, `catalog_search` | — | low · 15 $ |
+| 09 | **Advertising Agent** | Marketing e pubblicità | Pubblicità | `web_search`, `marketing_asset_save`, `marketing_search`, `campaign_prepare`, `campaign_search` | — | low · 15 $ |
+| 02 | **Chief Sales Officer** | Vendite e Luxury Concierge | Direttore commerciale | `lead_search`, `opportunity_save`, `pipeline_summary`, `crm_add_activity`, `quote_draft`, `material_search`, `catalog_search`, `catalog_service_search`, `itinerary_draft`, `request_search` | 03, 04, 05, 13, 16, 17, 18 | medium · 25 $ |
+| 03 | **Lead Generation Agent** | Vendite e Luxury Concierge | Ricerca nuovi clienti | `web_search`, `web_fetch`, `lead_search`, `lead_save`, `lead_update`, `suppression_check` | — | medium · 25 $ |
+| 04 | **Export Manager** | Vendite e Luxury Concierge | Responsabile export | `web_search`, `web_fetch`, `market_analysis_save`, `market_analysis_search`, `shipment_search`, `lead_search` | 14, 24, 25 | medium · 20 $ |
+| 05 | **CRM & Follow-up Agent** | Vendite e Luxury Concierge | Gestione CRM e follow-up | `lead_search`, `lead_update`, `crm_add_activity`, `opportunity_save`, `pipeline_summary`, `email_draft`, `suppression_check`, `followup_send`, `request_search` | — | low · 15 $ |
+| 16 | **Luxury Concierge** | Vendite e Luxury Concierge | Luxury Concierge e assistenza clienti | `lead_search`, `order_search`, `crm_add_activity`, `opportunity_save`, `request_search`, `request_update`, `itinerary_draft`, `catalog_service_search`, `availability_check`, `booking_search`, `email_draft`, `followup_send`, `quote_draft` | — | low · 15 $ |
+| 14 | **Logistics Manager** | Booking e Operations | Logistica e transfer | `shipment_search`, `order_search`, `web_search`, `booking_search`, `tour_partner_search`, `availability_check` | — | low · 15 $ |
+| 15 | **Order Manager** | Booking e Operations | Ordini e prenotazioni | `order_search`, `order_detail`, `shipment_search`, `purchase_order_draft`, `supplier_detail`, `booking_search`, `booking_prepare`, `availability_check`, `catalog_service_search`, `tour_partner_search`, `request_search` | — | low · 15 $ |
+| 21 | **Operations Manager** | Booking e Operations | Processi e coordinamento dei reparti | `process_metrics`, `process_doc_save`, `advisory_doc_search`, `schedule_propose`, `order_search`, `shipment_search`, `supplier_search`, `company_overview`, `list_agents`, `ai_stats`, `booking_search`, `request_search` | 11, 14, 15, 17, 22, 23 | medium · 20 $ |
+| 22 | **Business Process Engineer** | Booking e Operations | Flussi, procedure e KPI | `process_metrics`, `process_doc_save`, `advisory_doc_search`, `schedule_propose`, `company_overview`, `ai_stats` | 23 | medium · 15 $ |
+| 18 | **CFO / Controller** | Finance e Tecnologia | Finanza | `finance_summary`, `pricing_simulate`, `order_search`, `commission_search`, `pipeline_summary`, `tax_simulate`, `advisory_doc_search`, `booking_margins` | 13, 19, 20, 23, 24, 25 | high · 25 $ |
+| 19 | **Business Intelligence Analyst** | Finance e Tecnologia | Dati, tecnologia e costi AI | `finance_summary`, `pipeline_summary`, `company_overview`, `ai_stats`, `lead_search`, `process_metrics`, `security_overview`, `booking_margins` | — | medium · 15 $ |
+| 20 | **Compliance & Risk Manager** | Finance e Tecnologia | Conformità e rischi | `approvals_list`, `web_search`, `web_fetch`, `market_analysis_search`, `lead_search`, `suppression_check`, `advisory_doc_search`, `security_overview` | 24, 25 | high · 20 $ |
+| 23 | **Business Analyst** | Finance e Tecnologia | Ricavi, costi, margini e previsioni | `finance_summary`, `revenue_history`, `revenue_forecast`, `profitability_analysis`, `sales_performance`, `pricing_simulate`, `pipeline_summary`, `process_doc_save`, `advisory_doc_search`, `commission_search`, `booking_margins` | 13, 19 | medium · 20 $ |
+| 24 | **Legal Counsel Agent** | Finance e Tecnologia | Contratti, normativa e rischi legali | `web_search`, `web_fetch`, `legal_doc_save`, `advisory_doc_search`, `supplier_detail`, `order_detail`, `market_analysis_search`, `approvals_list` | 20, 25 | high · 25 $ |
+| 25 | **Tax & Accounting Advisor** | Finance e Tecnologia | IVA, fiscalità, contabilità e cash flow | `web_search`, `web_fetch`, `tax_simulate`, `tax_doc_save`, `advisory_doc_search`, `finance_summary`, `revenue_history`, `revenue_forecast`, `profitability_analysis`, `pricing_simulate`, `commission_search`, `order_search`, `booking_margins` | 23, 24 | high · 25 $ |
+
+Totale budget mensile massimo: 480 $
 
 Dal pannello (Azienda AI → scheda dell'agente → Impostazioni) l'amministratore cambia per ogni agente:
 attivo/disattivo, modello, livello di ragionamento, budget mensile, incarichi al giorno. Il servizio legge
@@ -225,7 +229,7 @@ rischi e le approvazioni necessarie. Il flusso è coperto da `agents/tests/test_
 
 ## 10. Test
 
-- `agents/`: `python -m pytest` — 45 test con Postgres reale e un modello finto (flusso CEO → colleghi →
+- `agents/`: `python -m pytest` — 67 test con Postgres reale e un modello finto (flusso CEO → colleghi →
   sintesi, deleghe e dipendenze, strumenti non autorizzati, budget, tentativi, approvazioni ed email,
   strumenti advisory, IVA, redditività, API e WebSocket).
 - `npm run test:db` — permessi del database, comprese approvazioni, ordini ai fornitori e documenti advisory.

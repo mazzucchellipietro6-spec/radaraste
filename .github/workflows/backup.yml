@@ -24,7 +24,7 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: restore-test-only
+          POSTGRES_HOST_AUTH_METHOD: trust # database usa e getta del test, solo nel contenitore
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
@@ -61,7 +61,7 @@ jobs:
       - name: Prova di ripristino su database temporaneo
         if: steps.cfg.outputs.ready == 'true'
         env:
-          RESTORE_TEST_URL: postgres://postgres:restore-test-only@localhost:5432/postgres
+          RESTORE_TEST_URL: postgres://postgres@localhost:5432/postgres
         run: node scripts/restore-test.mjs
       - uses: actions/upload-artifact@v4
         if: steps.cfg.outputs.ready == 'true'

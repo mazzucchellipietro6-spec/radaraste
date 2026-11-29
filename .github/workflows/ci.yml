@@ -49,12 +49,12 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: ci-only-local
+          POSTGRES_HOST_AUTH_METHOD: trust # database usa e getta del test, solo nel contenitore
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+      TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -67,15 +67,15 @@ jobs:
       - name: Registro delle migrazioni (applica, verifica idempotenza)
         run: |
           psql "$TEST_DATABASE_URL" -c "create database wc_migrate"
-          psql "postgres://postgres:ci-only-local@localhost:5432/wc_migrate" -q -f supabase/tests/local-auth-stub.sql
-          MIGRATE_DATABASE_URL=postgres://postgres:ci-only-local@localhost:5432/wc_migrate node scripts/migrate.mjs
-          MIGRATE_DATABASE_URL=postgres://postgres:ci-only-local@localhost:5432/wc_migrate node scripts/migrate.mjs
+          psql "postgres://postgres@localhost:5432/wc_migrate" -q -f supabase/tests/local-auth-stub.sql
+          MIGRATE_DATABASE_URL=postgres://postgres@localhost:5432/wc_migrate node scripts/migrate.mjs
+          MIGRATE_DATABASE_URL=postgres://postgres@localhost:5432/wc_migrate node scripts/migrate.mjs
       - name: Backup cifrato e prova di ripristino
         env:
-          DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc_migrate
+          DATABASE_URL: postgres://postgres@localhost:5432/wc_migrate
           BACKUP_DIR: /tmp/wc-backups
           BACKUP_PASSPHRASE: ci-only-passphrase-not-a-secret-0123456789
-          RESTORE_TEST_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+          RESTORE_TEST_URL: postgres://postgres@localhost:5432/postgres
         run: |
           node scripts/backup.mjs --require-encryption
           node scripts/restore-test.mjs
@@ -88,7 +88,7 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: ci-only-local
+          POSTGRES_HOST_AUTH_METHOD: trust # database usa e getta del test, solo nel contenitore
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
@@ -105,7 +105,7 @@ jobs:
       - run: pip install -r requirements.txt pytest pytest-asyncio pip-audit
       - name: Test (runtime, sicurezza, ciclo completo, carico della coda)
         env:
-          TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/postgres
+          TEST_DATABASE_URL: postgres://postgres@localhost:5432/postgres
         run: python -m pytest -q
       - name: Vulnerabilità delle dipendenze Python
         run: pip-audit -r requirements.txt
@@ -134,13 +134,13 @@ jobs:
       postgres:
         image: postgres:16
         env:
-          POSTGRES_PASSWORD: ci-only-local
+          POSTGRES_HOST_AUTH_METHOD: trust # database usa e getta del test, solo nel contenitore
         ports: ['5432:5432']
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc
-      TEST_DATABASE_URL: postgres://postgres:ci-only-local@localhost:5432/wc
+      DATABASE_URL: postgres://postgres@localhost:5432/wc
+      TEST_DATABASE_URL: postgres://postgres@localhost:5432/wc
       PUBLIC_SUPABASE_URL: http://localhost:54330
       PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-not-a-secret
       SUPABASE_SERVICE_ROLE_KEY: ci-service-key-not-a-secret
@@ -160,7 +160,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Database di prova
         run: |
-          psql "postgres://postgres:ci-only-local@localhost:5432/postgres" -c "create database wc"
+          psql "postgres://postgres@localhost:5432/postgres" -c "create database wc"
           psql "$DATABASE_URL" -q -f supabase/tests/local-auth-stub.sql
           MIGRATE_DATABASE_URL="$DATABASE_URL" node scripts/migrate.mjs
       - name: Playwright
