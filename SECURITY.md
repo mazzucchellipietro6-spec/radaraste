@@ -100,7 +100,17 @@ aggiungetelo in `src/lib/security-headers.mjs` e lanciate `npm run headers`.
 - `/api/health` per il monitoraggio (nessun dato di configurazione esposto).
 
 ## Copie di sicurezza
-Vedi DATABASE.md, sezione "Copie di sicurezza" (`npm run backup` più le copie automatiche di Supabase).
+- Copie automatiche di Supabase (piano Pro, 7 giorni).
+- Ogni notte il flusso GitHub «Backup notturno» fa una copia **cifrata AES-256-GCM** (`npm run backup`,
+  `BACKUP_PASSPHRASE` dal gestore dei segreti), la **ripristina su un database temporaneo** e verifica tabelle
+  e catena del registro (`npm run restore-test`), poi la conserva 30 giorni. Una copia anche prima di ogni
+  pubblicazione con migrazioni. Dettagli e procedura di ripristino: docs/GO-LIVE.md, sezione 10.
+
+## Controlli automatici (CI)
+A ogni push: segreti nel codice (`npm run secrets:scan`), tipi, test unitari, database (RLS, sicurezza,
+operazioni), migrazioni, backup e ripristino, test del servizio agenti, `pip-audit`, vulnerabilità delle
+dipendenze di produzione (`npm run audit:prod`, eccezioni motivate e a scadenza in
+`security/audit-allowlist.json`), build ed end-to-end.
 
 ## Controlli periodici
 
@@ -108,7 +118,7 @@ Vedi DATABASE.md, sezione "Copie di sicurezza" (`npm run backup` più le copie a
 - [ ] `npm audit` e aggiornamento delle dipendenze, poi `npm run check`, `npm run test:unit`, `npm test`.
 - [ ] Pannello → Registro: accessi e modifiche insolite.
 - [ ] Elenco di staff e amministratori: togliere chi non collabora più.
-- [ ] Prova di ripristino di una copia del database su un progetto di prova (almeno ogni tre mesi).
+- [ ] Controllare che il «Backup notturno» sia verde (prova di ripristino automatica) e scaricare una copia di controllo almeno ogni tre mesi.
 
 **A ogni modifica importante**
 - [ ] `npm run test:db` se cambiano tabelle o permessi.

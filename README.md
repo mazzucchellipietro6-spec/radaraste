@@ -20,6 +20,9 @@ brokerage, ordini, spedizioni e pagamenti.
 | [IMPLEMENTATION-PLAN.md](IMPLEMENTATION-PLAN.md) | Cosa è stato fatto, cosa resta, cosa serve dal committente |
 | [IMMAGINI.md](IMMAGINI.md) | Elenco delle foto da scattare, con nomi e dimensioni |
 | [docs/AI-COMPANY.md](docs/AI-COMPANY.md) | Azienda AI: 25 agenti, sede 3D, approvazioni, avvio, costi, sicurezza |
+| [docs/GO-LIVE.md](docs/GO-LIVE.md) | Produzione 24/7: architettura, ambienti, account, costi, DNS, pubblicazione, agenti, monitoraggio, backup, rollback |
+| [docs/STATUS-REPORT.md](docs/STATUS-REPORT.md) | Stato del progetto, sicurezza, integrazioni mancanti, approvazioni necessarie |
+| [docs/AUDIT.md](docs/AUDIT.md) | Audit tecnico e di sicurezza (fase A) |
 | [agents/README.md](agents/README.md) | Servizio agenti (Python): avvio, variabili, test |
 
 ## Tecnologie
@@ -70,7 +73,12 @@ segnaposto visibile (per esempio `[DA INSERIRE]`) finché non li inserite.
 | `node scripts/i18n-status.mjs` | Stato delle traduzioni a mano per lingua |
 | `npm run placeholders` | Ricrea le immagini segnaposto mancanti e aggiorna IMMAGINI.md |
 | `npm run headers` | Aggiorna `vercel.json` e `netlify.toml` dalle intestazioni di sicurezza |
-| `npm run backup` | Copia di sicurezza del database (vedi DATABASE.md) |
+| `npm run backup` | Copia di sicurezza del database, cifrata con `BACKUP_PASSPHRASE` |
+| `npm run restore-test` | Prova di ripristino di una copia su un database temporaneo |
+| `npm run migrate` | Applica le migrazioni mancanti (`-- --dry-run` per provare) |
+| `npm run secrets:scan` | Cerca chiavi e password nei file versionati |
+| `npm run audit:prod` | Vulnerabilità delle dipendenze di produzione |
+| `npm run load-test` | Test di carico su un ambiente vostro (`-- --url ... --users 50`) |
 | `npm run check` | Controllo dei tipi TypeScript |
 | `npm test` | Test end-to-end nel browser |
 | `npm run test:unit` | Test veloci senza browser |

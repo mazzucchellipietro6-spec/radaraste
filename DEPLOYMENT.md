@@ -1,6 +1,10 @@
 # Mettere il sito online
 
 Guida passo per passo. Tempo indicativo: mezza giornata, la prima volta.
+
+> Per la produzione 24/7 (staging e produzione separati, pubblicazione con approvazione da GitHub, servizio
+> agenti su Fly.io, backup notturni cifrati, monitoraggio, rollback) seguite **[docs/GO-LIVE.md](docs/GO-LIVE.md)**,
+> che usa e completa i passi di questa pagina. Stato del progetto: [docs/STATUS-REPORT.md](docs/STATUS-REPORT.md).
 Il sito funziona sia su **Vercel** sia su **Netlify**: scegliete uno dei due.
 
 ## 1. Database e accesso: Supabase
