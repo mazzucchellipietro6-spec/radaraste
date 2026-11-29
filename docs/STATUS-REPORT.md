@@ -19,7 +19,7 @@ account e la vostra approvazione (punto 10). Nessun deploy, acquisto, attivazion
 | Chiamate reali a Claude | **non verificate**: manca la chiave API | verificato solo fino all'autenticazione; prima prova reale: `python -m wc_agents smoke` |
 | Control Room: stato 25 agenti, attività, approvazioni, clienti e lead, fornitori, prenotazioni, preventivi, campagne, spese/ricavi/margini, sicurezza, costi AI, report CEO, avvisi, sospensione immediata | funzionante | e2e `ai-company.spec.ts` (sospensione e ripresa comprese) |
 | Pannello approvazioni centrale (operazione, agente, motivazione, importo, rischio, effetti, Approva/Rifiuta, storico) | funzionante | e2e + test database dei vincoli |
-| CI/CD, backup cifrati con prova di ripristino, migrazioni registrate, rollback | preparati; **CI eseguita davvero su GitHub** | la prima esecuzione ha trovato 3 problemi, corretti (vedi punto 2) |
+| CI/CD, backup cifrati con prova di ripristino, migrazioni registrate, rollback | CI **attiva e verde su GitHub** (6 job, end-to-end compresi); pubblicazione e backup notturno pronti ma senza account | la prima esecuzione ha trovato 3 problemi, corretti (punto 2); seconda esecuzione: tutto superato |
 | Pubblicazione su staging/produzione | **non eseguita** | richiede gli account del punto 10 |
 
 ### Risultati dei test (29/11/2026, in locale e in CI)
