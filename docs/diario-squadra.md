@@ -4,6 +4,27 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 29/11/2026 – Sito di nuovo aggiornato; nella mappa ogni asta è una scheda con foto e descrizione
+
+- **Sito pubblicato:** si aggiorna di nuovo. Il 28/11 hai unito la pull request #4. La raccolta n. 52, partita con il Merge alle 07:43, e la n. 53 del pomeriggio sono riuscite, compresa la pubblicazione. La raccolta di oggi non è ancora partita: GitHub avvia quelle programmate con ore di ritardo.
+- **Dati locali:** aggiornati stamattina, 22.819 aste da 2 fonti (Portale Vendite Pubbliche e Agenzia del Demanio), 300 dettagli letti; il Portale ha risposto senza blocchi. Il server di prova sulla porta 8099 non è stato acceso (permesso negato): le prove sono fatte sul server con le intestazioni del sito (8098).
+- **Fatto su tua richiesta del 28/11** («Metti la foto e sotto la descrizione e tutto quello che ti pare»), nella pull request #6:
+  - nella mappa, in «In questa zona» e «Stesso punto», ogni asta è una scheda: foto in alto se l'annuncio ce l'ha, poi punteggio, titolo, luogo, prezzo base e data, ed etichette (sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, tentativo, punti da controllare);
+  - l'anteprima mostra la descrizione completa con «Leggi tutto», i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
+  - corretto un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
+- **Prove:** nel browser su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro, senza errori. Le foto del Portale non si aprono dal browser automatico (firewall del Portale, non aggirato): per vedere l'impaginazione si è usata un'immagine di prova solo in locale.
+- **Revisore indipendente (1 agente):** ha controllato tutto e corretto 7 punti, nessuno grave:
+  - colore dello sconto diverso dall'elenco;
+  - titolo ripetuto con le descrizioni tutte in maiuscolo (1.635 aste);
+  - frase sulla fonte del valore poco chiara;
+  - contrasto basso di «affidabilità media» e «letta dal testo»;
+  - piano vuoto, termine del Demanio, nome del link alla perizia.
+- **Dopo la revisione:**
+  - la superficie è tolta dalle schede della zona, perché l'elenco non dice da dove viene; nell'anteprima compare con la sua fonte;
+  - le foto delle schede sono alte al massimo 220 px;
+  - il salto ai punti critici della perizia è immediato.
+- **Test:** 501, tutti verdi, anche con l'orologio avanti di 90 giorni.
+
 ## 28/11/2026 – URGENTE: raccolta ferma da 26 giorni; mappa più interattiva e lettore della perizia
 
 - **Sito pubblicato:** fermo alle aste del 2/11. La raccolta n. 51 del 27/11 è fallita per lo stesso test su `main`. Serve il Merge della pull request #4.
