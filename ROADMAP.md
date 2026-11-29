@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia, chiesti il 27/11; giro della squadra).
+Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto descrizione e dati, chieste il 28/11; giro della squadra).
 
 ---
 
@@ -17,11 +17,17 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
 - valori di mercato **più prudenti**: con fonti discordanti si usa il valore più basso e il punteggio si ferma a "Da valutare";
 - **README** e documentazione riscritti; **182 test** automatici.
 
-**URGENTE (dal 3/11, ancora il 28/11): il sito pubblicato non si aggiorna più.** La raccolta del 3/11 su GitHub è fallita al primo passo, i test. Su `main` un test degli abbonamenti aveva una data fissa e dal 3/11 fallisce da solo. Il sito resta visibile, ma con le aste del 2/11. La correzione è già nella pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4): con il **Merge** la raccolta riparte subito.
+**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52 e n. 53 sono riuscite: il sito ha di nuovo le aste del giorno.
+
+**Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
+- la posizione che non va più nei link verso l'elenco;
+- le foto degli annunci nella mappa;
+- dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati.
 
 **Pubblicato:**
 - il 13/10 hai unito la pull request [#2](https://github.com/mazzucchellipietro6-spec/radaraste/pull/2);
-- il 19/10 è stata pubblicata la correzione [#3](https://github.com/mazzucchellipietro6-spec/radaraste/pull/3). La scheda dell'asta era rotta. Ora ha zona OMI, linea del tempo, probabilità di vincere e stampa in PDF; in più c'è la mappa di calore degli sconti.
+- il 19/10 è stata pubblicata la correzione [#3](https://github.com/mazzucchellipietro6-spec/radaraste/pull/3). La scheda dell'asta era rotta. Ora ha zona OMI, linea del tempo, probabilità di vincere e stampa in PDF; in più c'è la mappa di calore degli sconti;
+- il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4): raccolta ripartita, mappa più interattiva, lettore della perizia, Radar 3D, Stratega su più anni, abbonamenti in modalità test (spenti).
 
 **Squadra quotidiana (dal 20/10):** ogni mattina alle 08:13 una squadra di assistenti controlla raccolta, dati e sito, ripara e porta avanti questa ROADMAP. Ruoli e regole sono in [SQUADRA.md](SQUADRA.md); il diario è in [docs/diario-squadra.md](docs/diario-squadra.md). Pubblica sempre tu, con Merge.
 
@@ -146,7 +152,7 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4)**: correzioni del sito pubblicato rivedute dal Revisore il 26/10, più tutto il lavoro dal 19/10 (dal 28/11 anche mappa più interattiva e lettore della perizia). Per pubblicare premi **Merge**.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera e, dal 29/11, le schede della mappa con foto, descrizione e dati. Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -167,8 +173,13 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
   - quando l'avviso ha delle foto, la prima compare in alto nelle card di home, elenco, affari e mappa; se non si apre torna l'icona;
   - le schede lette ogni giorno passano da 600 a 1000, con le stesse pause;
   - oggi le foto sono pubblicate per circa metà delle aste di cui si legge il dettaglio.
-  - dal 28/11 anche una miniatura in ogni voce dell'elenco della mappa; e la copertina è la prima foto leggera dell'immobile (fino a circa 700 KB, altrimenti la più leggera): il Portale dà solo i file originali, da 0,1 a quasi 4 MB. La galleria della scheda resta con tutte le foto. Vale per le schede lette da ora in poi.
-- ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Dal 26/10 lavora leggera: al massimo 3 agenti al giorno.
+  - dal 28/11 la copertina è la prima foto leggera dell'immobile (fino a circa 700 KB, altrimenti la più leggera): il Portale dà solo i file originali, da 0,1 a quasi 4 MB. La galleria della scheda resta con tutte le foto. Vale per le schede lette da ora in poi.
+- ✅ **Schede della mappa** (29/11, su tua richiesta del 28/11, in attesa del Merge della pull request #6):
+  - in "In questa zona" e "Stesso punto" ogni asta è una scheda: la foto in alto se l'annuncio ce l'ha, poi punteggio, titolo, luogo, prezzo base e data;
+  - sotto ci sono le etichette con i dati che ci sono davvero: sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, superficie, tentativo, punti da controllare;
+  - l'anteprima mostra la descrizione completa con "Leggi tutto", i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
+  - provate su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro. Corretto anche un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
+- ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Lavora leggera: dal 2/11 al massimo 2 agenti al giorno.
 
 ---
 
