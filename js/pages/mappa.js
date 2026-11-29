@@ -462,18 +462,42 @@
   }
 
   /* ---------- "In questa zona" ---------- */
-  // miniatura della foto dell'annuncio (solo immagini del Portale, stessa regola delle card: js/formato.js e UI.fotoCopertina);
-  // se non si apre, js/ui.js la toglie e il riquadro sparisce. Niente foto inventate: senza foto, niente miniatura.
-  function miniatura(a) {
-    var F = window.Formato, u = F && F.copertina ? F.copertina(a.copertina) : null;
-    return u ? '<span class="m-mini" aria-hidden="true"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-copertina></span>' : '';
+  // Ogni asta è una scheda (richiesta del 28/11: la foto e sotto la descrizione e il resto). In alto la foto dell'annuncio, se
+  // c'è: solo immagini del Portale, con la regola delle card (js/formato.js); se non si apre, js/ui.js la toglie e il riquadro
+  // sparisce. Niente foto inventate: senza foto la scheda comincia dal titolo. Sotto: punteggio e titolo (per il Portale è
+  // l'inizio della descrizione), luogo, prezzo base e data, e solo i dati che l'asta ha davvero. Tutto in un solo pulsante,
+  // senza link annidati: apre l'anteprima, con la descrizione completa.
+  function fotoVoce(a) {
+    var F = window.Formato, u = F && F.copertina ? F.copertina(a.copertina) : null, n = Number(a.nFoto) || 0;
+    return u ? '<span class="m-card-foto" aria-hidden="true"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-copertina>' +
+      (n > 1 ? '<span class="m-nfoto">' + num(n) + ' foto</span>' : '') + '</span>' : '';
+  }
+  // etichette brevi: lo sconto solo con un valore di affidabilità media o alta (come colori e filtri), con l'affidabilità
+  // accanto; stato, superficie, tentativo e punti da controllare trovati nel testo dell'avviso. Il punto nascosto separa le
+  // etichette per i lettori di schermo.
+  function tagVoce(a) {
+    var t = [], sc = scontoAffidabile(a), tn = Number(a.tentativo) || 0, r = Array.isArray(a.rischi) ? a.rischi.length : 0;
+    if (sc != null && sc > 0) t.push(['p-good', 'Sconto ' + esc(U.pct(sc, 0)) + ' <small>affidabilità ' + esc(a.affidabilita) + '</small>']);
+    if (a.stato === 'libero') t.push(['p-good', 'Libero']);
+    else if (a.stato === 'occupato') t.push(['p-warn', 'Occupato']);
+    if (a.superficieMq > 0) t.push(['p-neutral', num(Math.round(a.superficieMq)) + ' m²']);
+    if (tn > 1) t.push(['p-neutral', tn + '° tentativo']);
+    if (r) t.push(['p-warn', r === 1 ? '1 punto da controllare' : r + ' punti da controllare']);
+    return t.map(function (x) { return '<span class="pill ' + x[0] + '">' + x[1] + '<span class="sr-only">.</span></span>'; }).join('');
   }
   function voce(a) {
-    var p = punti(a), fa = fascia(p);
-    var dett = [raggio && distanze[a.id] != null ? km(distanze[a.id]) : '', luogoBreve(a), a.prezzoBase ? U.eur(a.prezzoBase) : '', U.dataIt(a.dataAsta)].filter(Boolean).join(' · ');
-    return '<li><button type="button" class="m-voce" data-id="' + esc(a.id) + '">' +
-      '<span class="m-voto f-' + fa.chiave + '" aria-hidden="true">' + (p == null ? '–' : Math.round(p)) + '</span>' +
-      '<span class="m-voce-t"><span class="sr-only">' + (p == null ? 'Senza punteggio. ' : 'Punteggio ' + Math.round(p) + ' su 100. ') + '</span><b>' + esc(a.titolo) + '</b><small>' + esc(dett) + '</small></span>' + miniatura(a) + '</button></li>';
+    var p = punti(a), fa = fascia(p), tag = tagVoce(a);
+    var dove = [raggio && distanze[a.id] != null ? km(distanze[a.id]) : '', luogoBreve(a)].filter(Boolean).join(' · ');
+    var q = a.dataAsta && U.quando ? U.quando(String(a.dataAsta).slice(0, 10)) : '';
+    var quando = a.dataAsta ? U.dataIt(a.dataAsta) + (q && q !== 'conclusa' ? ' (' + q + ')' : '') : '';
+    var dati = [a.prezzoBase ? '<strong>' + esc(U.eur(a.prezzoBase)) + '</strong>' : '', quando ? '<span>' + esc(quando) + '</span>' : ''].filter(Boolean)
+      .join('<span class="sr-only">, </span><span class="m-sep" aria-hidden="true">·</span>');
+    return '<li><button type="button" class="m-voce" data-id="' + esc(a.id) + '">' + fotoVoce(a) +
+      '<span class="m-voce-testa"><span class="m-voto f-' + fa.chiave + '" aria-hidden="true">' + (p == null ? '–' : Math.round(p)) + '</span>' +
+      '<span class="m-voce-t"><span class="sr-only">' + (p == null ? 'Senza punteggio. ' : 'Punteggio ' + Math.round(p) + ' su 100. ') + '</span><b>' + esc(a.titolo) + '</b>' +
+      (dove ? '<small><span class="sr-only">. </span>' + esc(dove) + '</small>' : '') + '</span></span>' +
+      (dati ? '<span class="m-voce-dati"><span class="sr-only">. </span>' + dati + '</span>' : '') +
+      (tag ? '<span class="m-tags"><span class="sr-only">. </span>' + tag + '</span>' : '') + '</button></li>';
   }
   var ORDINI_ZONA = {
     migliori: { cmp: migliore, titolo: function (n) { return n === 1 ? 'L\'unica con punteggio' : 'Le ' + n + ' migliori per punteggio'; } },
@@ -542,6 +566,10 @@
       '<div class="m-prev-testa">' + htmlAnello(a) + '<div class="m-prev-titolo"><p class="m-fascia f-' + fa.chiave + '">' + esc(fa.etichetta) +
         (p != null && a.punteggioCompleto === false ? ' · parziale' : '') + '</p><h2 id="hScheda" tabindex="-1">' + esc(a.titolo) + '</h2></div></div>' +
       (luogo(a) ? '<p class="m-luogo">' + U.icona('luogo') + '<span>' + esc(luogo(a)) + (raggio && distanze[a.id] != null ? ' · <b>' + km(distanze[a.id]) + '</b> da ' + esc(nomeRaggio()) : '') + '</span></p>' : '') +
+      // descrizione completa: arriva dalla scheda a pezzi (caricaDettaglio), intanto si dice che sta arrivando
+      '<section class="m-descr" aria-labelledby="hDescr"><h3 class="m-h3" id="hDescr">Descrizione</h3>' +
+        '<div class="m-descr-corpo in-carico" id="mDescr"><p class="muted">Carico la descrizione…</p></div></section>' +
+      '<div class="m-pills" id="mInBreve">' + inBreve(a) + '</div>' +
       '<dl class="kv m-kv">' +
         // del Demanio a volte si conosce solo il termine per le offerte (js/formato.js)
         '<div><dt>' + (D.asta || !D.termine ? 'Data asta' : 'Termine offerte') + '</dt><dd>' + (xd ? U.dataIt(xd.data) + (xd.ora ? ' ' + esc(xd.ora) : '') : '—') + (q ? ' <small>(' + esc(q) + ')</small>' : '') + '</dd></div>' +
@@ -549,7 +577,9 @@
         '<div><dt>Offerta minima</dt><dd>' + (min ? U.eur(min) : '—') + '</dd></div>' +
         '<div><dt>Sconto sul valore</dt><dd>' + (sc != null ? U.pct(sc, 0) + aff : '<span class="muted">non stimato</span>') + '</dd></div>' +
       '</dl>' +
+      '<p class="m-fonte-valore" id="mFonteValore" hidden></p>' +
       (p == null ? '<p class="m-nota">Senza punteggio: per calcolarlo serve il valore di mercato (stima del perito o prezzo della prima asta), non ancora disponibile per questa asta. Non lo inventiamo.</p>' : '') +
+      '<div class="m-controlli-box" id="mDaControllare"></div>' +
       '<div class="m-azioni"><a class="btn" href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + esc(a.id) + '">Apri la scheda' + U.icona('freccia') + '</a>' +
         (avviso ? '<a class="btn ghost" href="' + esc(avviso) + '" target="_blank" rel="noopener">Avviso originale' + U.icona('esterno') + '<span class="sr-only"> (si apre in una nuova scheda)</span></a>' : '<span class="muted">Link all\'avviso mancante</span>') +
       '</div></div>';
@@ -595,6 +625,75 @@
       if (tot > 1) fig.insertAdjacentHTML('beforeend', '<span class="m-nfoto">' + num(tot) + ' foto nella scheda</span>');
     }, function () { fig.classList.remove('in-carico'); });
   }
+  // dati in breve dell'anteprima, solo quelli che l'asta ha: stato, superficie (con la provenienza se letta dal testo),
+  // vani, piano, tentativo e aste andate deserte. Prima dai dati dell'elenco, poi dalla scheda a pezzi.
+  function inBreve(x) {
+    var t = [], tn = Number(x.tentativo) || 0, des = Number(x.deserte) || 0, v = Number(x.vani) || 0;
+    if (x.stato === 'libero') t.push(['p-good', 'Libero']);
+    else if (x.stato === 'occupato') t.push(['p-warn', 'Occupato']);
+    if (x.superficieMq > 0) t.push(['p-neutral', num(Math.round(x.superficieMq)) + ' m²' + (x.superficieDa === 'testo' ? ' <small>letta dal testo</small>' : '')]);
+    if (v > 0) t.push(['p-neutral', String(v).replace('.', ',') + (v === 1 ? ' vano' : ' vani')]);
+    if (x.piano) t.push(['p-neutral', (/^piano\b/i.test(x.piano) ? '' : 'Piano ') + esc(x.piano)]);
+    if (tn) t.push(['p-info', tn + '° tentativo' + (des > 0 ? ' · ' + des + (des === 1 ? ' asta deserta' : ' aste deserte') : '')]);
+    return t.map(function (p) { return '<span class="pill ' + p[0] + '">' + p[1] + '<span class="sr-only">.</span></span>'; }).join('');
+  }
+  // Il titolo del Portale è l'inizio della descrizione: se è intero (senza "…") non si ripete.
+  function testoDescrizione(a, d) {
+    var t = String(d || '').trim(), tit = String(a.titolo || '').trim();
+    if (t && tit && !/…$/.test(tit) && t.indexOf(tit) === 0) t = t.slice(tit.length).replace(/^[\s.,;:–-]+/, '');
+    return t;
+  }
+  function scriviDescrizione(a, d) {
+    var box = $('#mDescr');
+    if (!box || scelta !== a.id) return;
+    box.classList.remove('in-carico');
+    var origine = d && d.descrizione || a.descrizione, t = testoDescrizione(a, origine);
+    if (!origine) { box.innerHTML = '<p class="muted">Descrizione non disponibile qui: la trovi nell\'avviso originale.</p>'; return; }
+    if (!t) { box.innerHTML = '<p class="muted">Nessuna descrizione oltre al titolo: i dettagli sono nell\'avviso originale e nella perizia.</p>'; return; }
+    // testo che finisce a metà frase (come nella scheda) o accorciato con "…": il testo intero è nell'avviso
+    var aMeta = t.length > 200 && !/[.!?;:)\]»"'”…]\s*$/.test(t), corto = aMeta || /…\s*$/.test(t);
+    box.innerHTML = '<p class="m-descr-t" id="mDescrT">' + esc(t) + (aMeta ? '…' : '') + '</p>' +
+      (corto ? '<p class="m-nota-breve">Testo accorciato: per intero nell\'avviso originale.</p>' : '') +
+      '<button type="button" class="m-leggi" data-leggi aria-expanded="false" aria-controls="mDescrT" hidden>Leggi tutto</button>';
+    // "Leggi tutto" solo se il testo non entra nelle righe mostrate
+    var p = $('#mDescrT'), b = box.querySelector('[data-leggi]');
+    if (p.scrollHeight > p.clientHeight + 2) b.hidden = false; else p.classList.add('intera');
+  }
+  // da dove viene il valore su cui si calcola lo sconto (ogni numero con la sua fonte e l'affidabilità)
+  function scriviFonteValore(a, d) {
+    var el = $('#mFonteValore');
+    if (!el || scelta !== a.id || !d || !d.valoreEtichetta || !(d.valore > 0) || sconto(a) == null) return;
+    el.innerHTML = '<b>Valore usato per lo sconto:</b> ' + esc(U.eur(d.valore)) + ' (' + esc(d.valoreEtichetta.charAt(0).toLowerCase() + d.valoreEtichetta.slice(1)) + ')' +
+      (d.affidabilita ? ', affidabilità ' + esc(d.affidabilita) : '') + '. Costi d\'asta compresi.';
+    el.hidden = false;
+  }
+  // punti da controllare trovati nel testo dell'avviso (js/estrai.js, durante la raccolta) e link ai punti critici della
+  // perizia nella scheda, solo se la perizia è sul Portale (il lettore la scarica da lì)
+  function scriviControlli(a, d) {
+    var box = $('#mDaControllare');
+    if (!box || scelta !== a.id || !d) return;
+    var r = Array.isArray(d.rischi) ? d.rischi.filter(function (x) { return x && x.etichetta; }) : [];
+    var per = d.allegati && U.linkSicuro(d.allegati.perizia), h = '';
+    if (r.length) h += '<section class="m-controlli" aria-labelledby="hControlli"><h3 class="m-h3" id="hControlli">Da controllare <small>trovato nel testo dell\'avviso</small></h3><ul>' +
+      r.map(function (x) { return '<li>' + U.icona('allerta') + '<span>' + esc(x.etichetta) + '</span></li>'; }).join('') +
+      '</ul><p class="m-nota-breve">Le frasi esatte sono nella scheda dell\'asta.</p></section>';
+    if (a.categoria === 'immobile' && per && /^https:\/\/resource-pvp\.giustizia\.it\//.test(per))
+      h += '<a class="m-perizia" href="scheda.html?id=' + encodeURIComponent(a.id) + '#sez-perizia" data-passa="id:' + esc(a.id) + '">' + U.icona('documento') +
+        '<span><b>Punti critici della perizia</b><small>Nella scheda la leggo per te: abusi, occupazione, vincoli, spese</small></span>' + U.icona('freccia') + '</a>';
+    box.innerHTML = h;
+  }
+  // descrizione completa e dati della scheda a pezzi (js/dettagli.js): un solo file, scaricato quando si apre l'anteprima
+  function caricaDettaglio(a) {
+    var D = window.Dettagli, attesa = D && D.carica ? D.carica(a.id) : Promise.resolve(null);
+    attesa.then(function (d) {
+      if (scelta !== a.id) return;
+      var ib = $('#mInBreve');
+      if (d && ib) ib.innerHTML = inBreve(d);
+      scriviFonteValore(a, d);
+      scriviDescrizione(a, d);
+      scriviControlli(a, d);
+    }, function () { scriviDescrizione(a, null); });
+  }
   function apriAsta(a, ritorno) {
     if (!a) return;
     if (!ritorno) elencoPunto = null;
@@ -606,6 +705,7 @@
     el.setAttribute('aria-labelledby', 'hScheda');
     apriFoglio('scheda');
     caricaFoto(a);
+    caricaDettaglio(a);
     aggiornaScelto();
     if (conPosizione(a)) segna([a.lat, a.lng]);
     fuoco($('#hScheda'));
@@ -1593,6 +1693,14 @@
     document.addEventListener('click', function (e) {
       var v = e.target.closest && e.target.closest('.m-voce');
       if (v) { apriAsta(perId[v.getAttribute('data-id')], v.closest('#mScheda') ? true : false); return; }
+      // "Leggi tutto" della descrizione nell'anteprima
+      var lg = e.target.closest && e.target.closest('[data-leggi]');
+      if (lg) {
+        var pt = document.getElementById(lg.getAttribute('aria-controls')), apri = lg.getAttribute('aria-expanded') !== 'true';
+        if (pt) pt.classList.toggle('aperta', apri);
+        lg.setAttribute('aria-expanded', String(apri)); lg.textContent = apri ? 'Riduci' : 'Leggi tutto';
+        return;
+      }
       var x = e.target.closest && e.target.closest('[data-chiudi]');
       if (x) { var f = x.closest('.m-foglio'); if (f) chiudiFoglio(Object.keys(FOGLI).filter(function (k) { return $(FOGLI[k]) === f; })[0]); return; }
       if (e.target.closest && e.target.closest('[data-indietro]') && elencoPunto) { mostraPunto(elencoPunto, segno && segno.getLatLng()); return; }

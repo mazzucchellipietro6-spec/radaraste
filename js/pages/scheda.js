@@ -906,6 +906,9 @@
     A.carica(id).then(function (a) {
       if (!a) { vuota('Asta non trovata', 'Non troviamo un\'asta con il codice «' + U.esc(id) + '». Forse è conclusa e non è più nell\'elenco, oppure il link è incompleto.'); return; }
       disegna(a);
+      // link a una sezione della scheda (dalla mappa: #sez-perizia): la sezione nasce adesso, il browser non ci è ancora andato
+      var sez = /^#sez-[a-z]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+      if (sez) sez.scrollIntoView();
     }).catch(function (e) {
       vuota('Scheda non disponibile', 'Non è stato possibile caricare i dati dell\'asta (' + U.esc(e && e.message || 'errore sconosciuto') + '). Riprova tra poco.');
     });

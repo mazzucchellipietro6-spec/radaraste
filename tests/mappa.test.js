@@ -72,12 +72,89 @@ test('link verso l\'elenco: vicino alla persona la zona non va nell\'indirizzo e
   assert.match(html, /la zona passa dentro il browser, allargata a circa 10 km/);
 });
 
-test('miniature delle foto nelle voci: solo immagini del Portale, senza testo alternativo, con la stessa regola delle card', () => {
-  const f = js.slice(js.indexOf('function miniatura(a)'), js.indexOf('function voce(a)'));
+// funzione della pagina presa dal sorgente e provata davvero (la pagina intera ha bisogno del browser)
+function funzione(nome, dipendenze) {
+  const inizio = js.indexOf('  function ' + nome + '(');
+  assert.ok(inizio >= 0, nome);
+  const corpo = js.slice(inizio, js.indexOf('\n  }\n', inizio) + 4);
+  return new Function(...Object.keys(dipendenze), corpo + '\nreturn ' + nome + ';')(...Object.values(dipendenze));
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+test('schede della zona (28/11): la foto in alto solo se il Portale ce l\'ha, poi titolo, luogo, prezzo, data ed etichette', () => {
+  const f = js.slice(js.indexOf('function fotoVoce(a)'), js.indexOf('function tagVoce(a)'));
   assert.match(f, /F\.copertina\(a\.copertina\)/, 'solo indirizzi validati da js/formato.js');
   assert.match(f, /alt=""/);
   assert.match(f, /referrerpolicy="no-referrer"/);
   assert.match(f, /data-copertina/, 'js/ui.js toglie le foto che non si aprono');
-  assert.match(f, /: '';/, 'senza foto, niente miniatura');
-  assert.match(js, /'<\/small><\/span>' \+ miniatura\(a\) \+ '<\/button><\/li>'/);
+  assert.match(f, /: '';/, 'senza foto, niente riquadro: nessuna foto inventata');
+  // tutto in un solo pulsante, senza link annidati: la foto è il primo elemento della scheda
+  assert.match(js, /'<li><button type="button" class="m-voce" data-id="' \+ esc\(a\.id\) \+ '">' \+ fotoVoce\(a\) \+/);
+  const v = js.slice(js.indexOf('function voce(a)'), js.indexOf('var ORDINI_ZONA'));
+  assert.doesNotMatch(v, /<a /, 'niente link dentro il pulsante');
+  // foto che non si apre: il riquadro sparisce (js/ui.js aggiunge senza-foto)
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'mappa.css'), 'utf8');
+  assert.match(css, /\.m-card-foto\.senza-foto \{ display: none; \}/);
+});
+
+test('schede della zona: lo sconto compare solo con un valore affidabile e con l\'affidabilità accanto; solo dati che ci sono', () => {
+  const tagVoce = funzione('tagVoce', {
+    scontoAffidabile: (a) => (a.sconto != null && { media: 1, alta: 1 }[a.affidabilita] ? a.sconto : null),
+    U: { pct: (x) => Math.round(x * 100) + '%' }, esc, num: (x) => String(x)
+  });
+  const t = tagVoce({ sconto: 0.31, affidabilita: 'media', stato: 'occupato', superficieMq: 84.6, tentativo: 3, rischi: ['abusi', 'quota'] });
+  assert.match(t, /Sconto 31% <small>affidabilità media<\/small>/);
+  assert.match(t, /p-warn">Occupato/);
+  assert.match(t, />85 m²/);
+  assert.match(t, />3° tentativo/);
+  assert.match(t, />2 punti da controllare/);
+  // valore poco affidabile, sopra il valore, prima asta, nessun dato: niente etichette inventate
+  assert.doesNotMatch(tagVoce({ sconto: 0.4, affidabilita: 'bassa' }), /Sconto/);
+  assert.doesNotMatch(tagVoce({ sconto: -0.1, affidabilita: 'alta' }), /Sconto/);
+  assert.doesNotMatch(tagVoce({ tentativo: 1 }), /tentativo/);
+  assert.equal(tagVoce({ stato: 'nd' }), '');
+  // ogni etichetta finisce con un punto nascosto, così i lettori di schermo non le leggono attaccate
+  assert.match(t, /<span class="sr-only">\.<\/span><\/span>/);
+});
+
+test('anteprima: la descrizione completa arriva dalla scheda a pezzi, con "Leggi tutto" e senza ripetere il titolo intero', () => {
+  // si carica all'apertura dell'anteprima, un solo file per asta (js/dettagli.js)
+  assert.match(js, /caricaFoto\(a\);\n\s+caricaDettaglio\(a\);/);
+  assert.match(js.slice(js.indexOf('function caricaDettaglio(a)'), js.indexOf('function apriAsta(')), /D\.carica\(a\.id\)/);
+  const testo = funzione('testoDescrizione', {});
+  const tit = 'Appartamento con cantina a Pisa - LOTTO 1';
+  assert.equal(testo({ titolo: tit }, tit + '. Al piano secondo, con ascensore.'), 'Al piano secondo, con ascensore.');
+  // titolo accorciato con "…": la descrizione resta intera (il titolo mostrato è tagliato)
+  assert.equal(testo({ titolo: 'Trattasi di fabbricato ad uso…' }, 'Trattasi di fabbricato ad uso agricolo.'), 'Trattasi di fabbricato ad uso agricolo.');
+  // descrizione uguale al titolo: non c'è altro da mostrare
+  assert.equal(testo({ titolo: tit }, tit), '');
+  const scrivi = js.slice(js.indexOf('function scriviDescrizione('), js.indexOf('function scriviFonteValore('));
+  assert.match(scrivi, /esc\(t\)/, 'testo della fonte sempre con escape');
+  assert.match(scrivi, /data-leggi aria-expanded="false" aria-controls="mDescrT" hidden>Leggi tutto/);
+  assert.match(scrivi, /if \(!box \|\| scelta !== a\.id\) return;/, 'una risposta in ritardo non scrive sull\'asta sbagliata');
+  // il pulsante apre e chiude, e lo dice ai lettori di schermo
+  assert.match(js, /lg\.setAttribute\('aria-expanded', String\(apri\)\); lg\.textContent = apri \? 'Riduci' : 'Leggi tutto';/);
+});
+
+test('anteprima: dati in breve, fonte del valore e affidabilità, punti da controllare e link alla perizia solo se è sul Portale', () => {
+  const inBreve = funzione('inBreve', { esc, num: (x) => String(x) });
+  const b = inBreve({ stato: 'libero', superficieMq: 620, superficieDa: 'testo', vani: 4.5, piano: 'T', tentativo: 3, deserte: 2 });
+  for (const s of ['p-good">Libero', '620 m² <small>letta dal testo</small>', '4,5 vani', 'Piano T', '3° tentativo · 2 aste deserte']) assert.ok(b.includes(s), s);
+  assert.equal(inBreve({ stato: 'nd' }), '', 'niente dati, niente etichette');
+  assert.match(inBreve({ piano: 'piano terra' }), />piano terra</, 'non scrive "Piano piano"');
+  const fv = js.slice(js.indexOf('function scriviFonteValore('), js.indexOf('function scriviControlli('));
+  assert.match(fv, /d\.valoreEtichetta/);
+  assert.match(fv, /affidabilità ' \+ esc\(d\.affidabilita\)/);
+  const c = js.slice(js.indexOf('function scriviControlli('), js.indexOf('function caricaDettaglio('));
+  assert.match(c, /a\.categoria === 'immobile' && per && \/\^https:\\\/\\\/resource-pvp\\\.giustizia\\\.it\\\/\/\.test\(per\)/);
+  assert.match(c, /href="scheda\.html\?id=' \+ encodeURIComponent\(a\.id\) \+ '#sez-perizia"/);
+  // la scheda va alla sezione indicata dopo averla disegnata
+  const scheda = fs.readFileSync(path.join(__dirname, '..', 'js', 'pages', 'scheda.js'), 'utf8');
+  assert.match(scheda, /\/\^#sez-\[a-z\]\+\$\/\.test\(location\.hash\)/);
+});
+
+test('telefono e iPad: le righe del foglio sono alte quanto il contenuto (la foto non copre più titolo e luogo)', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'mappa.css'), 'utf8');
+  const tel = css.slice(css.indexOf('/* ---------- telefono ---------- */'));
+  assert.match(tel, /\.m-foglio-corpo \{[^}]*overflow: auto;[^}]*grid-auto-rows: max-content;/);
 });
