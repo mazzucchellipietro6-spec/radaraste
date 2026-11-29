@@ -472,15 +472,21 @@
     return u ? '<span class="m-card-foto" aria-hidden="true"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-copertina>' +
       (n > 1 ? '<span class="m-nfoto">' + num(n) + ' foto</span>' : '') + '</span>' : '';
   }
+  // colore dello sconto come nelle card dell'elenco (js/schede.js, giudizio di js/calcoli.js con le soglie di config/tariffe.js):
+  // verde da "Conviene" in su, giallo con il margine stretto, rosso sotto. Uno sconto del 3% non è un affare: niente verde.
+  function tonoSconto(s) {
+    var C = window.Calcoli, T = window.TARIFFE;
+    return C && C.giudizio && T ? 'p-' + C.giudizio(s, T).tono : 'p-neutral';
+  }
   // etichette brevi: lo sconto solo con un valore di affidabilità media o alta (come colori e filtri), con l'affidabilità
-  // accanto; stato, superficie, tentativo e punti da controllare trovati nel testo dell'avviso. Il punto nascosto separa le
-  // etichette per i lettori di schermo.
+  // accanto; stato, tentativo e punti da controllare trovati nel testo dell'avviso. La superficie no: l'elenco non dice da
+  // dove viene (quasi sempre è letta dal testo), e ogni numero va con la sua fonte; la mostra l'anteprima, con la fonte.
+  // Il punto nascosto separa le etichette per i lettori di schermo.
   function tagVoce(a) {
     var t = [], sc = scontoAffidabile(a), tn = Number(a.tentativo) || 0, r = Array.isArray(a.rischi) ? a.rischi.length : 0;
-    if (sc != null && sc > 0) t.push(['p-good', 'Sconto ' + esc(U.pct(sc, 0)) + ' <small>affidabilità ' + esc(a.affidabilita) + '</small>']);
+    if (sc != null && sc > 0) t.push([tonoSconto(sc), 'Sconto ' + esc(U.pct(sc, 0)) + ' <small>affidabilità ' + esc(a.affidabilita) + '</small>']);
     if (a.stato === 'libero') t.push(['p-good', 'Libero']);
     else if (a.stato === 'occupato') t.push(['p-warn', 'Occupato']);
-    if (a.superficieMq > 0) t.push(['p-neutral', num(Math.round(a.superficieMq)) + ' m²']);
     if (tn > 1) t.push(['p-neutral', tn + '° tentativo']);
     if (r) t.push(['p-warn', r === 1 ? '1 punto da controllare' : r + ' punti da controllare']);
     return t.map(function (x) { return '<span class="pill ' + x[0] + '">' + x[1] + '<span class="sr-only">.</span></span>'; }).join('');
@@ -488,8 +494,11 @@
   function voce(a) {
     var p = punti(a), fa = fascia(p), tag = tagVoce(a);
     var dove = [raggio && distanze[a.id] != null ? km(distanze[a.id]) : '', luogoBreve(a)].filter(Boolean).join(' · ');
-    var q = a.dataAsta && U.quando ? U.quando(String(a.dataAsta).slice(0, 10)) : '';
-    var quando = a.dataAsta ? U.dataIt(a.dataAsta) + (q && q !== 'conclusa' ? ' (' + q + ')' : '') : '';
+    // giorno dell'asta; del Demanio a volte si conosce solo il termine per le offerte, e allora lo si dice (js/formato.js),
+    // come nell'anteprima ("Termine offerte") e nelle card dell'elenco ("Offerte entro")
+    var F = window.Formato, D = F && F.date ? F.date(a) : { asta: a.dataAsta ? { data: String(a.dataAsta).slice(0, 10) } : null, termine: null };
+    var x = D.asta || D.termine, q = x && U.quando ? U.quando(x.data) : '';
+    var quando = x ? (D.asta ? '' : 'Offerte entro il ') + U.dataIt(x.data) + (q && q !== 'conclusa' ? ' (' + q + ')' : '') : '';
     var dati = [a.prezzoBase ? '<strong>' + esc(U.eur(a.prezzoBase)) + '</strong>' : '', quando ? '<span>' + esc(quando) + '</span>' : ''].filter(Boolean)
       .join('<span class="sr-only">, </span><span class="m-sep" aria-hidden="true">·</span>');
     return '<li><button type="button" class="m-voce" data-id="' + esc(a.id) + '">' + fotoVoce(a) +
@@ -626,21 +635,26 @@
     }, function () { fig.classList.remove('in-carico'); });
   }
   // dati in breve dell'anteprima, solo quelli che l'asta ha: stato, superficie (con la provenienza se letta dal testo),
-  // vani, piano, tentativo e aste andate deserte. Prima dai dati dell'elenco, poi dalla scheda a pezzi.
+  // vani, piano, tentativo e aste andate deserte. Prima dai dati dell'elenco, poi dalla scheda a pezzi. La superficie solo
+  // quando si sa da dove viene (superficieDa, che c'è solo nella scheda a pezzi): ogni numero con la sua fonte.
   function inBreve(x) {
-    var t = [], tn = Number(x.tentativo) || 0, des = Number(x.deserte) || 0, v = Number(x.vani) || 0;
+    // piano: anche un numero (0 è il piano terra); vuoto o di soli spazi non si mostra
+    var t = [], tn = Number(x.tentativo) || 0, des = Number(x.deserte) || 0, v = Number(x.vani) || 0, pi = x.piano == null ? '' : String(x.piano).trim();
     if (x.stato === 'libero') t.push(['p-good', 'Libero']);
     else if (x.stato === 'occupato') t.push(['p-warn', 'Occupato']);
-    if (x.superficieMq > 0) t.push(['p-neutral', num(Math.round(x.superficieMq)) + ' m²' + (x.superficieDa === 'testo' ? ' <small>letta dal testo</small>' : '')]);
+    if (x.superficieMq > 0 && x.superficieDa) t.push(['p-neutral', num(Math.round(x.superficieMq)) + ' m²' + (x.superficieDa === 'testo' ? ' <small>letta dal testo</small>' : '')]);
     if (v > 0) t.push(['p-neutral', String(v).replace('.', ',') + (v === 1 ? ' vano' : ' vani')]);
-    if (x.piano) t.push(['p-neutral', (/^piano\b/i.test(x.piano) ? '' : 'Piano ') + esc(x.piano)]);
+    if (pi) t.push(['p-neutral', (/^piano\b/i.test(pi) ? '' : 'Piano ') + esc(pi)]);
     if (tn) t.push(['p-info', tn + '° tentativo' + (des > 0 ? ' · ' + des + (des === 1 ? ' asta deserta' : ' aste deserte') : '')]);
     return t.map(function (p) { return '<span class="pill ' + p[0] + '">' + p[1] + '<span class="sr-only">.</span></span>'; }).join('');
   }
-  // Il titolo del Portale è l'inizio della descrizione: se è intero (senza "…") non si ripete.
+  // Il titolo del Portale è l'inizio della descrizione: se è intero (senza "…") non si ripete. Senza guardare le maiuscole
+  // (spesso la descrizione è tutta in maiuscolo e il titolo no: 1.635 aste nei dati del 28/11), e solo se il titolo finisce
+  // dove finisce una parola della descrizione ("Appartamento" non si toglie da "Appartamentino").
   function testoDescrizione(a, d) {
-    var t = String(d || '').trim(), tit = String(a.titolo || '').trim();
-    if (t && tit && !/…$/.test(tit) && t.indexOf(tit) === 0) t = t.slice(tit.length).replace(/^[\s.,;:–-]+/, '');
+    var t = String(d || '').trim(), tit = String(a.titolo || '').trim(), L = /[0-9A-Za-zÀ-ÖØ-öø-ÿ]/;
+    var spezza = L.test(tit.slice(-1)) && L.test(t.charAt(tit.length));
+    if (t && tit && !/…$/.test(tit) && !spezza && t.slice(0, tit.length).toLowerCase() === tit.toLowerCase()) t = t.slice(tit.length).replace(/^[\s.,;:–-]+/, '');
     return t;
   }
   function scriviDescrizione(a, d) {
@@ -650,8 +664,9 @@
     var origine = d && d.descrizione || a.descrizione, t = testoDescrizione(a, origine);
     if (!origine) { box.innerHTML = '<p class="muted">Descrizione non disponibile qui: la trovi nell\'avviso originale.</p>'; return; }
     if (!t) { box.innerHTML = '<p class="muted">Nessuna descrizione oltre al titolo: i dettagli sono nell\'avviso originale e nella perizia.</p>'; return; }
-    // testo che finisce a metà frase (come nella scheda) o accorciato con "…": il testo intero è nell'avviso
-    var aMeta = t.length > 200 && !/[.!?;:)\]»"'”…]\s*$/.test(t), corto = aMeta || /…\s*$/.test(t);
+    // testo che finisce a metà frase (come nella scheda, che misura il testo intero della fonte, titolo compreso) o accorciato
+    // con "…": il testo intero è nell'avviso
+    var aMeta = String(origine).trim().length > 200 && !/[.!?;:)\]»"'”…]\s*$/.test(t), corto = aMeta || /…\s*$/.test(t);
     box.innerHTML = '<p class="m-descr-t" id="mDescrT">' + esc(t) + (aMeta ? '…' : '') + '</p>' +
       (corto ? '<p class="m-nota-breve">Testo accorciato: per intero nell\'avviso originale.</p>' : '') +
       '<button type="button" class="m-leggi" data-leggi aria-expanded="false" aria-controls="mDescrT" hidden>Leggi tutto</button>';
@@ -659,12 +674,15 @@
     var p = $('#mDescrT'), b = box.querySelector('[data-leggi]');
     if (p.scrollHeight > p.clientHeight + 2) b.hidden = false; else p.classList.add('intera');
   }
-  // da dove viene il valore su cui si calcola lo sconto (ogni numero con la sua fonte e l'affidabilità)
+  // da dove viene il valore su cui si calcola lo sconto (ogni numero con la sua fonte e l'affidabilità). Lo sconto è il costo
+  // totale al prezzo base (prezzo più imposte e spese: js/punteggio.js) rispetto a questo valore, non il valore con i costi.
   function scriviFonteValore(a, d) {
     var el = $('#mFonteValore');
     if (!el || scelta !== a.id || !d || !d.valoreEtichetta || !(d.valore > 0) || sconto(a) == null) return;
-    el.innerHTML = '<b>Valore usato per lo sconto:</b> ' + esc(U.eur(d.valore)) + ' (' + esc(d.valoreEtichetta.charAt(0).toLowerCase() + d.valoreEtichetta.slice(1)) + ')' +
-      (d.affidabilita ? ', affidabilità ' + esc(d.affidabilita) : '') + '. Costi d\'asta compresi.';
+    // la fonte dopo un trattino, non tra parentesi: alcune etichette ne hanno già ("indicata nell'avviso (PVP)", quelle OMI)
+    var et = String(d.valoreEtichetta);
+    el.innerHTML = '<b>Valore usato per lo sconto:</b> ' + esc(U.eur(d.valore)) + ' – ' + esc(et.charAt(0).toLowerCase() + et.slice(1)) +
+      (d.affidabilita ? '; affidabilità ' + esc(d.affidabilita) : '') + '. Lo sconto confronta questo valore con il costo totale al prezzo base, costi d\'asta compresi.';
     el.hidden = false;
   }
   // punti da controllare trovati nel testo dell'avviso (js/estrai.js, durante la raccolta) e link ai punti critici della
@@ -679,7 +697,7 @@
       '</ul><p class="m-nota-breve">Le frasi esatte sono nella scheda dell\'asta.</p></section>';
     if (a.categoria === 'immobile' && per && /^https:\/\/resource-pvp\.giustizia\.it\//.test(per))
       h += '<a class="m-perizia" href="scheda.html?id=' + encodeURIComponent(a.id) + '#sez-perizia" data-passa="id:' + esc(a.id) + '">' + U.icona('documento') +
-        '<span><b>Punti critici della perizia</b><small>Nella scheda la leggo per te: abusi, occupazione, vincoli, spese</small></span>' + U.icona('freccia') + '</a>';
+        '<span><b>Punti critici della perizia</b><span class="sr-only">. </span><small>Nella scheda la leggo per te: abusi, occupazione, vincoli, spese</small></span>' + U.icona('freccia') + '</a>';
     box.innerHTML = h;
   }
   // descrizione completa e dati della scheda a pezzi (js/dettagli.js): un solo file, scaricato quando si apre l'anteprima

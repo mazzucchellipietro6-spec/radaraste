@@ -82,7 +82,7 @@ function funzione(nome, dipendenze) {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 test('schede della zona (28/11): la foto in alto solo se il Portale ce l\'ha, poi titolo, luogo, prezzo, data ed etichette', () => {
-  const f = js.slice(js.indexOf('function fotoVoce(a)'), js.indexOf('function tagVoce(a)'));
+  const f = js.slice(js.indexOf('function fotoVoce(a)'), js.indexOf('function tonoSconto(s)'));
   assert.match(f, /F\.copertina\(a\.copertina\)/, 'solo indirizzi validati da js/formato.js');
   assert.match(f, /alt=""/);
   assert.match(f, /referrerpolicy="no-referrer"/);
@@ -92,20 +92,40 @@ test('schede della zona (28/11): la foto in alto solo se il Portale ce l\'ha, po
   assert.match(js, /'<li><button type="button" class="m-voce" data-id="' \+ esc\(a\.id\) \+ '">' \+ fotoVoce\(a\) \+/);
   const v = js.slice(js.indexOf('function voce(a)'), js.indexOf('var ORDINI_ZONA'));
   assert.doesNotMatch(v, /<a /, 'niente link dentro il pulsante');
+  // provata davvero: titolo e luogo con escape; del Demanio con il solo termine per le offerte la data non passa per il
+  // giorno dell'asta (js/formato.js), come nell'anteprima e nelle card dell'elenco
+  const voce = funzione('voce', {
+    punti: () => null, fascia: () => ({ chiave: 'nd' }), tagVoce: () => '', fotoVoce: () => '', raggio: null, distanze: {}, km: String,
+    luogoBreve: (a) => a.comune, esc, U: { quando: () => 'domani', dataIt: (d) => d, eur: (x) => x + ' €' }, window: { Formato: require('../js/formato.js') }
+  });
+  const pvp = voce({ id: 'pvp-1', titolo: 'Box <auto>', comune: 'Pisa', prezzoBase: 9000, dataAsta: '2026-12-10', fonte: 'Portale Vendite Pubbliche' });
+  assert.match(pvp, /<b>Box &lt;auto&gt;<\/b>/);
+  assert.match(pvp, /<strong>9000 €<\/strong><span class="sr-only">, <\/span><span class="m-sep" aria-hidden="true">·<\/span><span>2026-12-10 \(domani\)<\/span>/);
+  const dem = voce({ id: 'dem-1', titolo: 'Terreno', comune: 'Roma', dataAsta: '2026-11-30', ora: '12:00', termineOfferte: '2026-11-30T12:00', fonte: 'Agenzia del Demanio' });
+  assert.match(dem, /<span>Offerte entro il 2026-11-30 \(domani\)<\/span>/);
   // foto che non si apre: il riquadro sparisce (js/ui.js aggiunge senza-foto)
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'mappa.css'), 'utf8');
   assert.match(css, /\.m-card-foto\.senza-foto \{ display: none; \}/);
 });
 
 test('schede della zona: lo sconto compare solo con un valore affidabile e con l\'affidabilità accanto; solo dati che ci sono', () => {
+  // colore dello sconto preso davvero da js/calcoli.js con le soglie di config/tariffe.js, come nelle card dell'elenco
+  const tonoSconto = funzione('tonoSconto', { window: { Calcoli: require('../js/calcoli.js'), TARIFFE: require('../config/tariffe.js') } });
+  assert.equal(tonoSconto(0.31), 'p-good');
+  assert.equal(tonoSconto(0.08), 'p-warn');
+  assert.equal(tonoSconto(0.03), 'p-bad');
+  assert.equal(funzione('tonoSconto', { window: {} })(0.31), 'p-neutral', 'senza js/calcoli.js nessun giudizio a colori');
   const tagVoce = funzione('tagVoce', {
-    scontoAffidabile: (a) => (a.sconto != null && { media: 1, alta: 1 }[a.affidabilita] ? a.sconto : null),
+    scontoAffidabile: (a) => (a.sconto != null && { media: 1, alta: 1 }[a.affidabilita] ? a.sconto : null), tonoSconto,
     U: { pct: (x) => Math.round(x * 100) + '%' }, esc, num: (x) => String(x)
   });
   const t = tagVoce({ sconto: 0.31, affidabilita: 'media', stato: 'occupato', superficieMq: 84.6, tentativo: 3, rischi: ['abusi', 'quota'] });
-  assert.match(t, /Sconto 31% <small>affidabilità media<\/small>/);
+  assert.match(t, /p-good">Sconto 31% <small>affidabilità media<\/small>/);
+  // uno sconto piccolo non è verde: nell'elenco la stessa asta è "Non conviene", in rosso
+  assert.match(tagVoce({ sconto: 0.03, affidabilita: 'alta' }), /class="pill p-bad">Sconto 3% /);
   assert.match(t, /p-warn">Occupato/);
-  assert.match(t, />85 m²/);
+  // la superficie no: l'elenco non dice da dove viene (quasi sempre letta dal testo), e ogni numero va con la sua fonte
+  assert.doesNotMatch(t, /m²/);
   assert.match(t, />3° tentativo/);
   assert.match(t, />2 punti da controllare/);
   // valore poco affidabile, sopra il valore, prima asta, nessun dato: niente etichette inventate
@@ -128,6 +148,34 @@ test('anteprima: la descrizione completa arriva dalla scheda a pezzi, con "Leggi
   assert.equal(testo({ titolo: 'Trattasi di fabbricato ad uso…' }, 'Trattasi di fabbricato ad uso agricolo.'), 'Trattasi di fabbricato ad uso agricolo.');
   // descrizione uguale al titolo: non c'è altro da mostrare
   assert.equal(testo({ titolo: tit }, tit), '');
+  // descrizione tutta in maiuscolo e titolo no (succede spesso sul Portale): il titolo non si ripete lo stesso
+  assert.equal(testo({ titolo: 'Lavatrice da incasso - lotto 3' }, 'LAVATRICE DA INCASSO - LOTTO 3. FUNZIONANTE, CON TUBI.'), 'FUNZIONANTE, CON TUBI.');
+  assert.equal(testo({ titolo: 'Lavatrice da incasso - lotto 3' }, 'LAVATRICE DA INCASSO - LOTTO 3.'), '');
+  // il titolo deve finire dove finisce una parola: la descrizione non comincia mai a metà parola
+  assert.equal(testo({ titolo: 'Appartamento' }, 'Appartamentino in centro, al piano primo.'), 'Appartamentino in centro, al piano primo.');
+  // descrizione che non comincia con il titolo: resta intera
+  assert.equal(testo({ titolo: 'Box auto a Lucca' }, 'Autorimessa al piano interrato.'), 'Autorimessa al piano interrato.');
+  // provata davvero, con un finto DOM: "Testo accorciato" si decide sul testo intero della fonte (titolo compreso), come
+  // nella scheda; "Leggi tutto" compare solo se il testo non entra nelle righe; una risposta in ritardo non scrive nulla
+  const bottone = { hidden: true }, classi = [];
+  const box = { classList: { remove() {} }, innerHTML: '', querySelector: () => bottone };
+  const par = { scrollHeight: 300, clientHeight: 120, classList: { add: (c) => classi.push(c) } };
+  const $ = (s) => (s === '#mDescr' ? box : s === '#mDescrT' ? par : null);
+  const scriviDescrizione = funzione('scriviDescrizione', { $, scelta: 'x', esc, testoDescrizione: testo });
+  const titolo = 'Villetta a schiera con giardino e due posti auto coperti, in una zona residenziale tranquilla e ben servita';
+  const coda = 'Al piano terra soggiorno, cucina abitabile e bagno; al piano primo tre camere, due bagni e un ripostiglio con fin';
+  scriviDescrizione({ id: 'x', titolo }, { descrizione: titolo + '. ' + coda });
+  assert.ok(coda.length < 200 && (titolo + '. ' + coda).length > 200);
+  assert.match(box.innerHTML, /^<p class="m-descr-t" id="mDescrT">Al piano terra soggiorno.*con fin…<\/p><p class="m-nota-breve">Testo accorciato/);
+  assert.equal(bottone.hidden, false, 'il testo non entra: "Leggi tutto" si vede');
+  par.scrollHeight = 120; bottone.hidden = true;
+  scriviDescrizione({ id: 'x', titolo: 'Garage' }, { descrizione: 'Garage. Con <b>porta</b> basculante.' });
+  assert.match(box.innerHTML, /Con &lt;b&gt;porta&lt;\/b&gt; basculante\.<\/p><button/, 'testo della fonte con escape');
+  assert.doesNotMatch(box.innerHTML, /Testo accorciato/);
+  assert.equal(bottone.hidden, true); assert.deepEqual(classi, ['intera']);
+  box.innerHTML = '';
+  funzione('scriviDescrizione', { $, scelta: 'altra', esc, testoDescrizione: testo })({ id: 'x', titolo: 'Garage' }, { descrizione: 'Garage. Ampio.' });
+  assert.equal(box.innerHTML, '', 'anteprima cambiata o chiusa: la risposta in ritardo non scrive');
   const scrivi = js.slice(js.indexOf('function scriviDescrizione('), js.indexOf('function scriviFonteValore('));
   assert.match(scrivi, /esc\(t\)/, 'testo della fonte sempre con escape');
   assert.match(scrivi, /data-leggi aria-expanded="false" aria-controls="mDescrT" hidden>Leggi tutto/);
@@ -141,20 +189,58 @@ test('anteprima: dati in breve, fonte del valore e affidabilità, punti da contr
   const b = inBreve({ stato: 'libero', superficieMq: 620, superficieDa: 'testo', vani: 4.5, piano: 'T', tentativo: 3, deserte: 2 });
   for (const s of ['p-good">Libero', '620 m² <small>letta dal testo</small>', '4,5 vani', 'Piano T', '3° tentativo · 2 aste deserte']) assert.ok(b.includes(s), s);
   assert.equal(inBreve({ stato: 'nd' }), '', 'niente dati, niente etichette');
+  // superficie solo quando si sa da dove viene (dalla scheda a pezzi); dalla scheda del Portale senza nota
+  assert.equal(inBreve({ superficieMq: 620 }), '', 'dati dell\'elenco: la fonte della superficie non c\'è ancora');
+  assert.match(inBreve({ superficieMq: 85, superficieDa: 'scheda' }), /p-neutral">85 m²<span class="sr-only">/);
   assert.match(inBreve({ piano: 'piano terra' }), />piano terra</, 'non scrive "Piano piano"');
+  // valori strani dalla fonte: vani come testo, piano vuoto o di soli spazi, piano 0, tentativo 0, deserte senza tentativo
+  assert.match(inBreve({ vani: '4.5' }), />4,5 vani</);
+  assert.equal(inBreve({ piano: '' }) + inBreve({ piano: '   ' }) + inBreve({ vani: 'tanti' }), '');
+  assert.match(inBreve({ piano: 0 }), />Piano 0</);
+  assert.match(inBreve({ piano: '<b>T</b>' }), /Piano &lt;b&gt;T&lt;\/b&gt;/);
+  assert.equal(inBreve({ tentativo: 0, deserte: 2 }), '', 'senza il numero del tentativo niente aste deserte (come nella scheda)');
+  // fonte del valore provata davvero: il valore con la sua fonte e l'affidabilità; lo sconto è sul costo totale, non sul valore
+  const el = { innerHTML: '', hidden: true };
+  const fonte = funzione('scriviFonteValore', { $: () => el, scelta: 'x', esc, sconto: (a) => a.sconto, U: { eur: (x) => x + ' €' } });
+  fonte({ id: 'x', sconto: 0.2 }, { valore: 181000, valoreEtichetta: 'È la prima asta: il prezzo base di norma coincide con la stima del perito', affidabilita: 'bassa' });
+  assert.equal(el.innerHTML, '<b>Valore usato per lo sconto:</b> 181000 € – è la prima asta: il prezzo base di norma coincide con la stima del perito; ' +
+    'affidabilità bassa. Lo sconto confronta questo valore con il costo totale al prezzo base, costi d\'asta compresi.');
+  assert.equal(el.hidden, false);
+  el.innerHTML = ''; el.hidden = true;
+  fonte({ id: 'x', sconto: null }, { valore: 181000, valoreEtichetta: 'Stima del perito' });
+  assert.equal(el.hidden, true, 'senza sconto nessuna fonte del valore');
+  fonte({ id: 'x', sconto: 0.1 }, { valore: 9000, valoreEtichetta: '<img src=x>' });
+  assert.match(el.innerHTML, / – &lt;img src=x&gt;\. Lo sconto/, 'etichetta della fonte con escape');
+  // etichetta con le sue parentesi: niente parentesi annidate
+  fonte({ id: 'x', sconto: 0.14 }, { valore: 40000, valoreEtichetta: 'Stima del perito indicata nell\'avviso (PVP)', affidabilita: 'media' });
+  assert.match(el.innerHTML, /40000 € – stima del perito indicata nell&#39;avviso \(PVP\); affidabilità media\. /);
   const fv = js.slice(js.indexOf('function scriviFonteValore('), js.indexOf('function scriviControlli('));
   assert.match(fv, /d\.valoreEtichetta/);
   assert.match(fv, /affidabilità ' \+ esc\(d\.affidabilita\)/);
   const c = js.slice(js.indexOf('function scriviControlli('), js.indexOf('function caricaDettaglio('));
   assert.match(c, /a\.categoria === 'immobile' && per && \/\^https:\\\/\\\/resource-pvp\\\.giustizia\\\.it\\\/\/\.test\(per\)/);
   assert.match(c, /href="scheda\.html\?id=' \+ encodeURIComponent\(a\.id\) \+ '#sez-perizia"/);
-  // la scheda va alla sezione indicata dopo averla disegnata
+  // nome del link con un separatore: "Punti critici della perizia. Nella scheda la leggo per te: …"
+  assert.match(c, /<b>Punti critici della perizia<\/b><span class="sr-only">\. <\/span><small>/);
+  // la scheda va alla sezione indicata dopo averla disegnata, con un salto immediato (non animato su tutta la pagina)
   const scheda = fs.readFileSync(path.join(__dirname, '..', 'js', 'pages', 'scheda.js'), 'utf8');
   assert.match(scheda, /\/\^#sez-\[a-z\]\+\$\/\.test\(location\.hash\)/);
+  assert.match(scheda, /radice\.style\.scrollBehavior = 'auto';\n\s+sez\.scrollIntoView\(\);\n\s+radice\.style\.scrollBehavior = prima;/);
 });
 
 test('telefono e iPad: le righe del foglio sono alte quanto il contenuto (la foto non copre più titolo e luogo)', () => {
   const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'mappa.css'), 'utf8');
   const tel = css.slice(css.indexOf('/* ---------- telefono ---------- */'));
   assert.match(tel, /\.m-foglio-corpo \{[^}]*overflow: auto;[^}]*grid-auto-rows: max-content;/);
+  // foto delle schede al massimo 220 px: sul foglio largo dell'iPad in verticale arrivava a 340 px
+  assert.match(css, /\.m-card-foto \{[^}]*aspect-ratio: 16 \/ 9; max-height: 220px;/);
+});
+
+test('contrasto delle etichette: "affidabilità media" e "letta dal testo" hanno la misura e il colore dell\'etichetta', () => {
+  // revisione del 29/11 nel browser: con small (9,6 px) e opacity .85 nel tema chiaro il testo scendeva a 3,7:1 (serve 4,5:1);
+  // con il colore pieno delle etichette (p-good, p-warn, p-bad, p-info, p-neutral) è almeno 5:1 in tutti e due i temi
+  const css = fs.readFileSync(path.join(__dirname, '..', 'assets', 'css', 'mappa.css'), 'utf8');
+  const r = css.match(/\.m-tags small, \.m-pills small \{[^}]*\}/)[0];
+  assert.match(r, /font-size: inherit;/);
+  assert.doesNotMatch(r, /opacity/);
 });

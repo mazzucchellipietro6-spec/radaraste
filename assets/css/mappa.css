@@ -303,7 +303,9 @@
 .m-voce { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px 12px; background: var(--surface); border: 1px solid var(--line); overflow: hidden;
   transition: background var(--dur-1), border-color var(--dur-1), box-shadow var(--dur-1); }
 .m-voce:hover, .m-voce:focus-visible { background: var(--surface-2); border-color: var(--line-2); box-shadow: var(--ombra-2); }
-.m-card-foto { position: relative; display: block; aspect-ratio: 16 / 9; margin: -10px -12px 2px; background: var(--surface-2); border-bottom: 1px solid var(--line); overflow: hidden; }
+/* al massimo 220 px di altezza: sul foglio largo dell'iPad in verticale la foto 16:9 arrivava a 340 px e si vedeva una scheda
+   e mezza alla volta (la foto si ritaglia, non si deforma) */
+.m-card-foto { position: relative; display: block; aspect-ratio: 16 / 9; max-height: 220px; margin: -10px -12px 2px; background: var(--surface-2); border-bottom: 1px solid var(--line); overflow: hidden; }
 .m-card-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--dur-3) var(--ease); }
 .m-voce:hover .m-card-foto img { transform: scale(1.03); }
 .m-card-foto.senza-foto { display: none; }
@@ -315,7 +317,9 @@
 .m-voce-dati strong { font-size: 15px; font-weight: 650; color: var(--fg); }
 .m-sep { color: var(--faint); }
 .m-tags { gap: 4px; }
-.m-tags small, .m-pills small { font-weight: 500; opacity: .85; }
+/* testo secondario delle etichette ("affidabilità media", "letta dal testo"): stessa misura e stesso colore dell'etichetta,
+   solo meno spesso. Con small (9,6 px) e opacity .85 nel tema chiaro scendeva a 3,7:1, sotto il 4,5:1 richiesto */
+.m-tags small, .m-pills small { font-size: inherit; font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .m-card-foto img { transition: none; } .m-voce:hover .m-card-foto img { transform: none; } }
 
 /* anteprima: descrizione completa, dati in breve, fonte del valore, punti da controllare e perizia */
