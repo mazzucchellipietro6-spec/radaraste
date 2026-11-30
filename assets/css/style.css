@@ -603,7 +603,8 @@ body.con-confronto { padding-bottom: 84px; }
 @media (max-width: 1139px) { .cerca-btn .testo, .cerca-btn kbd { display: none; } .cerca-btn { min-width: 0; width: 40px; height: 40px; padding: 0; justify-content: center; } }
 /* "Chiedi" solo icona dove non c'è posto: telefono stretto e computer fino a 1239 px (menu e ricerca nella stessa riga);
    sugli schermi da toccare resta largo 44 px (min-width nelle regole dei bersagli) */
-@media (max-width: 599px), (min-width: 900px) and (max-width: 1239px) { .chiedi-btn .testo { display: none; } .chiedi-btn { width: 40px; padding: 0; } }
+/* il testo si nasconde alla vista ma non ai lettori di schermo: con display: none il nome accessibile restava "all'assistente" */
+@media (max-width: 599px), (min-width: 900px) and (max-width: 1239px) { .chiedi-btn .testo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .chiedi-btn { width: 40px; padding: 0; } }
 .foglio .foglio-titolo { margin: 16px 12px 4px; }
 .foglio .foglio-titolo a { color: inherit; text-decoration: none; }
 .foglio .voci a[aria-current="page"] { background: var(--surface-3); }

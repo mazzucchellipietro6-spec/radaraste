@@ -142,3 +142,13 @@ test('caratteristiche: da ristrutturare dallo stato di conservazione', () => {
   assert.deepEqual(E.caratteristiche('Appartamento in buono stato con terrazza'), ['terrazzo']);
   assert.ok(E.CARATTERISTICHE.indexOf('ristrutturare') >= 0);
 });
+
+test('caratteristiche: apostrofo attaccato, "non" fino alla virgola, comuni "al Mare" e distanze oltre 2 km (revisione del 30/11/2026)', () => {
+  assert.deepEqual(E.caratteristiche('Fabbricato privo dell’ascensore, con balcone.'), ['balcone']);
+  assert.deepEqual(E.caratteristiche('Bagno, sottotetto non abitabile, cantina, autorimessa e area verde.'), ['box', 'cantina']);
+  assert.deepEqual(E.caratteristiche('Il bene non dispone di posto auto.'), []);
+  assert.deepEqual(E.caratteristiche('Villetta con giardinetto privato e due garages'), ['giardino', 'box']);
+  assert.deepEqual(E.caratteristiche('Magazzino a Santo Stefano al Mare; casa a Spinone al Lago'), []);
+  assert.deepEqual(E.caratteristiche('Terreno a circa 16 km dal mare e a 5 km dal lago'), []);
+  assert.deepEqual(E.caratteristiche('Appartamento a 300 metri dal mare'), ['mare']);
+});
