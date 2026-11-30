@@ -183,11 +183,13 @@ Ultimo aggiornamento: 30/11/2026 (assistente che capisce molte più domande e pu
   - provate su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro. Corretto anche un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
 - ✅ **Assistente che capisce di più** (30/11, su tua richiesta del 29/11: "un assistente intelligente a cui scrivere quello che voglio", in attesa del Merge della pull request #6):
   - errori di battitura: "apartamento a milanno" diventa "appartamento a Milano" e la risposta lo dice; per un nome incompleto ("a Montecchio") propone i comuni;
-  - caratteristiche lette dal testo dell'avviso durante la raccolta (giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare): sui dati del 30/11 le hanno 6.738 aste. Anche elenco e mappa le trovano con la ricerca per parole;
+  - caratteristiche lette dal testo dell'avviso durante la raccolta (giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare): sui dati del 30/11 le hanno 6.745 immobili su 17.427 con descrizione. Anche elenco e mappa le trovano con la ricerca per parole;
   - "quante case libere ci sono in Sicilia?", "quanto costano in media gli appartamenti a Milano?": conteggio e prezzi base contati sulle aste raccolte, con fonte;
   - consiglio guidato ("cosa mi consigli?", "ho 80 mila euro"), domande generali con la norma accanto, risposte oneste su affitto e numero di camere;
   - pulsante «Chiedi» in alto su ogni pagina; la risposta compare subito in vista su telefono, iPad e computer;
   - corrette tre regole vecchie: "negozi a Roma" non trovava niente (anche "ufficio" e "posto auto" al singolare).
+  - il Revisore ha provato 230 frasi e 10.220 parole vere: ha tolto le correzioni sbagliate di parole giuste ("sono Mario" diventava "marzo", "a Cortina" Cortona, "con terrazzo" il comune di Terrazzo), ha reso più sicure statistiche e consigli e più precise le caratteristiche;
+  - le caratteristiche entrano nei dati pubblicati con la prima raccolta dopo il Merge;
   - Resta a regole fisse, gratis e senza mandare dati a nessuno: per le frasi davvero libere serve un'AI vera (vedi "Da decidere", punto 4).
 - ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Lavora leggera: dal 2/11 al massimo 2 agenti al giorno.
 

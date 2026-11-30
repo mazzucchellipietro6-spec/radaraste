@@ -4,6 +4,34 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 30/11/2026 – L'assistente capisce molte più domande; pulsante «Chiedi» su ogni pagina
+
+- **Sito pubblicato:** si aggiorna. La raccolta n. 54 del 29/11 (13:28–14:22 UTC) è riuscita, compresa la pubblicazione. Quella di oggi non è ancora partita: GitHub avvia le raccolte programmate verso le 13–14 UTC.
+- **Controllo della raccolta (lunedì, versione breve del capo squadra):** dati locali aggiornati stamattina, 22.828 aste da 2 fonti (Portale 22.821 aste future, come ieri; Demanio 7 vendite), 300 dettagli letti senza blocchi, Cacciatore 4 affari. `npm run test:futuro` (orologio avanti di 90 giorni): tutto verde.
+- **Fatto su tua richiesta del 29/11** («voglio anche un assistente intelligente che ci posso scrivere quello che voglio e deve capire»), nella pull request #6:
+  - il Consulente d'asta corregge gli errori di battitura e lo dice («Ho letto «milanno» come «Milano (MI)»»). Per un nome incompleto («a Montecchio») propone i comuni con quel nome;
+  - capisce le caratteristiche: giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare. La raccolta le legge nel testo dell'avviso: sui dati di oggi le hanno 6.745 immobili su 17.427 con descrizione. Anche elenco e mappa le trovano;
+  - dice quante aste ci sono e che prezzi hanno («quanto costano in media gli appartamenti a Milano?»), con fonte e data;
+  - consiglia con tre domande (budget, zona, scopo) e spiega i criteri usati;
+  - risponde a domande generali con la norma accanto: cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode, il punteggio;
+  - è onesto su quello che non sa fare: case in affitto, numero di camere, domande che non capisce (dice cosa ha riconosciuto e propone domande vicine);
+  - pulsante «Chiedi» in alto su ogni pagina. Per fargli spazio, le voci del menu in alto non hanno più l'icona;
+  - su telefono e iPad la risposta compare subito in vista;
+  - ogni elenco di aste si apre anche sulla mappa;
+  - corrette tre regole vecchie: «negozi a Roma» non trovava niente (anche «ufficio» e «posto auto» al singolare).
+- **Prove:** circa 100 domande scritte come le scriverebbe una persona, sui dati reali. Nel browser su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro, senza errori. Corretto anche un difetto trovato nelle prove: con il nuovo pulsante «Le mie aste» andava a capo nell'intestazione.
+- **Revisore indipendente (1 agente):** ha provato 230 frasi e 10.220 parole vere delle descrizioni. Ha corretto due problemi gravi e diversi medi:
+  - parole giuste corrette per sbaglio: «sono Mario» diventava «marzo», «ristrutturato» diventava «da ristrutturare», «a Cortina» diventava Cortona. Ora i nomi con la maiuscola e le forme della stessa parola non si correggono, e un luogo di una parola si corregge solo verso province, regioni e comuni con almeno 10 aste;
+  - «con terrazzo» leggeva il comune di Terrazzo (VR), «in campagna» il comune di Campagna (SA);
+  - statistiche che partivano anche da «quanto costano le spese?»;
+  - seguiti dopo un consiglio («e per affittarlo?»);
+  - «libere 3 su 95» fuorviante, perché 82 avevano lo stato non indicato: ora «3 libere, 10 occupate, 82 non indicato»;
+  - nome accessibile del pulsante «Chiedi» su telefono;
+  - negazioni e comuni «al Mare» nelle caratteristiche;
+  - testi di diritto precisati.
+- **Test:** 520, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Da decidere:** l'assistente resta a regole fisse, gratis e senza mandare dati a nessuno. Per capire davvero qualsiasi frase serve un'intelligenza artificiale a pagamento: vedi «Da decidere», punto 4, e `CONSULENTE.md`.
+
 ## 29/11/2026 – Sito di nuovo aggiornato; nella mappa ogni asta è una scheda con foto e descrizione
 
 - **Sito pubblicato:** si aggiorna di nuovo. Il 28/11 hai unito la pull request #4. La raccolta n. 52, partita con il Merge alle 07:43, e la n. 53 del pomeriggio sono riuscite, compresa la pubblicazione. La raccolta di oggi non è ancora partita: GitHub avvia quelle programmate con ore di ritardo.
