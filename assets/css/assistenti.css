@@ -107,6 +107,10 @@
 .cs-corpo > p { font-size: 15px; color: var(--fg); max-width: 72ch; }
 .cs-aste { display: grid; gap: 6px; }
 .cs-aste-tit { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.cs-link { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+/* la risposta portata in vista su telefono non finisce sotto l'intestazione fissa */
+.cs-msg { scroll-margin-top: 84px; }
+.cs-link .link-sez .icona { width: 18px; height: 18px; }
 .cs-asta { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); text-decoration: none; color: var(--fg); transition: border-color var(--dur-1), background var(--dur-1); }
 .cs-asta:hover { border-color: var(--accent); background: var(--surface-2); color: var(--fg); }
 .cs-asta .m-voto { min-width: 44px; }

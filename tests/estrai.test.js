@@ -121,3 +121,24 @@ test('superficie: niente superficie del terreno o dell\'area esterna per un fabb
   assert.equal(E.superficie('Tre terreni formanti un sol corpo di circa complessivi mq. 7.425 catastali e attualmente piantumati.').mq, 7425);
   assert.equal(E.superficie('appartamento posto al 2° piano, dotato di garage e scoperto comune - La superficie lorda dell’appartamento è di mq. 90, costituita da ingresso').mq, 90);
 });
+
+/* ---------- caratteristiche dell'immobile (frasi riscritte, non copiate da avvisi reali) ---------- */
+test('caratteristiche: solo quelle scritte e non negate', () => {
+  assert.deepEqual(E.caratteristiche('Appartamento al terzo piano di uno stabile privo di ascensore, con balcone e cantina.'), ['balcone', 'cantina']);
+  assert.deepEqual(E.caratteristiche('Villa con ampio giardino e piscina, a circa 300 metri dal mare.'), ['giardino', 'piscina', 'mare']);
+  assert.deepEqual(E.caratteristiche('L\'immobile non è dotato di ascensore né di giardino.'), []);
+  assert.deepEqual(E.caratteristiche('Appartamento senza ascensore con giardino condominiale'), ['giardino']);
+  assert.deepEqual(E.caratteristiche('Casa sul lago con posto auto scoperto'), ['box', 'lago']);
+});
+
+test('caratteristiche: nomi di vie e luoghi, pavimenti e box doccia non contano', () => {
+  assert.deepEqual(E.caratteristiche('Negozio in via dei Giardini 5, pavimenti in terrazzo alla veneziana, bagno con box doccia.'), []);
+  assert.deepEqual(E.caratteristiche('Appartamento a Giardini Naxos con terrazzo vista mare'), ['terrazzo', 'mare']);
+  assert.deepEqual(E.caratteristiche('Unità in Sant\'Elpidio a Mare, località Lido'), []);
+});
+
+test('caratteristiche: da ristrutturare dallo stato di conservazione', () => {
+  assert.deepEqual(E.caratteristiche('Fabbricato rimasto al grezzo con autorimessa al piano terra'), ['box', 'ristrutturare']);
+  assert.deepEqual(E.caratteristiche('Appartamento in buono stato con terrazza'), ['terrazzo']);
+  assert.ok(E.CARATTERISTICHE.indexOf('ristrutturare') >= 0);
+});

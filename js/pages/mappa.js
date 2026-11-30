@@ -289,7 +289,7 @@
     }
     if (parole.length) {
       if (a._mTesto === undefined) {
-        try { Object.defineProperty(a, '_mTesto', { value: senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].join(' ')), writable: true, configurable: true, enumerable: false }); }
+        try { Object.defineProperty(a, '_mTesto', { value: senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].concat(a.caratteristiche || []).join(' ')), writable: true, configurable: true, enumerable: false }); }
         catch (e) { return true; }
       }
       for (var i = 0; i < parole.length; i++) if (a._mTesto.indexOf(parole[i]) < 0) return false;

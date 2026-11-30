@@ -142,6 +142,41 @@
     return null;
   }
 
+  /* ---------- Caratteristiche dell'immobile (ricerche come "con giardino", "vista mare", "da ristrutturare") ----------
+   * Solo quello che il testo dell'avviso scrive: niente parole negate subito prima ("privo di ascensore", "senza
+   * giardino", "non è dotato di box") e niente nomi di vie o luoghi ("via dei Giardini", "Giardini Naxos").
+   * Restituisce le chiavi nell'ordine di CARATTERISTICHE ([] = testo controllato, nessuna trovata). */
+  var NEG_CAR = /(?:\b(?:senza|nessun[oa]?|n[ée]|priv[oaie]\s+d\S*|sprovvist\S*\s+d\S*|in\s+assenza\s+d\S*|assenza\s+d\S*|mancan\S*\s+d\S*|manca(?:no)?)\s+(?:(?:il|la|lo|l'|i|le|gli|di|del|della|dei|delle|un|una|uno)\s+)?|\bnon\s+(?:\S+\s+){0,3})$/i;
+  var VIA_CAR = /\b(?:via|viale|vicolo|vico|piazza|piazzale|piazzetta|largo|corso|contrada|c\.da|localit\S*|loc\.|frazione|borgo|parco|traversa)\s+(?:(?:de|dei|degli|del|della|delle|dello|di|d')\s*)?$/i;
+  var CARATTERISTICHE = [
+    { chiave: 'giardino', re: /\bgiardin[oi]\b(?!\s+naxos)/gi },
+    // "pavimenti in terrazzo (alla veneziana)" è un tipo di pavimento, non una terrazza
+    { chiave: 'terrazzo', re: /\bterrazz(?:o|a|i|e|ino|ini)\b(?!\s+(?:alla\s+)?venezian)/gi, no: /pavimen\S*[^.;:]{0,25}$/i },
+    { chiave: 'balcone', re: /\bbalcon(?:e|i|cino|cini)\b/gi },
+    // "box doccia" è il box del bagno
+    { chiave: 'box', re: /\b(?:box(?!\s+doccia)|garage|autorimess[ae]|posto auto|posti auto)\b/gi },
+    { chiave: 'cantina', re: /\bcantin(?:a|e|ola|ole)\b/gi },
+    { chiave: 'ascensore', re: /\bascensor[ei]\b/gi },
+    { chiave: 'piscina', re: /\bpiscin[ae]\b/gi },
+    { chiave: 'mare', re: /\b(?:vista|fronte|sul|dal|al|zona|riva al|a ridosso del|pochi passi dal|verso il|vicin\S* al)\s+mare\b|\blungomare\b/gi },
+    { chiave: 'lago', re: /\b(?:vista|fronte|sul|dal|al|riva al|sponda del|pochi passi dal|vicin\S* al)\s+lago\b/gi }
+  ];
+  function caratteristiche(s) {
+    var t = testo(s), out = [];
+    CARATTERISTICHE.forEach(function (c) {
+      var re = new RegExp(c.re.source, 'gi'), m;
+      while ((m = re.exec(t))) {
+        var prima = t.slice(Math.max(0, m.index - 60), m.index);
+        if (NEG_CAR.test(prima) || VIA_CAR.test(prima) || (c.no && c.no.test(prima))) continue;
+        out.push(c.chiave);
+        break;
+      }
+    });
+    var st = conservazione(t);
+    if (st && (st.stato === 'rudere' || st.stato === 'grezzo' || st.stato === 'da ristrutturare')) out.push('ristrutturare');
+    return out;
+  }
+
   /* ---------- Veicoli ---------- */
   var MARCHE = ['Alfa Romeo', 'Aston Martin', 'Land Rover', 'Range Rover', 'Mercedes-Benz', 'Mercedes Benz', 'Mercedes', 'Rolls Royce',
     'Abarth', 'Aprilia', 'Audi', 'Benelli', 'BMW', 'BYD', 'Chevrolet', 'Chrysler', 'Citroen', 'Citroën', 'Cupra', 'Dacia', 'DAF', 'Daihatsu', 'Daimler',
@@ -306,7 +341,8 @@
     return out;
   }
 
-  var Estrai = { superficie: superficie, conservazione: conservazione, veicolo: veicolo, rischi: rischi, numero: numero, RISCHI: RISCHI.map(function (r) { return { chiave: r.chiave, etichetta: r.etichetta }; }) };
+  var Estrai = { superficie: superficie, conservazione: conservazione, caratteristiche: caratteristiche, veicolo: veicolo, rischi: rischi, numero: numero,
+    RISCHI: RISCHI.map(function (r) { return { chiave: r.chiave, etichetta: r.etichetta }; }), CARATTERISTICHE: CARATTERISTICHE.map(function (c) { return c.chiave; }).concat(['ristrutturare']) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Estrai;
   else root.Estrai = Estrai;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -215,6 +215,15 @@ test('componi: senza dettaglio, descrizione dalla ricerca, superficie e rischi d
   assert.equal(componi(asta({ _pvp: { id: 77, descLotto: '' } }), { oggi: OGGI }).corti.rischi, undefined);
 });
 
+test('componi: caratteristiche dal titolo e dalla descrizione, solo per gli immobili', () => {
+  const c = componi(asta({ titolo: 'Villetta con giardino', _pvp: { id: 77, descLotto: 'Villetta su due piani con box auto e cantina, priva di ascensore' } }), { oggi: OGGI }).corti;
+  assert.deepEqual(c.caratteristiche, ['giardino', 'box', 'cantina']);
+  // nessuna trovata: il campo non c'è (l'elenco resta leggero)
+  assert.equal(componi(asta({ _pvp: { id: 77, descLotto: 'Appartamento luminoso' } }), { oggi: OGGI }).corti.caratteristiche, undefined);
+  // un'auto con il "box" nel testo non ha caratteristiche da immobile
+  assert.equal(componi(asta({ categoria: 'auto', _pvp: { id: 77, descLotto: 'Autovettura custodita in un box' } }), { oggi: OGGI }).corti.caratteristiche, undefined);
+});
+
 // caso reale: vendita 4649172 (Prato), tra gli "Affari di oggi" del 22/10/2026 con il titolo "NESSUNA"
 test('descrizione "NESSUNA" della fonte (pvp-4649172): titolo da categoria e comune, niente descrizione né rischi', async () => {
   const f = JSON.parse(await readFile(new URL('./fixture/pvp-4649172.json', import.meta.url), 'utf8'));

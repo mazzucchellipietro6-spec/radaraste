@@ -163,3 +163,125 @@ test('affari di oggi: frasi al singolare con un\'asta analizzata e nessuna scelt
   assert.match(t, /ha analizzato 1 asta nuova o ribassata nelle ultime 24 ore; nessuna supera tutti i criteri/);
   assert.doesNotMatch(t, /1 aste|0 superano|solo 0/);
 });
+
+/* ---------- assistente che capisce di più (30/11/2026) ---------- */
+// aste di prova in più: caratteristiche lette dall'avviso e un comune di più parole
+const ASTE2 = ASTE.map((a) => (a.id === 'pvp-4600001' ? { ...a, caratteristiche: ['box', 'cantina'] } : a)).concat([
+  { ...base, id: 'pvp-4600006', titolo: 'Appartamento con terrazzo', comune: 'Montecchio Maggiore', provincia: 'VI', regione: 'Veneto', prezzoBase: 70000, dataAsta: '2026-11-28', stato: 'libero', caratteristiche: ['terrazzo'] }
+]);
+const ctx2 = { ...ctx, aste: ASTE2 };
+
+test('errori di battitura: luoghi e parole chiave corretti, e la risposta lo dice', () => {
+  const I = K._interni;
+  assert.equal(I.distanza('milano', 'milnao', 2), 1, 'due lettere scambiate contano una');
+  const c = K.capisci('apartamento a milanno sotto i 500 mila', ctx2);
+  assert.deepEqual(c.correzioni, [['apartamento', 'appartamento'], ['milanno', 'Milano (MI)']]);
+  assert.equal(c.parametri.comune, 'Milano');
+  assert.deepEqual(c.parametri.parole, ['appartamento']);
+  assert.match(testi(K.rispondi('apartamento a milanno', ctx2)), /^Ho letto «apartamento» come «appartamento», «milanno» come «Milano \(MI\)»\./);
+  assert.equal(K.capisci('case in provincia di leccce', ctx2).parametri.provincia, 'LE');
+  assert.equal(K.capisci('case libbere a Bari', ctx2).parametri.soloLibere, true);
+  // parole giuste o comuni: nessuna correzione (affare/affari, cerco, voglio...)
+  for (const q of ['è un buon affare?', 'cerco casa a Bari', 'voglio un appartamento libero a Bari', 'Appartamenti a Bari sotto 150.000 €, solo liberi']) {
+    assert.deepEqual(K.capisci(q, ctx2).correzioni, [], q);
+  }
+});
+
+test('luogo scritto a metà: propone i comuni con quel nome', () => {
+  const r = K.rispondi('case a montecchio', ctx2);
+  assert.match(testi(r), /Non trovo aste in corso a «montecchio»\. Forse intendevi Montecchio Maggiore \(VI\)\?/);
+  assert.ok(blocco(r, 'suggerimenti').voci.includes('Aste a Montecchio Maggiore'));
+});
+
+test('caratteristiche: "con box" accompagna un immobile, "box" da solo è il tipo; dal campo della raccolta o dal titolo', () => {
+  const c = K.capisci('appartamenti con box a Bari', ctx2);
+  assert.deepEqual(c.parametri.parole, ['appartamento']);
+  assert.deepEqual(c.parametri.caratteristiche, ['box']);
+  const r = K.rispondi('appartamenti con box a Bari', ctx2);
+  assert.deepEqual(blocco(r, 'aste').ids, ['pvp-4600001']);
+  assert.match(testi(r), /Ho capito: appartamenti a Bari \(BA\), con box o posto auto;/);
+  assert.match(blocco(r, 'aste').filtri.testo, /appartament box/);
+  assert.equal(K.capisci('box a Lecce', ctx2).parametri.caratteristiche, undefined);
+  // dal titolo ("Villa con giardino"), anche senza il campo della raccolta
+  assert.deepEqual(blocco(K.rispondi('ville con giardino a Milano', ctx2), 'aste').ids, ['pvp-4600005']);
+  // negazione nella domanda: nessun filtro
+  assert.equal(K.capisci('case non da ristrutturare a Bari', ctx2).parametri.caratteristiche, undefined);
+  assert.deepEqual(K._interni.caratteristicheDa('villa con giardino e piscina vicino al mare'), ['giardino', 'piscina', 'mare']);
+});
+
+test('quante aste e prezzi medi: numeri contati sulle aste future, con fonte', () => {
+  const r = K.rispondi('quante aste ci sono a Bari?', ctx2);
+  assert.equal(r.intento, 'statistiche');
+  const c = blocco(r, 'conti');
+  const riga = (re) => c.righe.find((x) => re.test(x[0]));
+  assert.equal(riga(/Aste in corso/)[1], '2');   // pvp-4600003 è già passata
+  assert.equal(riga(/mediana/)[1], 105000);
+  assert.equal(riga(/medio/)[1], 105000);
+  assert.equal(riga(/più basso/)[1], 90000);
+  assert.equal(riga(/più alto/)[1], 120000);
+  assert.equal(riga(/Libere/)[1], '2 su 2');
+  assert.equal(c.affidabilita, 'alta');
+  assert.ok(blocco(r, 'fonti'));
+  assert.equal(K.rispondi('quanto costano in media gli appartamenti a Bari?', ctx2).intento, 'statistiche');
+  // con un importo è il calcolo dei costi, non la statistica
+  assert.equal(K.capisci('quanto costa un appartamento da 100 mila come prima casa?', ctx2).intento, 'costi');
+  // seguito: "e a Milano?" resta una statistica
+  const s2 = K.capisci('e a Milano?', ctx2, r.memoria);
+  assert.equal(s2.intento, 'statistiche');
+  assert.equal(s2.parametri.comune, 'Milano');
+});
+
+test('consiglio guidato: una domanda alla volta, poi le aste con i criteri spiegati', () => {
+  let r = K.rispondi('cosa mi consigli?', ctx2);
+  assert.equal(r.intento, 'consiglio');
+  assert.match(testi(r), /quanto vuoi spendere/);
+  r = K.rispondi('100 mila', ctx2, r.memoria);
+  assert.match(testi(r), /Ho capito: fino a 100\.000 €\. In che zona\?/);
+  r = K.rispondi('a Bari', ctx2, r.memoria);
+  assert.match(testi(r), /per viverci, per affittarlo o per rivenderlo\?/);
+  r = K.rispondi('per viverci', ctx2, r.memoria);
+  assert.match(testi(r), /^Ecco cosa ti propongo con quello che mi hai detto \(fino a 100\.000 €, a Bari \(BA\), per viverci\): abitazioni; solo libere/);
+  assert.deepEqual(blocco(r, 'aste').ids, ['pvp-4600001']);   // pvp-4600002 costa 120.000 €
+  assert.match(testi(r), /Il budget l'ho usato come tetto del prezzo base/);
+  // tutto in una frase
+  const t = K.rispondi('ho 150.000 €, voglio una rendita a Bari', ctx2);
+  assert.match(testi(t), /fino a 150\.000 €, a Bari \(BA\), per affittarlo/);
+  assert.equal(K.capisci('ho 50000 euro', ctx2).intento, 'consiglio');
+  // "investire" non dice lo scopo: lo chiede
+  assert.equal(K.capisci('voglio investire 50000 euro', ctx2).parametri.scopo, undefined);
+});
+
+test('domande generali con la norma accanto; non rubano le ricerche', () => {
+  const v = (q) => { const c = K.capisci(q, ctx2); return c.intento === 'guida' ? c.parametri.voce : c.intento; };
+  assert.equal(v('conviene comprare all\'asta?'), 'conviene');
+  assert.equal(v('che cos\'è un\'asta giudiziaria'), 'cosa-e');
+  assert.equal(v('quali sono i rischi di comprare all\'asta'), 'rischi');
+  assert.equal(v('cosa vuol dire asta deserta?'), 'deserta');
+  assert.equal(v('chi è il delegato?'), 'delegato');
+  assert.equal(v('cos\'è il punteggio?'), 'punteggio');
+  assert.equal(v('come faccio a partecipare'), 'offerta');
+  // "punteggio" dentro una ricerca resta una ricerca
+  assert.equal(v('buoni affari con punteggio almeno 70 a Bari'), 'cerca');
+  const r = K.rispondi('conviene comprare all\'asta?', ctx2);
+  assert.match(testi(r), /^Conviene comprare all'asta\? Può convenire, ma non sempre/);
+  assert.ok(blocco(r, 'fonti').voci.some((f) => /art\. 2922/.test(f.nome) && /~art2922$/.test(f.url)));
+  // il testo sul punteggio usa i pesi veri di js/punteggio.js
+  const P = require('../js/punteggio.js');
+  assert.match(testi(K.rispondi('come funziona il punteggio?', ctx2)), new RegExp('fino a ' + P.PESI.sconto + ' punti per lo sconto'));
+});
+
+test('cortesia, confusione, affitto, mappa, camere: risposte oneste', () => {
+  assert.equal(K.rispondi('grazie mille', ctx2).intento, 'grazie');
+  assert.equal(K.rispondi('non ho capito', ctx2).intento, 'confuso');
+  const vuota = K.rispondi('appartamenti a Lecce', ctx2);
+  assert.equal(K.rispondi('spiegami la prima', ctx2, vuota.memoria).intento, 'nessuna-asta');
+  assert.match(testi(K.rispondi('case in affitto a Bari', ctx2)), /^Qui ci sono solo vendite all'asta, non case in affitto/);
+  const m = K.rispondi('mostrami sulla mappa le case a Bari', ctx2);
+  assert.equal(blocco(m, 'aste').mappa, true);
+  assert.equal(blocco(m, 'aste').mappaPrima, true);
+  assert.match(testi(K.rispondi('trilocale a Bari', ctx2)), /Il numero di camere, locali o bagni non è nei dati dell'elenco/);
+  // non capita: dice cosa ha riconosciuto e propone domande vicine
+  const n = K.rispondi('zxcvb qwerty', ctx2);
+  assert.equal(n.intento, 'non-capito');
+  assert.match(testi(n), /non con un'intelligenza artificiale/);
+});

@@ -40,7 +40,7 @@ export const CAMPI_PUNTEGGIO = ['valore', 'valoreMin', 'valoreMax', 'fonteValore
 // campi corti delle quotazioni OMI (js/omi.js): valore e affitto per la superficie indicata, come è stata trovata la zona
 export const CAMPI_OMI = ['omiMin', 'omiMax', 'omiAffMin', 'omiAffMax', 'omiMetodo', 'omiZona'];
 // campi corti calcolati dall'arricchimento (si azzerano e si ricalcolano per le aste raccolte ora)
-const CORTI = ['tentativo', 'rischi', 'superficieMq', 'deserte', 'primoPrezzo', 'ribasso', 'annoProcedura', 'dettaglio', 'termineOfferte', 'stima', 'nFoto',
+const CORTI = ['tentativo', 'rischi', 'caratteristiche', 'superficieMq', 'deserte', 'primoPrezzo', 'ribasso', 'annoProcedura', 'dettaglio', 'termineOfferte', 'stima', 'nFoto',
   'copertina', 'prezzoPrecedente', 'dataRibasso'];
 // campi dell'elenco che non si ripetono nel pezzo: la copertina è già la prima delle foto della scheda
 const SOLO_ELENCO = ['copertina'];
@@ -145,6 +145,8 @@ export function componi(a, { vecchiaScheda = null, nuovoDettaglio = null, prima 
     const rischi = Estrai.rischi(testo).filter((r) => ammessi.includes(r.chiave));
     scheda.rischi = rischi;
     corti.rischi = rischi.map((r) => r.chiave);
+    // caratteristiche scritte nell'avviso (giardino, box, vista mare...) per le ricerche del consulente e dell'elenco
+    if (a.categoria === 'immobile') corti.caratteristiche = Estrai.caratteristiche((a.titolo || '') + '. ' + testo);
   }
   if (a.categoria === 'immobile') {
     if (det && det.mqScheda) { corti.superficieMq = det.mqScheda; scheda.superficieDa = 'scheda'; }

@@ -79,6 +79,9 @@
     pagamenti: { nome: 'Ministero della Giustizia – Pagamenti telematici (bollo digitale) sul Portale dei Servizi Telematici', url: 'https://pst.giustizia.it/PST/it/paginadettaglio.page?contentId=ACC569' },
     dm32: { nome: 'D.M. Giustizia 26 febbraio 2015, n. 32 – regole tecniche delle vendite telematiche (Normattiva)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.giustizia:decreto:2015-02-26;32' },
     cc2923: { nome: 'Codice civile, art. 2923 – locazioni e pignoramento (Normattiva)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262~art2923' },
+    cc2922: { nome: 'Codice civile, art. 2922 – nella vendita forzata non c\'è garanzia per i vizi (Normattiva)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262~art2922' },
+    dpr380: { nome: 'D.P.R. 6 giugno 2001, n. 380 (Testo unico dell\'edilizia), art. 46, comma 5 – sanatoria per chi compra da una procedura (Normattiva)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:2001-06-06;380~art46' },
+    cci: { nome: 'D.Lgs. 12 gennaio 2019, n. 14 – Codice della crisi d\'impresa e dell\'insolvenza (liquidazione giudiziale) (Normattiva)', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2019-01-12;14' },
     att63: { nome: 'Disposizioni di attuazione del codice civile, art. 63 (condominio)', url: 'https://www.brocardi.it/disposizioni-per-attuazione-del-codice-civile/capo-i/sezione-iii/art63.html' },
     aeImposte: { nome: 'Agenzia delle Entrate – "L\'acquisto di una casa: le imposte"', url: 'https://www.agenziaentrate.gov.it/portale/acquisto-di-una-casa-le-imposte' }
   };
@@ -123,7 +126,8 @@
         'Il termine per il saldo è breve (lo fissa l\'avviso, di solito 120 giorni dall\'aggiudicazione), quindi chiedi alla banca la valutazione del mutuo prima di fare l\'offerta.',
       fonti: [fCpc('585', 'versamento del prezzo, anche con mutuo'), fCpc('569', 'termine per il versamento del prezzo')] },
     { id: 'offerta', fase: 'L\'offerta', titolo: 'Come si presenta l\'offerta',
-      domande: ['Come si presenta l\'offerta?', 'come si partecipa', 'come partecipare', 'come si fa un offerta', 'come faccio un offerta', 'offerta telematica', 'come funziona un asta', 'come funziona l asta', 'busta chiusa', 'gestore della vendita'],
+      domande: ['Come si presenta l\'offerta?', 'come si partecipa', 'come partecipare', 'come si fa un offerta', 'come faccio un offerta', 'offerta telematica', 'come funziona un asta', 'come funziona l asta', 'busta chiusa', 'gestore della vendita',
+        'partecipare', 'partecipo', 'come faccio a partecipare', 'voglio partecipare', 'partecipare a un asta', 'partecipare all asta', 'come si compra all asta', 'come comprare all asta', 'come faccio a comprare', 'come si fa a comprare', 'fare un offerta', 'fare l offerta'],
       testo: 'Di solito l\'offerta si presenta online: dalla scheda dell\'asta sul Portale delle Vendite Pubbliche si passa al sito del gestore della vendita telematica e da lì al modulo di offerta del Ministero della Giustizia. ' +
         'Il modulo prepara il file dell\'offerta, che va inviato via PEC come spiega il manuale del Ministero, entro il termine indicato nell\'avviso. ' +
         'Alcune vendite ammettono anche l\'offerta cartacea in busta chiusa presso il delegato: quali modalità valgono lo dice l\'avviso di vendita.',
@@ -177,10 +181,73 @@
   ];
   var AVVISO_GUIDA = 'Le regole della singola vendita sono nell\'avviso di vendita e nell\'ordinanza del giudice: se qualcosa è diverso da quanto scritto qui, vale l\'avviso.';
 
+  /* Domande generali sulle aste (solo nel consulente, non nella pagina Guida): stesse regole della GUIDA, solo cose
+   * certe con la norma accanto. "testo" può essere una funzione (ctx) per i numeri che vengono dal codice del sito. */
+  var SAPERE = [
+    { id: 'cosa-e', titolo: 'Cos\'è un\'asta giudiziaria',
+      domande: ['Cos\'è un\'asta giudiziaria?', 'cos e un asta', 'cosa e un asta', 'che cos e un asta', 'cos e l asta', 'asta giudiziaria', 'aste giudiziarie', 'vendita giudiziaria', 'vendite giudiziarie',
+        'cosa sono le aste', 'come funzionano le aste', 'vendita forzata', 'esecuzione immobiliare', 'perche si vendono all asta'],
+      testo: 'È la vendita di un bene disposta da un giudice: di solito un immobile pignorato a chi non ha pagato un debito (espropriazione immobiliare, artt. 555 e seguenti c.p.c.) oppure un bene di un\'impresa in liquidazione giudiziale, il vecchio fallimento (Codice della crisi d\'impresa). ' +
+        'Le operazioni le cura quasi sempre un professionista delegato dal giudice: un notaio, un avvocato o un commercialista (art. 591-bis c.p.c.). ' +
+        'Ogni vendita è pubblicata sul Portale delle Vendite Pubbliche del Ministero della Giustizia con avviso, ordinanza e di solito la perizia (art. 490 c.p.c.): da lì Radar Aste raccoglie le aste ogni giorno. ' +
+        'Chi vince diventa proprietario con il decreto di trasferimento del giudice, dopo aver pagato il saldo (art. 586 c.p.c.).',
+      fonti: [fCpc('555', 'pignoramento immobiliare'), fCpc('591bis', 'delega delle operazioni di vendita'), fCpc('490', 'pubblicità sul Portale delle Vendite Pubbliche'), fCpc('586', 'decreto di trasferimento'), F.cci] },
+    { id: 'conviene', titolo: 'Conviene comprare all\'asta?',
+      domande: ['Conviene comprare all\'asta?', 'conviene comprare all asta', 'conviene comprare casa all asta', 'conviene l asta', 'conviene un asta', 'conviene partecipare', 'conviene comprare', 'vale la pena', 'e conveniente comprare all asta',
+        'pro e contro', 'vantaggi e svantaggi', 'perche comprare all asta', 'meglio l asta', 'conviene'],
+      testo: 'Può convenire, ma non sempre. Dopo ogni asta andata deserta il giudice può abbassare il prezzo base (art. 591 c.p.c.) e l\'offerta può partire dal 75% del prezzo base (art. 571 c.p.c.). ' +
+        'In cambio compri il bene com\'è: nella vendita forzata non c\'è la garanzia per i vizi (art. 2922 c.c.), l\'immobile può essere occupato o avere abusi edilizi e spese condominiali arretrate, e il saldo va pagato in tempi brevi. ' +
+        'Per questo il sito per ogni asta stima valore di mercato, costo totale con imposte e spese e sconto reale, con l\'affidabilità della stima, e cerca i rischi nel testo dell\'avviso. ' +
+        'Conviene quando lo sconto reale resta alto anche dopo aver messo in conto costi e rischi: chiedimi di spiegarti un\'asta o gli affari di oggi.',
+      fonti: [fCpc('591', 'nuova vendita a prezzo ribassato'), fCpc('571', 'offerta minima'), F.cc2922] },
+    { id: 'rischi', titolo: 'I rischi da controllare',
+      domande: ['Quali sono i rischi di un\'asta?', 'rischi dell asta', 'rischi delle aste', 'rischi di comprare all asta', 'rischi di un asta', 'quali rischi', 'cosa puo andare storto', 'fregature', 'fregatura',
+        'a cosa stare attento', 'a cosa devo stare attento', 'a cosa fare attenzione', 'cosa controllare', 'cosa devo controllare', 'pericoli'],
+      testo: 'I rischi principali, da controllare nella perizia prima di offrire: ' +
+        '1) occupazione: se ci abita il debitore la liberazione la cura il custode, ma un inquilino con un contratto anteriore al pignoramento può restare fino alla scadenza (art. 560 c.p.c., art. 2923 c.c.); ' +
+        '2) abusi edilizi: se l\'abuso è sanabile, chi compra da una procedura può chiedere il permesso in sanatoria entro 120 giorni dalla notifica del decreto di trasferimento (art. 46, comma 5, D.P.R. 380/2001), altrimenti resta un problema suo; ' +
+        '3) spese condominiali: chi compra risponde anche degli arretrati dell\'anno in corso e di quello precedente (art. 63 disp. att. c.c.); ' +
+        '4) vendita di una sola quota, diritto di superficie, vincoli o servitù; ' +
+        '5) stato dell\'immobile: nella vendita forzata non c\'è garanzia per i vizi (art. 2922 c.c.). ' +
+        'Il sito cerca questi segnali nel testo dell\'avviso; con il Lettore della perizia ti mostra anche la frase e la pagina della perizia.',
+      fonti: [fCpc('560', 'custodia e liberazione'), F.cc2923, F.dpr380, F.att63, F.cc2922] },
+    { id: 'deserta', titolo: 'Asta deserta e ribassi',
+      domande: ['Cosa succede se l\'asta va deserta?', 'asta deserta', 'aste deserte', 'andata deserta', 'va deserta', 'nessuno offre', 'nessuna offerta', 'ribasso', 'ribassi', 'prossima asta',
+        'altro tentativo', 'tentativi di vendita', 'il prezzo scende', 'il prezzo cala', 'perche il prezzo e sceso'],
+      testo: 'Se nessuno fa un\'offerta valida l\'asta è deserta e il giudice (o il delegato) fissa una nuova vendita, di solito a un prezzo base più basso: fino a un quarto in meno e, dopo il quarto tentativo andato deserto, fino alla metà (art. 591 c.p.c.). ' +
+        'Nella scheda di ogni asta il sito indica a quale tentativo è arrivata e, quando lo storico è disponibile, di quanto è sceso il prezzo dalla prima asta.',
+      fonti: [fCpc('591', 'nuova vendita e ribasso del prezzo base')] },
+    { id: 'delegato', titolo: 'Delegato e custode',
+      domande: ['Chi sono il delegato e il custode?', 'delegato', 'professionista delegato', 'chi e il delegato', 'cosa fa il delegato', 'custode giudiziario', 'chi e il custode', 'cosa fa il custode',
+        'chi devo contattare', 'chi contattare', 'a chi chiedere', 'a chi mi rivolgo'],
+      testo: 'Il professionista delegato (notaio, avvocato o commercialista) gestisce la vendita per conto del giudice: cura la pubblicità, riceve ed esamina le offerte, fa la gara e prepara il decreto di trasferimento (art. 591-bis c.p.c.). ' +
+        'Il custode giudiziario conserva e amministra l\'immobile pignorato, lo fa visitare a chi lo chiede e ne cura la liberazione (artt. 559 e 560 c.p.c.). ' +
+        'Nomi e recapiti sono nell\'avviso di vendita: a loro puoi chiedere chiarimenti prima di offrire.',
+      fonti: [fCpc('591bis', 'compiti del delegato'), fCpc('559', 'custode dei beni pignorati'), fCpc('560', 'custodia, visite e liberazione')] },
+    { id: 'punteggio', titolo: 'Punteggio, sconto e affidabilità del sito',
+      domande: ['Come funziona il punteggio?', 'punteggio', 'cosa e il punteggio', 'cosa significa il punteggio', 'come calcolate il punteggio', 'sconto reale', 'cosa e lo sconto', 'affidabilita',
+        'cosa significa affidabilita', 'offerta massima', 'offerta massima consigliata', 'come fate i conti', 'da dove vengono i numeri', 'come calcolate'],
+      testo: function (ctx) {
+        var P = modulo('Punteggio'), W = P ? P.PESI : null, ob = ctx && ctx.T && ctx.T.giudizio ? ctx.T.giudizio.scontoObiettivo : null;
+        return 'Sono stime del sito, fatte con regole fisse sui dati dell\'avviso. Il valore di mercato viene dalla stima del perito, dal prezzo della prima asta o dalle quotazioni OMI dell\'Agenzia delle Entrate; ' +
+          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano, media con una sola fonte o fonti non del tutto concordi, bassa con una fonte indiretta. ' +
+          'Lo sconto reale confronta il valore di mercato con il costo totale al prezzo base, imposte e spese comprese' +
+            (ob != null ? '; l\'offerta massima consigliata è la più alta con cui il costo totale resta almeno il ' + pct(ob) + ' sotto il valore di mercato più prudente. ' : '. ') +
+          (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per la zona, ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi; ' +
+            'con un valore di mercato poco affidabile resta al massimo ' + P.TETTO_INCERTO + '. ' : '') +
+          'Dalla scheda di ogni asta vedi come è stato calcolato.';
+      },
+      fonti: [{ nome: 'Metodo di Radar Aste Italia: valore, sconto e punteggio (js/punteggio.js), imposte con fonte e data (pagina Tariffe e tasse)' }] }
+  ];
+
   var ESEMPI = [
     'Appartamenti a Bari sotto 150.000 €, solo liberi',
+    'Case con giardino in provincia di Torino sotto 200 mila',
+    'Quanto costano in media gli appartamenti a Milano?',
+    'Ho 80 mila euro, cosa mi consigli?',
     'Buoni affari in Lombardia entro novembre',
     'Quali sono gli affari di oggi?',
+    'Conviene comprare all\'asta?',
     'Quanto costa in totale un\'asta da 100.000 € come prima casa?',
     'Rata per 120.000 € in 25 anni al 3,5%',
     'Quanto posso spendere con 2.000 € di stipendio e 30.000 € di risparmi al 3% in 30 anni?',
@@ -194,12 +261,12 @@
     appartamento: { re: /\b(appartament\w*|bilocal\w*|trilocal\w*|quadrilocal\w*|monolocal\w*|attic[oi]|mansard\w*|alloggi\w*)\b/, testo: 'appartament', nomi: ['appartamento', 'appartamenti'] },
     villa: { re: /\b(vill[ae]|villett[ae]|villin[oi])\b/, testo: 'villa', nomi: ['villa', 'ville'], femminile: true },
     casa: { re: /\b(cas[ae]|abitazion[ei]|residenzial[ei])\b/, tipo: /residenzial/i, testo: 'residenziale', nomi: ['casa', 'case'], femminile: true },
-    box: { re: /\b(box|garage|autorimess[ae]|posti? auto)\b/, testo: 'box', nomi: ['box o garage', 'box e garage'] },
+    box: { re: /\b(box|garage|autorimess[ae]|post[oi] auto)\b/, testo: 'box', nomi: ['box o garage', 'box e garage'] },
     terreno: { re: /\b(terren[oi]|appezzament[oi])\b/, testo: 'terren', nomi: ['terreno', 'terreni'] },
-    negozio: { re: /\b(negoz[io]|locali? commercial[ei]|botteg[ah]e?)\b/, testo: 'negozi', nomi: ['negozio', 'negozi'] },
+    negozio: { re: /\b(negoz(?:io|i)|local[ei] commercial[ei]|local[ei] (?:ad |a )?uso commerciale|botteg(?:a|he))\b/, testo: 'negozi', nomi: ['negozio', 'negozi'] },
     capannone: { re: /\bcapannon[ei]\b/, testo: 'capannon', nomi: ['capannone', 'capannoni'] },
     magazzino: { re: /\b(magazzin[oi]|deposit[oi])\b/, testo: 'magazzin', nomi: ['magazzino', 'magazzini'] },
-    ufficio: { re: /\buffic[io]\b/, testo: 'uffic', nomi: ['ufficio', 'uffici'] },
+    ufficio: { re: /\buffic(?:io|i)\b/, testo: 'uffic', nomi: ['ufficio', 'uffici'] },
     rustico: { re: /\b(rustic[oi]|casal[ei]|cascin[ae]|masseri[ae]|casolar[ei])\b/, testo: 'rustic', nomi: ['rustico o casale', 'rustici e casali'] },
     commerciale: { re: /\bcommercial[ei]\b/, tipo: /commercial/i, testo: 'commerciale', nomi: ['immobile commerciale', 'immobili commerciali'] },
     industriale: { re: /\bindustrial[ei]\b/, tipo: /industrial/i, testo: 'industriale', nomi: ['immobile industriale', 'immobili industriali'] }
@@ -330,6 +397,135 @@
     if (p.provincia) return 'in provincia di ' + (G.province[p.provincia] ? G.province[p.provincia].nome : p.provincia);
     if (p.regione) return (p.regione === 'Marche' ? 'nelle ' : 'in ') + p.regione;
     return '';
+  }
+
+  /* ---------- Errori di battitura ----------
+   * Prima di capire la domanda si correggono le parole scritte male, solo verso parole che il consulente conosce:
+   * luoghi con aste in corso (dopo "a", "in", "provincia di"...) e parole chiave (tipi di immobile, "libere", "cauzione"...).
+   * Mai le parole corte (meno di 5 lettere), mai quelle comuni dell'italiano (NOTE) e solo con la stessa iniziale;
+   * la risposta dice sempre cosa è stato corretto. */
+  var CHIAVI = ('appartamento appartamenti bilocale bilocali trilocale trilocali quadrilocale monolocale monolocali attico attici mansarda mansarde ' +
+    'villa ville villetta villette villino villini abitazione abitazioni residenziale garage autorimessa terreno terreni negozio negozi capannone capannoni ' +
+    'magazzino magazzini ufficio uffici rustico rustici casale casali cascina cascine masseria masserie casolare commerciale commerciali industriale industriali ' +
+    'immobile immobili automobile automobili macchina macchine furgone furgoni motocicletta scooter libero libera liberi libere occupato occupata occupati occupate ' +
+    'economico economica economici economiche conveniente convenienti affari occasione occasioni cauzione partecipare offerta offerte aggiudicazione perizia ' +
+    'delegato custode mutuo finanziamento rendimento affitto affittare condominio condominiali ristrutturare ristrutturazione giardino terrazzo terrazza balcone ' +
+    'piscina ascensore cantina provincia regione settimana settimane prossima prossimo gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre ' +
+    'novembre dicembre sotto massimo minimo almeno prezzo prezzi sconto punteggio migliori quante quanti media medio statistiche investire investimento rendita ' +
+    'consiglio consigli consigliami spiegami totale imposte notaio decreto trasferimento liberazione visitare rischi conviene giudiziaria giudiziarie deserta deserte').split(' ');
+  var NOTE = ('voglio vorrei cerco cerca cercare trovare trova mostra mostrami fammi vedere sono siamo avere abbiamo posso puoi devo dovrei fare dove come quando quale ' +
+    'quali quanto quanta perche anche ancora sempre molto tutto tutti tutte altro altri altre questa questo quella quello quelle quelli nella nelle negli dalla dalle ' +
+    'dagli sulla sulle sugli della delle degli alla alle agli circa oltre entro senza sopra vicino vicina vicini vicine lontano centro zona mare lago montagna collina ' +
+    'campagna citta paese grande grandi piccolo piccola piccoli piccole nuovo nuova nuovi nuove vecchio vecchia bello bella belle belli buono buona buoni buone ottimo ' +
+    'ottima migliore peggiore meglio euro mila milioni metri quadri quadrati anni mesi giorni oggi domani grazie ciao salve prego scusa bene sicuro certo forse adesso ' +
+    'subito dopo prima casa case asta aste vendita vendite comprare acquistare pezzo pezzi tanto tanti tante pochi poche costa costano costi costo spesa spese soldi ' +
+    'budget famiglia figli lavoro stipendio banca vivere viverci abitare affittarla affittarlo rivendere guadagnare guadagno capito chiaro spiega dimmi dammi sapere ' +
+    'conosci aiuto aiutami piano terra primo secondo terzo ultimo camera camere letto bagno bagni cucina salone soggiorno stanze stanza locali schiera partire ' +
+    'reddito contanti tribunale breve periferia regola costruzione pessimo basso bassi bassa alto alta alti medi mediamente solo soltanto invece allora quindi ' +
+    'perfetto benissimo esatto giusto sbagliato capisco intendo significa vuol dire trovato trovate trovati mostrate elenco lista mappa').split(' ');
+  var NOTE_SET = {}; CHIAVI.concat(NOTE).forEach(function (p) { NOTE_SET[p] = 1; });
+
+  // distanza di Damerau-Levenshtein (scambio di due lettere = 1); si ferma appena supera max
+  function distanza(a, b, max) {
+    if (a === b) return 0;
+    var la = a.length, lb = b.length, i, j;
+    if (Math.abs(la - lb) > max) return max + 1;
+    var p2 = null, p1 = [], cur;
+    for (j = 0; j <= lb; j++) p1[j] = j;
+    for (i = 1; i <= la; i++) {
+      cur = [i];
+      var minimo = i;
+      for (j = 1; j <= lb; j++) {
+        var c = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        var v = Math.min(p1[j] + 1, cur[j - 1] + 1, p1[j - 1] + c);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) v = Math.min(v, p2[j - 2] + 1);
+        cur[j] = v;
+        if (v < minimo) minimo = v;
+      }
+      if (minimo > max) return max + 1;
+      p2 = p1; p1 = cur;
+    }
+    return p1[lb];
+  }
+  function tolleranza(n) { return n >= 9 ? 2 : n >= 5 ? 1 : 0; }
+  // la parola più vicina tra i candidati (stessa iniziale); null se nessuna o se due diverse sono ugualmente vicine
+  function piuVicina(w, candidati, desinenze) {
+    var max = tolleranza(w.length), meglio = null, dMeglio = max + 1, pari = false;
+    for (var k = 0; k < candidati.length; k++) {
+      var c = candidati[k];
+      if (c.charAt(0) !== w.charAt(0) || Math.abs(c.length - w.length) > max) continue;
+      var d = distanza(w, c, max);
+      if (d < dMeglio) { dMeglio = d; meglio = c; pari = false; }
+      else if (d === dMeglio && c !== meglio) pari = true;
+    }
+    if (!meglio || pari || dMeglio > max) return null;
+    // parole chiave: la stessa parola con un'altra desinenza (affare/affari, libero/libera, ufficio/uffici) non è un errore
+    var corta = w.length <= meglio.length ? w : meglio, lunga = corta === w ? meglio : w;
+    if (desinenze && (w.slice(0, -1) === meglio.slice(0, -1) || (lunga.length - corta.length === 1 && lunga.indexOf(corta) === 0))) return null;
+    return meglio;
+  }
+  var cacheChiaviLuoghi = { ind: null, perParole: null };
+  function chiaviLuoghi(ind) {
+    if (cacheChiaviLuoghi.ind === ind) return cacheChiaviLuoghi.perParole;
+    var per = {};
+    Object.keys(ind.mappa).forEach(function (k) {
+      // i nomi che sono anche parole comuni ("Rende", "Fondi"...) non si raggiungono correggendo
+      if (PAROLE_COMUNI.indexOf(k) >= 0 || k.length < 4) return;
+      var n = k.split(' ').length;
+      (per[n] = per[n] || []).push(k);
+    });
+    cacheChiaviLuoghi = { ind: ind, perParole: per };
+    return per;
+  }
+  /* → { testo, correzioni: [[scritto, corretto]] }. Il testo corretto conserva maiuscole e punteggiatura delle parole
+   * non toccate (servono per la sigla "(MI)" e i codici delle aste). */
+  function correggi(testoGrezzo, ctx) {
+    var s = String(testoGrezzo == null ? '' : testoGrezzo), out = { testo: s, correzioni: [], forse: [] };
+    var token = [], m, re = /[A-Za-zÀ-ÖØ-öø-ÿ]+/g;
+    while ((m = re.exec(s))) token.push({ t: m[0], i: m.index, w: norm(m[0]).replace(/[^a-z]/g, '') });
+    if (!token.length) return out;
+    var ind = indiceLuoghi(ctx && ctx.aste), luoghi = chiaviLuoghi(ind), nuovi = token.map(function () { return null; });
+    function nomeVoce(v) { return v.tipo === 'provincia' ? 'provincia di ' + v.nome : v.nome + (v.tipo === 'comune' && v.provincia ? ' (' + v.provincia + ')' : ''); }
+    for (var i = 0; i < token.length; i++) {
+      if (nuovi[i]) continue;
+      var w = token[i].w;
+      var prima = i > 0 ? token[i - 1].w : '', prima2 = i > 1 ? token[i - 2].w + ' ' + prima : '';
+      var dopoLuogo = PREPOSIZIONI.indexOf(prima) >= 0 || /\b(provincia|regione|comune|prov) (di|del|della)$/.test(prima2);
+      var fatto = false;
+      if (dopoLuogo && !ind.mappa[w]) {
+        // luoghi di più parole ("reggio emiia", "san benedeto del tronto"), poi di una parola
+        for (var n = 4; n >= 1 && !fatto; n--) {
+          if (i + n > token.length || !luoghi[n]) continue;
+          var pezzo = token.slice(i, i + n).map(function (x) { return x.w; }).join(' ');
+          if (ind.mappa[pezzo]) break;
+          if (pezzo.length < 5 || (n === 1 && NOTE_SET[pezzo])) continue;
+          var c = piuVicina(pezzo, luoghi[n], false);
+          if (!c) continue;
+          var parti = c.split(' ');
+          for (var k = 0; k < n; k++) nuovi[i + k] = parti[k];
+          var voci = ind.mappa[c], vp = /\b(provincia|prov) (di|del|della)$/.test(prima2) ? voci.filter(function (v) { return v.tipo === 'provincia'; })[0] : null;
+          out.correzioni.push([token.slice(i, i + n).map(function (x) { return x.t; }).join(' '), nomeVoce(vp || voci[0])]);
+          i += n - 1; fatto = true;
+        }
+        // nome incompleto di un luogo di più parole ("a Montecchio" → Montecchio Maggiore, Montecchio Emilia)
+        if (!fatto && w.length >= 4 && !NOTE_SET[w]) {
+          var simili = [];
+          [2, 3, 4].forEach(function (n2) {
+            (luoghi[n2] || []).forEach(function (k2) { if (k2.split(' ')[0] === w) ind.mappa[k2].forEach(function (v) { if (v.tipo === 'comune') simili.push(v); }); });
+          });
+          simili.sort(function (x, y) { return y.n - x.n; });
+          if (simili.length) out.forse.push({ scritto: token[i].t, luoghi: simili.slice(0, 3).map(nomeVoce) });
+        }
+      }
+      if (fatto || w.length < 5 || NOTE_SET[w] || ind.mappa[w]) continue;
+      var kw = piuVicina(w, CHIAVI, true);
+      if (kw) { nuovi[i] = kw; out.correzioni.push([token[i].t, kw]); }
+    }
+    if (!out.correzioni.length) return out;
+    var r = '', pos = 0;
+    token.forEach(function (x, k) { if (nuovi[k] == null) return; r += s.slice(pos, x.i) + nuovi[k]; pos = x.i + x.t.length; });
+    out.testo = r + s.slice(pos);
+    return out;
   }
 
   /* ---------- Date ---------- */
@@ -535,9 +731,16 @@
     cerca: /\b(cerc\w*|trov\w*|mostra\w*|fammi vedere|ci sono|elenco|lista|quali aste|aste|asta|vendite|in vendita|comprare|acquistare|compro)\b/,
     libere: /\b(liber[oaie]|non occupat\w*|sgombr\w*|disponibil\w* subito)\b/,
     occupate: /\b(anche|pure) (occupat\w*|non liber\w*)\b|\b(qualsiasi|ogni) stato\b|\bnon solo liber\w*\b|\banche se occupat\w*\b/,
-    domanda: /\b(come|cos e|cosa e|cosa sono|che cos|chi|quando|perche|posso|devo|serve|servono|bisogna|funziona|cosa succede|si puo|e possibile|entro quando|quanto tempo|cosa devo)\b/,
+    domanda: /\b(come|cos e|cosa e|cosa sono|che cos|chi|quando|perche|posso|devo|serve|servono|bisogna|funziona|cosa succede|si puo|e possibile|entro quando|quanto tempo|cosa devo|vuol dire|significa|conviene|quali sono)\b/,
     seguito: /^\s*(e|ed|e se|e invece|invece|anche|solo|soltanto|ma|pero|allora|mentre|e per|e con|e nel|e in|e a|e al|e su|e tra|e sotto|e sopra|e fino|e senza|se fosse|e da|e di)\b/,
-    dopo: /^\s*(e )?(poi|dopo|e dopo|e poi|passo successivo|avanti|continua|prossimo passo|e adesso)\s*\??\s*$/
+    dopo: /^\s*(e )?(poi|dopo|e dopo|e poi|passo successivo|avanti|continua|prossimo passo|e adesso)\s*\??\s*$/,
+    // quante aste ci sono, prezzi medi
+    conta: /\b(quant[ei] (?:sono|ce ne sono|ne (?:avete|hai|trovi)|aste|case|immobili|appartamenti|ville|villette|box|garage|terreni|negozi|capannoni|uffici|magazzini|auto|macchine|moto|lotti|vendite|annunci|rustici|abitazioni)|quant[ei] ce ne|numero di aste|statistich\w*)\b/,
+    prezzi: /\b(prezz[oi] medi[oi]|in media|media dei prezzi|mediamente|prezzo tipico|prezzi tipici|quanto costano|quanto vengono|che prezzi|quanto costa (?:una|un) (?:casa|appartamento|villa|villetta|box|garage|terreno|negozio|capannone|ufficio|magazzino|rustico|auto|macchina))\b/,
+    consiglio: /\b(cosa mi consigl\w*|che mi consigl\w*|mi consigl\w*|consigliami|consigliatemi|dammi un consiglio|un consiglio|aiutami a (?:scegliere|trovare|decidere)|non so (?:da dove|cosa|quale|dove)|da dove (?:inizio|parto|comincio)|voglio investire|vorrei investire|devo investire|investire|cosa compro|cosa dovrei comprare|dove conviene comprare|dove investire|(?:voglio|vorrei|cerco) (?:una )?rendita|per (?:una )?rendita|mettere a reddito)\b/,
+    confuso: /\b(non ho capito|non capisco|non e chiaro|in che senso|spiegati meglio|non mi e chiaro)\b/,
+    mappa: /\b(sulla mappa|nella mappa|in mappa|su una mappa|cartina|sulla cartina)\b/,
+    affare: /\b(conviene|e un affare|e un buon affare|buon affare|vale la pena|ne vale la pena)\b/
   };
 
   function regimeDa(w) {
@@ -559,7 +762,7 @@
 
   function concettiDa(w) {
     var l = [];
-    var t = w.replace(/\bposti? auto\b/g, ' box ');
+    var t = w.replace(/\bpost[oi] auto\b/g, ' box ');
     ORDINE_CONCETTI.forEach(function (k) {
       if (!CONCETTI[k].re.test(t)) return;
       if (k === 'casa' && /\b(prima|seconda) casa\b/.test(t) && !/\b(cas[ae]|abitazion\w*)\b/.test(t.replace(/\b(prima|seconda) casa\b/g, ' '))) return;
@@ -570,8 +773,59 @@
     if (l.length > 1 && l.indexOf('casa') >= 0) l.splice(l.indexOf('casa'), 1);
     return l;
   }
+  /* Caratteristiche chieste ("con giardino", "vicino al mare", "da ristrutturare"): chiavi di Estrai.caratteristiche.
+   * Nelle aste si cercano nel campo caratteristiche (letto dalla descrizione dell'avviso durante la raccolta) e nel titolo.
+   * "parola" è quella che si passa alla ricerca per parole dell'elenco e della mappa. */
+  var CARATT = {
+    giardino: { re: /\bgiardin[oi]\b/, nome: 'giardino', parola: 'giardin' },
+    terrazzo: { re: /\bterrazz\w*/, nome: 'terrazzo', parola: 'terrazz' },
+    balcone: { re: /\bbalcon\w*/, nome: 'balcone', parola: 'balcon' },
+    box: { re: /\b(box|garage|autorimess[ae]|post[oi] auto)\b/, nome: 'box o posto auto', parola: 'box' },
+    cantina: { re: /\bcantin[ae]\b/, nome: 'cantina', parola: 'cantin' },
+    ascensore: { re: /\bascensor[ei]\b/, nome: 'ascensore', parola: 'ascensor' },
+    piscina: { re: /\bpiscin[ae]\b/, nome: 'piscina', parola: 'piscin' },
+    mare: { re: /\b(?:(?:vista|fronte|sul|dal|al|zona|riva al|in riva al|verso il|vicin\w* al|vicin\w* il)\s+mare|lungomare)\b/, nome: 'vicino al mare', parola: 'mare' },
+    lago: { re: /\b(?:vista|fronte|sul|dal|al|riva al|in riva al|vicin\w* al|vicin\w* il)\s+lago\b/, nome: 'vicino al lago', parola: 'lago' },
+    ristrutturare: { re: /\b(da ristrutturare|ristrutturar\w*|da sistemare|da rimettere a posto|rudere|ruderi|al grezzo|da recuperare)\b/, nome: 'da ristrutturare', parola: 'ristruttur' }
+  };
+  var ORDINE_CARATT = ['giardino', 'terrazzo', 'balcone', 'box', 'cantina', 'ascensore', 'piscina', 'mare', 'lago', 'ristrutturare'];
+  // "box" è una caratteristica solo se accompagna un altro immobile ("appartamento con box"); da solo è il tipo di immobile
+  var RE_CON_BOX = /\b(?:con|e|piu|oltre al?|compres[oi]|inclus[oi]|dotat[oaie] di)\s+(?:(?:il|un|l|doppio|due|un doppio)\s+)?(box|garage|autorimess[ae]|post[oi] auto)\b/;
+  function caratteristicheDa(w) {
+    var out = [], t = w;
+    ORDINE_CARATT.forEach(function (k) {
+      var re = k === 'box' ? RE_CON_BOX : CARATT[k].re, m = t.match(re);
+      if (!m) return;
+      var prima = t.slice(Math.max(0, m.index - 14), m.index);
+      if (/\b(senza|non|no|niente)\s+(?:\w+\s+)?$/.test(prima)) return;   // "senza ascensore", "non da ristrutturare"
+      if (k === 'box') {
+        var resto = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length);
+        if (!concettiDa(resto).filter(function (c) { return c !== 'box'; }).length) return;
+      }
+      out.push(k);
+      t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length);
+    });
+    return { chiavi: out, resto: t };
+  }
+  // "con giardino e box o posto auto, vicino al mare"
+  function testoCaratt(l) {
+    var con = [], altre = [];
+    (l || []).forEach(function (k) { if (!CARATT[k]) return; (/^(vicino|da) /.test(CARATT[k].nome) ? altre : con).push(CARATT[k].nome); });
+    var parti = [];
+    if (con.length) parti.push('con ' + (con.length > 1 ? con.slice(0, -1).join(', ') + ' e ' + con[con.length - 1] : con[0]));
+    return parti.concat(altre).join(', ');
+  }
+  // caratteristiche di un'asta: campo della raccolta più quelle scritte nel titolo (stesse regole, js/estrai.js)
+  function caratteristicheAsta(a) {
+    if (a._caratt === undefined) {
+      var E = modulo('Estrai'), dalTitolo = E && E.caratteristiche ? E.caratteristiche(a.titolo || '') : [];
+      a._caratt = unici((Array.isArray(a.caratteristiche) ? a.caratteristiche : []).concat(dalTitolo));
+    }
+    return a._caratt;
+  }
+
   function categoriaDa(w, concetti) {
-    var t = w.replace(/\bposti? auto\b/g, ' ').replace(/\bauto(rimess\w*|veicol\w*)\b/g, ' ');
+    var t = w.replace(/\bpost[oi] auto\b/g, ' ').replace(/\bauto(rimess\w*|veicol\w*)\b/g, ' ');
     if (concetti.length) return 'immobile';
     if (CATEGORIE.moto.test(t)) return 'moto';
     if (CATEGORIE.auto.test(t)) return 'auto';
@@ -580,9 +834,10 @@
     return null;
   }
 
+  // voce della guida o delle domande generali (SAPERE) con la frase più lunga contenuta nella domanda
   function voceGuida(w) {
     var migliore = null, punti = 0;
-    GUIDA.forEach(function (g) {
+    GUIDA.concat(SAPERE).forEach(function (g) {
       g.domande.forEach(function (d) {
         var k = piatto(d);
         if (k && (' ' + w + ' ').indexOf(' ' + k + ' ') >= 0 && k.length > punti) { punti = k.length; migliore = g; }
@@ -610,7 +865,9 @@
     var parole = w.split(' ');
     luoghi.forEach(function (l) { for (var k = l.i; k >= 0 && k < l.i + l.len; k++) parole[k] = ''; });
     var w2 = ' ' + parole.join(' ').replace(/\s+/g, ' ').trim() + ' ';
-    var concetti = concettiDa(w2), categoria = categoriaDa(w2, concetti);
+    // caratteristiche ("con giardino", "con box", "vicino al mare"): le loro parole non contano per tipi e categorie
+    var car = caratteristicheDa(w2);
+    var concetti = concettiDa(car.resto), categoria = categoriaDa(car.resto, concetti);
     function primo(unita, max) { var x = tutti.filter(function (y) { return y.unita === unita && (!max || y.v <= max); })[0]; return x ? x.v : null; }
     var tasso = primo('pct', 25);
     if (tasso == null && (m = w.match(/\btasso (?:del |di |al |fisso (?:del |al )?|variabile (?:del |al )?)?(\d+(?: \d+)?)\b/))) { var tv = parseFloat(m[1].replace(' ', '.')); if (tv < 25) tasso = tv; }
@@ -624,7 +881,7 @@
     else if (RE.ottimi.test(w)) pMin = 75;
     else if (/\b(buon[ie]? affar[ei]|affar[ei]|buon[ei] occasion[ei]|occasion[ei]|conveniente|convenienti|affare)\b/.test(w)) pMin = 55;
     var ordina = null;
-    if (/\b(piu economic\w*|meno car\w*|prezzo piu basso|prezzi piu bassi|ordina\w* per prezzo|dal prezzo piu basso|costano meno)\b/.test(w)) ordina = 'prezzo';
+    if (/\b(piu economic\w*|meno car\w*|prezzo piu basso|prezzi piu bassi|ordina\w* per prezzo|dal prezzo piu basso|costano meno|economic\w*|a poco prezzo|a poco|che costano poco|costa poco|low cost|prezzi bassi|prezzo basso|a buon mercato|meno costos\w*)\b/.test(w)) ordina = 'prezzo';
     else if (/\b(piu vicin\w* (nel tempo|come data)|per data|prima data|ordina\w* per data|in scadenza|scadono prima|le prossime aste)\b/.test(w)) ordina = 'data';
     else if (/\b(piu scontat\w*|sconto maggiore|sconto piu alto|maggiore sconto|per sconto|ordina\w* per sconto)\b/.test(w)) ordina = 'sconto';
     else if (/\b(per punteggio|ordina\w* per punteggio|punteggio piu alto|le migliori)\b/.test(w)) ordina = 'punteggio';
@@ -634,7 +891,9 @@
     return {
       grezzo: grezzo, n: n2, w: ' ' + w + ' ', w2: w2, oggi: oggi, date: date, numeri: tutti, soldi: soldi, luoghi: luoghi,
       concetti: concetti, categoria: categoria, tasso: tasso != null ? tasso / 100 : null, anni: anni, mq: mq, kw: kw != null ? kw : cv != null ? Math.round(cv * 0.7355) : null,
-      daCv: kw == null && cv != null, punteggioMin: pMin, ordina: ordina, regime: regimeDa(' ' + w + ' '), id: idDa(grezzo, ctx), ordinale: ordinale
+      daCv: kw == null && cv != null, punteggioMin: pMin, ordina: ordina, regime: regimeDa(' ' + w + ' '), id: idDa(grezzo, ctx), ordinale: ordinale,
+      caratteristiche: car.chiavi, inAffitto: /\b(in affitto|affittasi|prendere in affitto|da prendere in affitto|cerco in affitto)\b/.test(w),
+      locali: /\b(\d+|una|un|due|tre|quattro|cinque|sei) (camer[ae]|stanz[ae]|local[ei]|van[oi]|bagn[oi])\b|\bcamer[ae] da letto\b|\b(bilocal|trilocal|quadrilocal|monolocal)\w*/.test(w)
     };
   }
 
@@ -655,6 +914,7 @@
     if (x.mq) {
       if (/(fino a|sotto|meno di|massimo|max|al massimo|non oltre)\s*(i\s*)?$/.test(x.mq.prima)) p.mqMax = x.mq.v; else p.mqMin = x.mq.v;
     }
+    if (x.caratteristiche && x.caratteristiche.length) p.caratteristiche = x.caratteristiche.slice();
     if (x.luoghi.length > 1) p.altriLuoghi = x.luoghi.slice(1).map(function (l) { return l.voce.nome; });
     return p;
   }
@@ -704,13 +964,21 @@
     return false;
   }
 
-  /* Intento e parametri. memoria: quella della risposta precedente (domande di seguito). */
+  /* Intento e parametri. memoria: quella della risposta precedente (domande di seguito).
+   * Le parole scritte male si correggono prima (correggi): l'esito riporta le correzioni fatte. */
   function capisci(testo, ctx, memoria) {
     ctx = ctx || {};
     memoria = memoria || {};
-    var x = analizza(testo, ctx, memoria);
+    var corr = correggi(testo, ctx);
+    var x = analizza(corr.testo, ctx, memoria);
     var w = x.w, segue = RE.seguito.test(w), out;
-    function esito(intento, parametri, extra) { var o = { intento: intento, parametri: parametri || {} }; if (extra) for (var k in extra) o[k] = extra[k]; o.analisi = x; return o; }
+    function esito(intento, parametri, extra) {
+      var o = { intento: intento, parametri: parametri || {} };
+      if (extra) for (var k in extra) o[k] = extra[k];
+      o.analisi = x; o.correzioni = corr.correzioni; o.forse = corr.forse;
+      if (RE.mappa.test(w)) o.mappa = true;
+      return o;
+    }
     var soldi = x.soldi;
     if (!w.trim()) return esito('aiuto');
 
@@ -726,26 +994,41 @@
       var k = typeof x.ordinale === 'number' ? x.ordinale - 1 : x.ordinale.indexOf('ultim') === 0 ? memoria.ids.length - 1 : ord[x.ordinale];
       if (memoria.ids[k]) return esito('spiega', { id: memoria.ids[k] });
     }
-    // 2. domande che completano una richiesta lasciata a metà (tasso e durata del mutuo, kW dell'auto, importo)
+    // "spiegami la prima" quando l'ultima ricerca non ha trovato niente
+    if (x.ordinale && !soldi.length && (!memoria.ids || !memoria.ids.length) && /\b(spieg\w*|apri\w*|dimmi|parlami|mostra\w*|com e|com era)\b/.test(w)) return esito('nessuna-asta');
+    // 2. domande che completano una richiesta lasciata a metà (tasso e durata del mutuo, kW dell'auto, importo, consiglio)
     if (memoria.attesa === 'mutuo' && (x.tasso != null || x.anni != null || soldi.length) && !x.id) {
       return esito('mutuo', mutuoDa(x, memoria.mutuo), { seguito: true });
     }
     if (memoria.attesa === 'veicolo' && (x.kw != null || x.luoghi.length)) return esito('costi', costiDa(x, memoria.costi), { seguito: true });
     if (memoria.attesa === 'costi' && soldi.length) return esito('costi', costiDa(x, memoria.costi), { seguito: true });
     if (memoria.attesa === 'rendimento' && soldi.length) return esito('rendimento', rendimentoDa(x, memoria.rendimento), { seguito: true });
+    if (memoria.attesa === 'consiglio') {
+      var cs = consiglioDa(x, memoria.consiglio);
+      if (cs.nuovo) return esito('consiglio', cs.p, { seguito: true });
+    }
     if (memoria.intento === 'guida' && memoria.guida && RE.dopo.test(w)) {
       var pos = GUIDA.map(function (g) { return g.id; }).indexOf(memoria.guida);
       if (pos >= 0 && pos + 1 < GUIDA.length) return esito('guida', { voce: GUIDA[pos + 1].id });
     }
+    // "conviene?", "è un buon affare?" subito dopo aver parlato di un'asta: si rispiega quell'asta
+    if (memoria.ultimaAsta && RE.affare.test(w) && !soldi.length && !x.luoghi.length && !x.concetti.length) return esito('spiega', { id: memoria.ultimaAsta });
 
-    // 3. guida alla procedura (domande sul "come", senza importi; cauzione e offerta minima anche con un importo)
+    // 3. guida alla procedura (domande sul "come", senza importi; cauzione e offerta minima anche con un importo);
+    //    domande generali (SAPERE) solo se è davvero una domanda o non c'è altro da cercare
+    var cercaP = parametriCerca(x);
     var g = voceGuida(w);
+    if (g && SAPERE.indexOf(g) >= 0 && !(RE.domanda.test(w) || /\?/.test(x.grezzo) || vuoto(cercaP))) g = null;
     if (g && (RE.domanda.test(w) || !soldi.length) && !(memoria.intento === 'costi' && segue && soldi.length)) {
       var conImporto = (g.id === 'cauzione' || g.id === 'offerta-minima') && soldi.length;
       if (!soldi.length || conImporto) {
         if (!(g.id === 'mutuo' && x.tasso != null) && !(g.id === 'costi' && soldi.length)) return esito('guida', { voce: g.id, importo: conImporto ? soldi[0].v : null });
       }
     }
+    // 3b. consiglio guidato ("cosa mi consigli?", "ho 60.000 €, voglio una rendita in Liguria")
+    if (RE.consiglio.test(w) && !RE.mutuo.test(w)) return esito('consiglio', consiglioDa(x, null).p);
+    if (/^\s*(ho|avrei|dispongo di|posso spendere|ho un budget di|il mio budget e|budget di|budget)\b/.test(w) && soldi.length && !x.luoghi.length && !x.concetti.length && !x.categoria &&
+        !RE.mutuo.test(w) && !RE.costi.test(w) && !RE.rendimento.test(x.w2)) return esito('consiglio', consiglioDa(x, null).p);
     // 4. seguiti di un calcolo
     if (memoria.intento === 'costi' && memoria.costi && (segue || !intentoForte(x)) &&
         (!vuoto(x.regime) || soldi.length || x.kw != null) && !RE.mutuo.test(w) && !(x.concetti.length && x.luoghi.length)) {
@@ -761,23 +1044,28 @@
       return esito('costi', costiDa(x, { id: memoria.ultimaAsta }), { seguito: true });
     }
 
+    // 4b. quante aste e prezzi medi ("quante case ci sono a Napoli?", "quanto costano in media gli appartamenti a Roma?");
+    //     con i prezzi chiesti senza un importo (con un importo è il calcolo dei costi)
+    if (!RE.mutuo.test(w) && (RE.conta.test(w) || (RE.prezzi.test(w) && !soldi.length))) {
+      var baseStat = (memoria.intento === 'statistiche' || memoria.intento === 'cerca') && segue ? memoria.cerca : null;
+      return esito('statistiche', baseStat ? unisciCerca(baseStat, cercaP, w) : cercaP, { seguito: !!baseStat });
+    }
     // 5. mutuo
     if (RE.mutuo.test(w) && !(RE.cerca.test(w) && x.luoghi.length && !x.tasso)) return esito('mutuo', mutuoDa(x, null));
     // 6. rendimento da affitto (con importi e senza luogo: altrimenti è una ricerca)
-    if (RE.rendimento.test(x.w2) && soldi.length && !x.luoghi.length) return esito('rendimento', rendimentoDa(x, null));
+    if (RE.rendimento.test(x.w2) && soldi.length && !x.luoghi.length && !x.inAffitto) return esito('rendimento', rendimentoDa(x, null));
     // 7. costi
-    var cercaP = parametriCerca(x);
-    if ((RE.costi.test(w) || /\bquanto (costa|viene)\b/.test(w)) && (soldi.length || !(x.luoghi.length || x.concetti.length)) && !(RE.affari.test(w) && !soldi.length)) {
+    if ((RE.costi.test(w) || /\bquanto (costa|viene)\b/.test(w)) && (soldi.length || !(x.luoghi.length || x.concetti.length)) && !(RE.affari.test(w) && !soldi.length) && !x.caratteristiche.length) {
       return esito('costi', costiDa(x, null));
     }
     // 8. affari di oggi
-    if (RE.affari.test(w) && (RE.oggi.test(w) || /\b(cacciatore|migliori affari|del giorno)\b/.test(w) || (!x.luoghi.length && !x.concetti.length && !x.categoria && !soldi.length && !x.date.al))) {
+    if (RE.affari.test(w) && (RE.oggi.test(w) || /\b(cacciatore|migliori affari|del giorno)\b/.test(w) || (!x.luoghi.length && !x.concetti.length && !x.categoria && !soldi.length && !x.date.al && !x.caratteristiche.length))) {
       var la = x.luoghi.length ? luogoDa(x.luoghi[0].voce) : {};
       return esito('affari', la);
     }
-    // 9. ricerca (anche come seguito di quella precedente)
+    // 9. ricerca (anche come seguito di quella precedente o delle statistiche)
     var haCerca = !vuoto(cercaP) || RE.cerca.test(w) || RE.libere.test(w);
-    var base = memoria.intento === 'cerca' ? memoria.cerca : memoria.intento === 'affari' ? { punteggioMin: 55 } : null;
+    var base = memoria.intento === 'cerca' || memoria.intento === 'statistiche' || memoria.intento === 'consiglio' ? memoria.cerca : memoria.intento === 'affari' ? { punteggioMin: 55 } : null;
     var al = allarga(w);
     // è un seguito se lo dice ("e…", "solo…", "anche…"), se allarga un filtro, oppure se è una frase breve senza un
     // nuovo oggetto ("sotto i 100 mila", "a Lecce"); una domanda completa con luogo o altri filtri è una ricerca nuova
@@ -785,14 +1073,40 @@
     var senzaOggetto = !cercaP.parole && !cercaP.categoria && (breve || !x.luoghi.length);
     if (base && (segue || !vuoto(al) || senzaOggetto) && (!vuoto(cercaP) || !vuoto(al))) {
       out = unisciCerca(base, cercaP, w);
-      return esito('cerca', out, { seguito: true });
+      // "e a Milano?" dopo una statistica resta una statistica
+      return esito(memoria.intento === 'statistiche' ? 'statistiche' : 'cerca', out, { seguito: true });
     }
     if (haCerca && !vuoto(cercaP)) return esito('cerca', cercaP);
+    if (RE.confuso.test(w)) return esito('confuso');
     if (RE.aiuto.test(w)) return esito('aiuto');
+    if (RE.grazie.test(w) && !RE.saluto.test(w)) return esito('grazie');
     if (RE.saluto.test(w) || RE.grazie.test(w)) return esito('saluto');
     if (RE.cerca.test(w)) return esito('cerca', cercaP);
     if (g) return esito('guida', { voce: g.id });
     return esito('non-capito');
+  }
+
+  /* Consiglio guidato: budget, zona e scopo (viverci, affittare, rivendere), una domanda alla volta.
+   * prec = memoria.consiglio. Restituisce { p, nuovo } (nuovo = la frase ha aggiunto qualcosa). */
+  var RE_OVUNQUE = /\b(ovunque|dappertutto|tutta italia|in tutta italia|in italia|non importa|qualsiasi zona|ogni zona|indifferente|dove vuoi|dove capita)\b/;
+  var RE_SCOPO = {
+    vivere: /\b(viverci|vivere|abitare|abitarci|abitazione principale|prima casa|per me|per noi|per la mia famiglia|trasferirmi|trasferirci|andare a vivere|ci vado a vivere)\b/,
+    affittare: /\b(affitt\w*|rendita|reddito|mettere a reddito|locare|locazione|b ?& ?b|bnb|airbnb|casa vacanze|case vacanza)\b/,
+    rivendere: /\b(rivender\w*|rivendita|guadagnar\w*|speculare|speculazione|flipping|plusvalenza)\b/
+  };
+  function consiglioDa(x, prec) {
+    var c = copia(prec), nuovo = false, w = x.w;
+    var lim = limitiPrezzo(x.soldi.filter(function (y) { return ['stipendio', 'altreRate', 'canone', 'spese', 'condominio', 'imu', 'rendita'].indexOf(y.ruolo) < 0; }));
+    if (lim.max) { c.budget = lim.max; nuovo = true; }
+    if (x.luoghi.length) { c.luogo = luogoDa(x.luoghi[0].voce); nuovo = true; }
+    else if (RE_OVUNQUE.test(w)) { c.luogo = {}; nuovo = true; }
+    var scopo = RE_SCOPO.rivendere.test(w) ? 'rivendere' : RE_SCOPO.vivere.test(w) ? 'vivere' : RE_SCOPO.affittare.test(w) ? 'affittare' : null;
+    if (!scopo && c.chiesto === 'scopo' && /\b(non (lo )?so|vedremo|indifferente|qualsiasi|tutti|non importa|boh)\b/.test(w)) scopo = 'qualsiasi';
+    if (scopo) { c.scopo = scopo; nuovo = true; }
+    if (x.concetti.length) { c.parole = x.concetti.slice(); delete c.categoria; nuovo = true; }
+    else if (x.categoria && x.categoria !== 'immobile') { c.categoria = x.categoria; nuovo = true; }
+    if (x.caratteristiche.length) { c.caratteristiche = x.caratteristiche.slice(); nuovo = true; }
+    return { p: c, nuovo: nuovo };
   }
 
   function costiDa(x, prec) {
@@ -958,6 +1272,10 @@
     if (p.al && !(a.dataAsta <= p.al)) return false;
     if (p.mqMin && !(a.superficieMq >= p.mqMin)) return false;
     if (p.mqMax && !(a.superficieMq <= p.mqMax)) return false;
+    if (p.caratteristiche && p.caratteristiche.length) {
+      var ca = caratteristicheAsta(a);
+      for (var j = 0; j < p.caratteristiche.length; j++) if (ca.indexOf(p.caratteristiche[j]) < 0) return false;
+    }
     if (p.parole) for (var i = 0; i < p.parole.length; i++) {
       var c = CONCETTI[p.parole[i]];
       if (!c) continue;
@@ -983,7 +1301,8 @@
   function filtriPagina(p) {
     var f = {};
     if (p.categoria) f.cat = p.categoria;
-    var t = (p.parole || []).map(function (k) { return CONCETTI[k] ? CONCETTI[k].testo : ''; }).filter(Boolean).join(' ');
+    var t = (p.parole || []).map(function (k) { return CONCETTI[k] ? CONCETTI[k].testo : ''; })
+      .concat((p.caratteristiche || []).map(function (k) { return CARATT[k] ? CARATT[k].parola : ''; })).filter(Boolean).join(' ');
     if (t) f.testo = t;
     if (p.regione) f.regione = p.regione;
     if (p.provincia) f.provincia = p.provincia;
@@ -1008,6 +1327,7 @@
   function descriviCerca(p) {
     var parti = [soggetto(p)];
     var luogo = nomeLuogo(p); if (luogo) parti[0] += ' ' + luogo;
+    if (p.caratteristiche && p.caratteristiche.length) parti.push(testoCaratt(p.caratteristiche));
     if (p.prezzoMin && p.prezzoMax) parti.push('con prezzo base da ' + eur(p.prezzoMin) + ' a ' + eur(p.prezzoMax));
     else if (p.prezzoMax) parti.push('sotto ' + eur(p.prezzoMax));
     else if (p.prezzoMin) parti.push('sopra ' + eur(p.prezzoMin));
@@ -1064,9 +1384,10 @@
       if (senza) note.push(migliaia(String(senza)) + ' sono senza punteggio (valore di mercato non stimabile) e sono in fondo');
     }
     if (p.mqMin || p.mqMax) note.push('il filtro sui metri quadri non c\'è nella pagina Aste: lì vedrai anche le aste di altre superfici');
+    if (p.caratteristiche && p.caratteristiche.length) note.push('le caratteristiche le leggo nel titolo e nella descrizione dell\'avviso: un\'asta che non le scrive non compare, e nell\'elenco la ricerca per parola può trovarne qualcuna in più');
     if (p.prezzoMax || p.prezzoMin) note.push('il limite vale sul prezzo base; l\'offerta minima è il 75% del prezzo base');
     blocchi.push(blocco('aste', { titolo: top.length < lista.length ? 'Le prime ' + top.length + ' di ' + migliaia(String(lista.length)) : (lista.length === 1 ? 'L\'asta trovata' : 'Le ' + lista.length + ' aste trovate'),
-      totale: lista.length, ids: top.map(function (a) { return a.id; }), filtri: filtriPagina(p), nota: note.length ? maiuscola(note.join('; ')) + '.' : '' }));
+      totale: lista.length, ids: top.map(function (a) { return a.id; }), filtri: filtriPagina(p), mappa: true, nota: note.length ? maiuscola(note.join('; ')) + '.' : '' }));
     if (top.some(function (a) { return a.punteggio != null; })) blocchi.push(avviso('Punteggi, sconti e costi sono stime indicative del sito (offerta al prezzo base, seconda casa da privato, ' + eur(modulo('Punteggio').IPOTESI.speseProcedura) + ' di spese di procedura): verifica sempre avviso e perizia.'));
     var fonti = fontiAste(ctx, top).concat(fontiValori(top, ctx));
     if (top.some(function (a) { return a.costoTotale != null; })) fonti.push(fonteRegime(modulo('Punteggio').IPOTESI.regime, ctx.T, 'Costo totale e sconto, imposte'));
@@ -1460,10 +1781,114 @@
     return { blocchi: chiudi(b, fonti, ['Spiegami la prima', 'Buoni affari in Lombardia', 'Come si presenta l\'offerta?']), memoria: mem };
   }
 
+  /* --- Quante aste e prezzi (statistiche sui dati raccolti, ogni numero contato o calcolato qui) --- */
+
+  function mediana(v) { var o = v.slice().sort(function (x, y) { return x - y; }), m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; }
+  function rispondiStatistiche(p, ctx) {
+    var aste = ctx.aste || [], lista = filtra(aste, p, ctx.oggi);
+    if (!aste.length || !lista.length) {
+      var r0 = rispondiCerca(p, ctx, null, false);
+      r0.memoria.intento = 'statistiche';
+      return r0;
+    }
+    var d = dataDati(ctx), b = [testo(descriviCerca(p).replace(/; ordinate [^.]*\.$/, '.'))];
+    var prezzi = lista.map(function (a) { return num(a.prezzoBase); }).filter(function (v) { return v > 0; });
+    var sconti = lista.filter(function (a) { return a.sconto != null && isFinite(a.sconto) && (a.affidabilita === 'media' || a.affidabilita === 'alta'); }).map(function (a) { return a.sconto; });
+    var immobili = !p.categoria || p.categoria === 'immobile';
+    var righe = [['Aste in corso (data dell\'asta da oggi in poi)', migliaia(String(lista.length))]];
+    if (prezzi.length) {
+      righe.push(['Prezzo base a metà della fila (mediana)', Math.round(mediana(prezzi))]);
+      righe.push(['Prezzo base medio', Math.round(prezzi.reduce(function (t, v) { return t + v; }, 0) / prezzi.length)]);
+      righe.push(['Il prezzo base più basso', Math.min.apply(null, prezzi)]);
+      righe.push(['Il prezzo base più alto', Math.max.apply(null, prezzi)]);
+      if (prezzi.length < lista.length) righe.push(['Senza prezzo base nei dati', migliaia(String(lista.length - prezzi.length))]);
+    }
+    if (immobili) righe.push(['Libere secondo l\'avviso', migliaia(String(lista.filter(function (a) { return a.stato === 'libero'; }).length)) + ' su ' + migliaia(String(lista.length))]);
+    b.push(blocco('conti', { titolo: 'In numeri', righe: righe, affidabilita: 'alta',
+      perche: 'Conteggi e prezzi base letti dagli avvisi delle aste raccolte' + (d ? ' il ' + dataIt(d) : '') + '.', ipotesi: [] }));
+    if (sconti.length >= 3) b.push(testo('Sconto reale stimato dal sito: a metà della fila ' + pct(mediana(sconti)) + ', calcolato solo sulle ' + migliaia(String(sconti.length)) + ' aste con un valore di mercato ad affidabilità media o alta.'));
+    b.push(avviso('Il prezzo base è il prezzo d\'asta, non il valore di mercato: un prezzo basso può voler dire un bene piccolo, da sistemare o venduto solo in parte. Guarda lo sconto stimato e la perizia di ogni asta.'));
+    var top = ordinaAste(lista, p.ordina).slice(0, 6);
+    b.push(blocco('aste', { titolo: top.length < lista.length ? 'Le prime ' + top.length + ' per punteggio' : 'Le aste', totale: lista.length, ids: top.map(function (a) { return a.id; }), filtri: filtriPagina(p), mappa: true, nota: '' }));
+    var fonti = fontiAste(ctx, lista);
+    if (sconti.length >= 3) fonti.push({ nome: 'Sconto reale: stima di Radar Aste Italia su valore di mercato e costo totale (js/punteggio.js)' });
+    var sugg = [];
+    if (immobili && !p.soloLibere) sugg.push('E solo liberi?');
+    sugg.push('Quali sono le più economiche?', 'Spiegami la prima');
+    if (p.comune) sugg.push('E in tutta la provincia?');
+    return { blocchi: chiudi(b, fonti, sugg), memoria: { intento: 'statistiche', cerca: p, ids: top.map(function (a) { return a.id; }) } };
+  }
+
+  /* --- Consiglio guidato: budget, zona e scopo, poi una ricerca con i criteri spiegati --- */
+
+  function rispondiConsiglio(c, ctx) {
+    c = copia(c);
+    var mem = { intento: 'consiglio', attesa: 'consiglio', consiglio: c };
+    var capito = [];
+    if (c.budget) capito.push('fino a ' + eur(c.budget));
+    if (c.luogo) capito.push(vuoto(c.luogo) ? 'in tutta Italia' : nomeLuogo(c.luogo));
+    if (c.scopo) capito.push({ vivere: 'per viverci', affittare: 'per affittarlo', rivendere: 'per rivenderlo', qualsiasi: 'senza uno scopo preciso' }[c.scopo]);
+    var pre = capito.length ? 'Ho capito: ' + capito.join(', ') + '. ' : 'Volentieri. ';
+    function chiedi(cosa, domanda, voci) { c.chiesto = cosa; return { blocchi: chiudi([testo(pre + domanda)], [], voci), memoria: mem }; }
+    if (!c.budget) return chiedi('budget', 'Per consigliarti mi servono tre cose: quanto vuoi spendere, dove e per cosa. Iniziamo: quanto vuoi spendere al massimo come prezzo d\'asta?', ['Fino a 50 mila', 'Fino a 100 mila', 'Fino a 200 mila']);
+    if (!c.luogo) return chiedi('luogo', 'In che zona? Scrivimi un comune, una provincia o una regione, oppure "ovunque".', ['In Lombardia', 'In provincia di Roma', 'Ovunque']);
+    if (!c.scopo) return chiedi('scopo', 'Per cosa ti serve: per viverci, per affittarlo o per rivenderlo?', ['Per viverci', 'Per affittarlo', 'Per rivenderlo']);
+    var p = {}, perche = [];
+    for (var k in c.luogo) p[k] = c.luogo[k];
+    p.prezzoMax = c.budget;
+    if (c.categoria) p.categoria = c.categoria;
+    else {
+      p.categoria = 'immobile';
+      if (c.parole && c.parole.length) p.parole = c.parole.slice();
+      else if (c.scopo !== 'rivendere') { p.parole = ['casa']; perche.push('abitazioni'); }
+    }
+    if (c.caratteristiche && c.caratteristiche.length) p.caratteristiche = c.caratteristiche.slice();
+    if (c.scopo === 'vivere') { p.soloLibere = true; perche.push('solo libere, così puoi entrarci senza aspettare la liberazione'); }
+    if (c.scopo === 'affittare') perche.push('ordinate per punteggio: prima sconto reale alto, pochi rischi e valore di mercato affidabile');
+    if (c.scopo === 'rivendere') { p.punteggioMin = 55; p.ordina = 'sconto'; perche.push('solo buoni affari (punteggio almeno 55), ordinati per sconto reale: per rivendere conta comprare molto sotto il valore di mercato'); }
+    var r = rispondiCerca(p, ctx, null, false);
+    var note = [testo('Il budget l\'ho usato come tetto del prezzo base. Al prezzo si aggiungono imposte e spese: per un\'asta che ti interessa chiedimi "quanto costa in totale". L\'offerta può partire dal 75% del prezzo base.')];
+    if (c.scopo === 'affittare') note.push(testo('Per il rendimento chiedimi per esempio "affitto 600 € al mese su 100.000 €": il canone lo scegli tu, non lo invento.'));
+    if (c.scopo === 'vivere') note.push(testo('Se sarà la tua prima casa le imposte sono più basse: dopo aver aperto un\'asta chiedimi "quanto costa come prima casa?".'));
+    var dove = 0;
+    for (var i = 0; i < r.blocchi.length; i++) if (r.blocchi[i].tipo === 'suggerimenti' || r.blocchi[i].tipo === 'fonti') { dove = i; break; } else dove = i + 1;
+    r.blocchi = [testo('Ecco cosa ti propongo con quello che mi hai detto (' + capito.join(', ') + ')' + (perche.length ? ': ' + perche.join('; ') : '') + '.')]
+      .concat(r.blocchi.slice(0, dove), note, r.blocchi.slice(dove));
+    r.memoria.consiglio = c;
+    return r;
+  }
+
+  /* --- Quando non capisco: dico cosa ho riconosciuto e propongo domande vicine --- */
+
+  function rispondiNonCapito(x) {
+    var sugg = [], frasi = [];
+    var l = x && x.luoghi.length ? luogoDa(x.luoghi[0].voce) : null, dove = l ? nomeLuogo(l) : '';
+    if (dove) { frasi.push('Ho riconosciuto un luogo: ' + dove.replace(/^(a|in|nelle) /, '') + '.'); sugg.push('Aste ' + dove, 'Case libere ' + dove, 'Quante aste ci sono ' + dove + '?'); }
+    if (x && x.soldi.length) {
+      var v = x.soldi[0].v;
+      frasi.push('Ho visto un importo: ' + eur(v) + '.');
+      sugg.push('Aste sotto ' + eur(v), 'Quanto costa in totale un\'asta da ' + eur(v) + '?', 'Ho ' + eur(v) + ', cosa mi consigli?');
+    }
+    var t = (frasi.length ? frasi.join(' ') + ' Però non ho capito cosa vuoi sapere. ' : 'Non sono sicuro di aver capito. ') +
+      'Rispondo con regole fisse, non con un\'intelligenza artificiale: capisco domande sulle aste (zona, tipo, prezzo, caratteristiche come giardino o box), quante sono e che prezzi hanno, i conti (costo totale, mutuo, affitto) e come funziona la procedura. Prova così:';
+    return { blocchi: chiudi([testo(t)], [], sugg.length ? sugg : ESEMPI.slice(0, 6)), memoria: {} };
+  }
+
   /* --- Guida --- */
 
   function rispondiGuida(p, ctx) {
     var T = ctx.T, C = modulo('Calcoli');
+    var sa = SAPERE.filter(function (x) { return x.id === p.voce; })[0];
+    if (sa) {
+      var giro = { 'cosa-e': ['Conviene comprare all\'asta?', 'Come si presenta l\'offerta?', 'Quali sono gli affari di oggi?'],
+        conviene: ['Quali sono i rischi di un\'asta?', 'Quali sono gli affari di oggi?', 'Come funziona il punteggio?'],
+        rischi: ['Chi libera l\'immobile se è occupato?', 'Devo pagare le spese condominiali arretrate?', 'Conviene comprare all\'asta?'],
+        deserta: ['Quanto posso offrire meno del prezzo base?', 'Conviene comprare all\'asta?'],
+        delegato: ['Posso visitare l\'immobile?', 'Come si presenta l\'offerta?'],
+        punteggio: ['Quali sono gli affari di oggi?', 'Conviene comprare all\'asta?'] }[sa.id] || [];
+      return { blocchi: chiudi([testo(sa.titolo + (/\?$/.test(sa.titolo) ? ' ' : '. ') + (typeof sa.testo === 'function' ? sa.testo(ctx) : sa.testo)), avviso(AVVISO_GUIDA)], sa.fonti.slice(), giro),
+        memoria: { intento: 'sapere', sapere: sa.id } };
+    }
     var pos = 0;
     GUIDA.forEach(function (g, i) { if (g.id === p.voce) pos = i; });
     var g = GUIDA[pos], b = [testo(g.titolo + '. ' + g.testo)], fonti = g.fonti.slice();
@@ -1489,7 +1914,10 @@
     var t = {
       saluto: 'Ciao! Sono il consulente d\'asta di Radar Aste Italia, in modalità semplice: capisco domande con regole fisse, senza intelligenza artificiale. Cerco tra le aste raccolte dal Portale delle Vendite Pubbliche, faccio i conti di costi, mutuo e rendimento e ti spiego come funziona l\'asta. Prova con una di queste domande.',
       aiuto: 'Posso: cercare aste per zona, tipo, prezzo, stato e data; mostrarti gli affari di oggi; spiegarti un\'asta (scrivi il codice, per esempio pvp-1234567); calcolare il costo totale, la rata del mutuo, quanto puoi spendere e il rendimento da affitto; rispondere sulla procedura (offerta, cauzione, gara, saldo, decreto, liberazione). Non invento numeri: se un dato manca te lo dico.',
-      'non-capito': 'Non ho capito la domanda: funziono con regole semplici. Prova a scrivere zona, tipo di immobile e prezzo, oppure un calcolo o una domanda sulla procedura, come negli esempi qui sotto.'
+      'non-capito': 'Non ho capito la domanda: funziono con regole semplici. Prova a scrivere zona, tipo di immobile e prezzo, oppure un calcolo o una domanda sulla procedura, come negli esempi qui sotto.',
+      grazie: 'Prego! Se ti serve altro chiedimi pure: posso cercare aste, contarle e confrontarne i prezzi, fare i conti di un acquisto o del mutuo e spiegarti come funziona un\'asta.',
+      confuso: 'Scusa, provo a spiegarmi meglio. Scrivimi cosa cerchi con parole semplici: la zona, il tipo di immobile e quanto vuoi spendere (per esempio "case a Bari sotto 100 mila"). Oppure chiedimi un conto ("quanto costa in totale un\'asta da 80 mila") o come funziona qualcosa ("come funziona la cauzione"). Se una mia risposta non ti è chiara, chiedimi di spiegarti la parola che non capisci.',
+      'nessuna-asta': 'Nell\'ultima risposta non c\'erano aste da aprire. Cerca prima qualcosa, per esempio "appartamenti a Bari sotto 150 mila", poi chiedimi "spiegami la prima".'
     }[intento];
     return { blocchi: chiudi([testo(t)], [], ESEMPI.slice(0, 6)), memoria: {} };
   }
@@ -1511,7 +1939,28 @@
     else if (c.intento === 'rendimento') r = rispondiRendimento(c.parametri, ctx);
     else if (c.intento === 'affari') r = rispondiAffari(c.parametri, ctx);
     else if (c.intento === 'guida') r = rispondiGuida(c.parametri, ctx);
+    else if (c.intento === 'statistiche') r = rispondiStatistiche(c.parametri, ctx);
+    else if (c.intento === 'consiglio') r = rispondiConsiglio(c.parametri, ctx);
+    else if (c.intento === 'non-capito') r = rispondiNonCapito(c.analisi);
     else r = rispondiSemplice(c.intento);
+    // prima della risposta: parole corrette, affitto (qui solo vendite), richiesta della mappa
+    var pre = [];
+    if (c.correzioni && c.correzioni.length) pre.push(testo('Ho letto ' + c.correzioni.map(function (k) { return '«' + k[0] + '» come «' + k[1] + '»'; }).join(', ') + '.'));
+    if (c.forse && c.forse.length && !(c.parametri && (c.parametri.comune || c.parametri.provincia || c.parametri.regione))) {
+      var fx = c.forse[0];
+      pre.push(testo('Non trovo aste in corso a «' + fx.scritto + '». Forse intendevi ' + fx.luoghi.join(' o ') + '? Intanto ho cercato in tutta Italia.'));
+      var sg = r.blocchi.filter(function (b) { return b.tipo === 'suggerimenti'; })[0], nuove = fx.luoghi.map(function (l) { return 'Aste a ' + l.replace(/ \([A-Z]{2}\)$/, ''); });
+      if (sg) sg.voci = unici(nuove.concat(sg.voci)).slice(0, 6);
+      else r.blocchi.splice(r.blocchi.length - (r.blocchi.length && r.blocchi[r.blocchi.length - 1].tipo === 'fonti' ? 1 : 0), 0, blocco('suggerimenti', { voci: nuove }));
+    }
+    if (c.analisi && c.analisi.locali && (c.intento === 'cerca' || c.intento === 'statistiche')) pre.push(testo('Il numero di camere, locali o bagni non è nei dati dell\'elenco, quindi non posso usarlo come filtro: lo trovi nella descrizione di ogni asta.'));
+    if (c.analisi && c.analisi.inAffitto && (c.intento === 'cerca' || c.intento === 'statistiche')) pre.push(testo('Qui ci sono solo vendite all\'asta, non case in affitto. Se vuoi comprare per affittare, chiedimi il rendimento, per esempio "affitto 600 € al mese su 100.000 €".'));
+    if (c.mappa) {
+      var conMappa = r.blocchi.filter(function (b) { return b.tipo === 'aste' && b.mappa && b.totale > 0; });
+      conMappa.forEach(function (b) { b.mappaPrima = true; });
+      if (conMappa.length) pre.push(testo('Per vederle sulla mappa apri il link «Vedi sulla mappa» qui sotto: lì compaiono quelle con la posizione.'));
+    }
+    if (pre.length) r.blocchi = pre.concat(r.blocchi);
     var mem = r.memoria || {};
     // le aste mostrate e l'ultima asta restano in memoria per "spiegami la prima" e "quanto costa?"
     if (!mem.ids && memoria && memoria.ids && c.intento !== 'cerca' && c.intento !== 'affari') mem.ids = memoria.ids;
@@ -1522,12 +1971,13 @@
 
   function capisciPubblico(testo, ctx, memoria) {
     var c = capisci(testo, ctx, memoria);
-    return { intento: c.intento, parametri: pulisci(c.parametri), seguito: !!c.seguito };
+    return { intento: c.intento, parametri: pulisci(c.parametri), seguito: !!c.seguito, correzioni: c.correzioni || [] };
   }
 
   var Consulente = { capisci: capisciPubblico, rispondi: rispondi, ESEMPI: ESEMPI, GUIDA: GUIDA,
     // per i test e per altre pagine
-    _interni: { numeri: function (t) { return importi(numeri(norm(t))); }, leggiDate: leggiDate, ordinaAste: ordinaAste, filtra: filtra, eur: eur, pct: pct } };
+    _interni: { numeri: function (t) { return importi(numeri(norm(t))); }, leggiDate: leggiDate, ordinaAste: ordinaAste, filtra: filtra, eur: eur, pct: pct,
+      distanza: distanza, correggi: correggi, caratteristicheDa: function (t) { return caratteristicheDa(' ' + piatto(t) + ' ').chiavi; } } };
   if (NODE) module.exports = Consulente;
   else root.Consulente = Consulente;
 })(typeof window !== 'undefined' ? window : globalThis);

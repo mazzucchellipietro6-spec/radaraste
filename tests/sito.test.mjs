@@ -254,3 +254,18 @@ test('Stratega, «Il patrimonio nel tempo»: «Cosa non sappiamo» con lo stesso
   const css = await readFile(path.join(RADICE, 'assets/css/assistenti.css'), 'utf8');
   assert.match(css, /\.cb-due ul \{[^}]*font-size: 14px/);
 });
+
+test('assistente da ogni pagina: «Chiedi» nell\'intestazione porta al consulente; la chat apre i risultati anche sulla mappa', async () => {
+  const ui = await readFile(path.join(RADICE, 'js/ui.js'), 'utf8');
+  assert.match(ui, /'<a class="chiedi-btn" href="consulente\.html"' \+ \(qui === 'consulente\.html' \? ' aria-current="page"' : ''\)/);
+  // nome accessibile "Chiedi all'assistente": comincia con il testo visibile (WCAG 2.5.3)
+  assert.match(ui, /<span class="testo">Chiedi<\/span><span class="sr-only"> all\\'assistente<\/span><\/a>/);
+  const css = await readFile(path.join(RADICE, 'assets/css/style.css'), 'utf8');
+  assert.match(css, /\.chiedi-btn \{ min-width: 44px; height: 44px; \}/, 'bersaglio da 44 px su telefono');
+  const html = await readFile(path.join(RADICE, 'consulente.html'), 'utf8');
+  const i = (f) => html.indexOf('<script src="' + f + '"></script>');
+  assert.ok(i('js/estrai.js') > 0 && i('js/estrai.js') < i('js/consulente.js'), 'js/estrai.js (caratteristiche dal titolo) prima di js/consulente.js');
+  const pag = await readFile(path.join(RADICE, 'js/pages/consulente.js'), 'utf8');
+  assert.match(pag, /function linkMappa\(f\) \{ var j = JSON\.stringify\(f \|\| \{\}\); return 'mappa\.html\?filtri=' \+ encodeURIComponent\(j\); \}/);
+  assert.match(pag, /Vedi sulla mappa/);
+});

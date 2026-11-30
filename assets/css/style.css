@@ -189,6 +189,12 @@ input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px va
 .cerca-btn kbd { margin-left: auto; font-family: var(--f-body); font-size: 11px; border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 6px; color: var(--muted); }
 .theme-btn { width: 40px; height: 40px; border-radius: var(--r-ctrl); border: 1px solid var(--line-2); background: var(--surface); color: var(--fg); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; transition: transform var(--dur-2) var(--ease), border-color var(--dur-1); }
 .theme-btn:hover { border-color: var(--accent); }
+/* "Chiedi": l'assistente da ogni pagina (testo su computer, solo icona su telefono) */
+.chiedi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; height: 40px; padding: 0 14px 0 12px; border-radius: var(--r-ctrl); border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: filter var(--dur-1), transform var(--dur-2) var(--ease); }
+.chiedi-btn:hover { filter: brightness(1.08); }
+.chiedi-btn:active { transform: scale(.97); }
+.chiedi-btn .icona { width: 18px; height: 18px; }
+.chiedi-btn[aria-current="page"] { background: var(--surface); color: var(--accent); }
 @media (max-width: 1099px) { .nav a .lbl-lunga { display: none; } }
 @media (max-width: 899px) { .site-header .nav, .cerca-btn .testo, .cerca-btn kbd { display: none; } .cerca-btn { min-width: 0; width: 40px; height: 40px; padding: 0; justify-content: center; } .site-header .wrap { min-height: 58px; gap: 10px; } }
 
@@ -554,6 +560,7 @@ body.con-confronto { padding-bottom: 84px; }
   .btn, .btn.small, .chip, .ricerca .x, .tabs button, .preferito, .theme-btn, .cerca-btn, details.box > summary { min-height: 44px; }
   .preferito, .theme-btn { width: 44px; height: 44px; }
   .cerca-btn { min-width: 44px; height: 44px; }
+  .chiedi-btn { min-width: 44px; height: 44px; }
   .check.confronta, label.check { min-height: 44px; }
   .card .links .esterno, .piede-link a, .row-actions > a:not(.btn), .src-card a.t { min-height: 44px; display: inline-flex; align-items: center; }
   .site-header .brand { min-height: 44px; }
@@ -591,8 +598,12 @@ body.con-confronto { padding-bottom: 84px; }
 .nav .tendina-corpo .tutte { border-top: 1px solid var(--line); border-radius: 0 0 var(--r-2) var(--r-2); margin-top: 4px; padding-top: 12px; color: var(--accent); font-size: 13.5px; }
 .nav .badge { min-width: 18px; height: 18px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; font-variant-numeric: tabular-nums; }
 .nav a[aria-current="true"] { color: var(--fg); background: var(--surface-3); }
-@media (max-width: 1239px) { .site-header .nav > a .icona, .nav-gruppo > a .icona { display: none; } }
+/* niente icone nelle voci del menu in alto: lo spazio serve al pulsante "Chiedi" (con le icone "Le mie aste" andava a capo) */
+.site-header .nav > a .icona, .nav-gruppo > a .icona { display: none; }
 @media (max-width: 1139px) { .cerca-btn .testo, .cerca-btn kbd { display: none; } .cerca-btn { min-width: 0; width: 40px; height: 40px; padding: 0; justify-content: center; } }
+/* "Chiedi" solo icona dove non c'è posto: telefono stretto e computer fino a 1239 px (menu e ricerca nella stessa riga);
+   sugli schermi da toccare resta largo 44 px (min-width nelle regole dei bersagli) */
+@media (max-width: 599px), (min-width: 900px) and (max-width: 1239px) { .chiedi-btn .testo { display: none; } .chiedi-btn { width: 40px; padding: 0; } }
 .foglio .foglio-titolo { margin: 16px 12px 4px; }
 .foglio .foglio-titolo a { color: inherit; text-decoration: none; }
 .foglio .voci a[aria-current="page"] { background: var(--surface-3); }
