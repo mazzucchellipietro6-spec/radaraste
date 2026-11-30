@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto descrizione e dati, chieste il 28/11; giro della squadra).
+Ultimo aggiornamento: 30/11/2026 (assistente che capisce molte più domande e pulsante «Chiedi» su ogni pagina, chiesti il 29/11; giro della squadra).
 
 ---
 
@@ -22,7 +22,8 @@ Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto
 **Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
 - la posizione che non va più nei link verso l'elenco;
 - le foto degli annunci nella mappa;
-- dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati.
+- dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;
+- dal 30/11, l'assistente che capisce molte più domande (anche scritte male) e il pulsante «Chiedi» in alto su ogni pagina.
 
 **Pubblicato:**
 - il 13/10 hai unito la pull request [#2](https://github.com/mazzucchellipietro6-spec/radaraste/pull/2);
@@ -112,6 +113,7 @@ Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto
   - Chat che capisce domande in italiano: luoghi, tipi, importi, date, domande di seguito.
   - Cerca, spiega un'asta, fa i conti (costi, mutuo, rendimento) e risponde sulle regole.
   - Fonti e affidabilità sotto ogni risposta.
+  - Dal 30/11 (in attesa del Merge): corregge gli errori di battitura e dice cosa ha corretto; capisce giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago e "da ristrutturare"; dice quante aste ci sono e che prezzi hanno; consiglia con tre domande (budget, zona, scopo); spiega cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode e il punteggio; ogni elenco si apre anche sulla mappa. Si apre dal pulsante «Chiedi» in alto su ogni pagina.
   - Collegamento AI pronto ma **spento**: `functions/api/consulente.js` e `config/consulente.js`, costi e attivazione in `CONSULENTE.md`.
 - ✅ **Stratega d'asta** (`stratega.html`, `js/stratega.js`, `scripts/lib/statistiche.mjs`).
   - Con capitale, mutuo, orizzonte, strategia e prudenza sceglie le aste e dice quanto offrire, la cauzione e quando pagare.
@@ -152,7 +154,7 @@ Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera e, dal 29/11, le schede della mappa con foto, descrizione e dati. Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati e dal 30/11 l'assistente che capisce di più. Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -179,6 +181,14 @@ Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto
   - sotto ci sono le etichette con i dati che ci sono davvero: sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, superficie, tentativo, punti da controllare;
   - l'anteprima mostra la descrizione completa con "Leggi tutto", i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
   - provate su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro. Corretto anche un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
+- ✅ **Assistente che capisce di più** (30/11, su tua richiesta del 29/11: "un assistente intelligente a cui scrivere quello che voglio", in attesa del Merge della pull request #6):
+  - errori di battitura: "apartamento a milanno" diventa "appartamento a Milano" e la risposta lo dice; per un nome incompleto ("a Montecchio") propone i comuni;
+  - caratteristiche lette dal testo dell'avviso durante la raccolta (giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare): sui dati del 30/11 le hanno 6.738 aste. Anche elenco e mappa le trovano con la ricerca per parole;
+  - "quante case libere ci sono in Sicilia?", "quanto costano in media gli appartamenti a Milano?": conteggio e prezzi base contati sulle aste raccolte, con fonte;
+  - consiglio guidato ("cosa mi consigli?", "ho 80 mila euro"), domande generali con la norma accanto, risposte oneste su affitto e numero di camere;
+  - pulsante «Chiedi» in alto su ogni pagina; la risposta compare subito in vista su telefono, iPad e computer;
+  - corrette tre regole vecchie: "negozi a Roma" non trovava niente (anche "ufficio" e "posto auto" al singolare).
+  - Resta a regole fisse, gratis e senza mandare dati a nessuno: per le frasi davvero libere serve un'AI vera (vedi "Da decidere", punto 4).
 - ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Lavora leggera: dal 2/11 al massimo 2 agenti al giorno.
 
 ---
@@ -279,7 +289,7 @@ Ultimo aggiornamento: 29/11/2026 (schede della mappa con la foto in alto e sotto
      - un servizio per le email.
    - Vanno approvati anche i prezzi che ti proporrò.
 3. **Telegram**: crea il bot con @BotFather (gratis) e metti `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` nei Secrets (passi nel README). Il messaggio del mattino è già pronto ogni giorno.
-4. **Consulente AI**: se attivarlo, con quale servizio (consiglio Claude Sonnet 5.5) e con quale tetto di spesa. Costi per 10/100/1000 utenti in `CONSULENTE.md`. Serve anche Cloudflare Pages (punto 2).
+4. **Consulente AI**: se attivarlo, con quale servizio (consiglio Claude Sonnet 5.5) e con quale tetto di spesa. Costi per 10/100/1000 utenti in `CONSULENTE.md`. Serve anche Cloudflare Pages (punto 2). Dal 30/11 l'assistente gratuito capisce molte più domande; con l'AI capirebbe anche le frasi lunghe e libere e i ragionamenti su misura ("conviene di più questa o quella?").
 5. **Astalegale e Fallco**: attivarle o no? Il robots.txt lo consente, ma sono banche dati private tutelate (art. 102-bis L.d.A.) e duplicano il PVP.
 6. **Domini bloccati da questo ambiente** (impostazioni dell'ambiente → accesso alla rete):
    - `mazzucchellipietro6-spec.github.io`, per controllare il sito pubblicato da qui;
