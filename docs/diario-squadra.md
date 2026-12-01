@@ -4,6 +4,23 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 01/12/2026 – Pubblicazione del 30/11 non riuscita per un problema di GitHub; il lettore della perizia sbaglia meno
+
+- **Sito pubblicato:** funziona, ma è ancora alle aste del 29/11. La raccolta n. 55 del 30/11 (15:38–16:32 UTC) ha raccolto le aste e caricato il pacchetto del sito. Un attimo dopo GitHub non l'ha trovato («Found 0 artifact(s)») e la pubblicazione è fallita. È un problema di GitHub, non del sito: le raccolte n. 52, 53 e 54, con lo stesso codice, erano riuscite. Non l'ho fatta ripartire a mano: la raccolta programmata di oggi dovrebbe ripubblicare tutto. Alle 17:45 controllo che la raccolta di oggi abbia pubblicato.
+- **Fatto:**
+  - **la pubblicazione si riprova da sola:** se GitHub non trova il pacchetto, il workflow aspetta un minuto e riprova una volta. Se fallisce anche il secondo tentativo, la raccolta risulta fallita come prima. Vale dopo il Merge;
+  - **lettore della perizia** (lavoro rimasto a metà dal 28/11): tolti i falsi allarmi visti in 8 perizie vere. Erano domande del giudice, ipotesi («in caso di…», «eventuali…»), moduli lasciati vuoti, indici e titoli, «Servitù NO», formalità che si cancellano, la storia dei passaggi di proprietà, quote «per ½ e per ½» che insieme fanno l'intero. Sulle 16 perizie vere scaricate finora le segnalazioni passano da 193 a 165: 31 falsi allarmi tolti. Due problemi veri che restavano fuori dall'elenco, che ne mostra al massimo 6 per tema, ora compaiono: un'unità «non conforme» e la bonifica dell'eternit. Restano i problemi veri controllati uno per uno: muffa e umidità, quota di ½ in vendita, impianti «apparentemente non conformi».
+- **Controllo dei dati (martedì, versione breve del capo squadra):** dati locali di stamattina, 23.131 aste da 2 fonti (Portale 23.125, Demanio 6), 300 dettagli letti senza blocchi; il Cacciatore ha analizzato 564 aste nuove o ribassate e ne ha scelte 2.
+  - Nessun id doppio, nessuna asta già passata, nessuna senza data. 301 aste hanno il prezzo base a zero nella fonte e sono trattate come «prezzo mancante»; 140 hanno l'offerta minima sopra il prezzo base e sono segnalate.
+  - Sconto con valore affidabile per 116 aste. Le 4 sopra il 70% si spiegano con più aste andate deserte: per esempio due immobili a Carbonia hanno una stima del perito di 56.396 € e 52.368 € e oggi un prezzo base di 14.000 € e 12.700 €. Alcune auto da poche centinaia di euro hanno uno «sconto» negativo, perché imposte e spese superano il loro valore: il conto è giusto.
+  - 57 gruppi di aste hanno la stessa procedura, lotto, data e prezzo. Sono quasi sempre beni diversi della stessa procedura; 14 gruppi, tutti beni mobili, hanno anche lo stesso titolo e potrebbero essere doppioni pubblicati dal Portale. Da verificare negli avvisi: non ho cambiato nulla.
+  - Il sito degli IVG risponde con un errore del server (502): quella fonte resta ferma, come scritto nella pagina Fonti.
+- **Revisore indipendente (1 agente):**
+  - **workflow:** il secondo tentativo è corretto e non lascia pubblicazioni a metà;
+  - **lettore della perizia:** ha scritto 55 frasi pensate per ingannare le regole e ha trovato un problema serio. Con le regole nuove 33 problemi veri sparivano, per esempio una servitù scritta nell'atto di provenienza, un usufrutto ancora in vita, «non è cancellabile», una quota di ½ in vendita, «Eventuali spese condominiali insolute: € 1.200,00» e righe in maiuscolo come «GLI IMPIANTI NON SONO A NORMA». Ha ristretto ogni regola: ora quei 33 casi sono di nuovo segnalati e sulle 16 perizie vere il risultato non cambia. Ha riletto una per una le 31 segnalazioni tolte: nessuna era un problema vero.
+- **Test:** 533, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Aspetta te:** il Merge della pull request #6, con l'assistente che capisce di più, il pulsante «Chiedi» e il secondo tentativo di pubblicazione; la scelta sull'intelligenza artificiale a pagamento per l'assistente (ROADMAP, «Da decidere», punto 4).
+
 ## 30/11/2026 – L'assistente capisce molte più domande; pulsante «Chiedi» su ogni pagina
 
 - **Sito pubblicato:** si aggiorna. La raccolta n. 54 del 29/11 (13:28–14:22 UTC) è riuscita, compresa la pubblicazione. Quella di oggi non è ancora partita: GitHub avvia le raccolte programmate verso le 13–14 UTC.

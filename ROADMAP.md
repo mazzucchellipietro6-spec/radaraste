@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 30/11/2026 (assistente che capisce molte più domande e pulsante «Chiedi» su ogni pagina, chiesti il 29/11; giro della squadra).
+Ultimo aggiornamento: 01/12/2026 (pubblicazione del 30/11 non riuscita per un problema di GitHub e secondo tentativo nel workflow; lettore della perizia con meno falsi allarmi; giro della squadra).
 
 ---
 
@@ -17,13 +17,14 @@ Ultimo aggiornamento: 30/11/2026 (assistente che capisce molte più domande e pu
 - valori di mercato **più prudenti**: con fonti discordanti si usa il valore più basso e il punteggio si ferma a "Da valutare";
 - **README** e documentazione riscritti; **182 test** automatici.
 
-**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52 e n. 53 sono riuscite: il sito ha di nuovo le aste del giorno.
+**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato): il sito è rimasto alle aste del 29/11. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
 
 **Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
 - la posizione che non va più nei link verso l'elenco;
 - le foto degli annunci nella mappa;
 - dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;
-- dal 30/11, l'assistente che capisce molte più domande (anche scritte male) e il pulsante «Chiedi» in alto su ogni pagina.
+- dal 30/11, l'assistente che capisce molte più domande (anche scritte male) e il pulsante «Chiedi» in alto su ogni pagina;
+- dall'1/12, il secondo tentativo di pubblicazione e il lettore della perizia con meno falsi allarmi.
 
 **Pubblicato:**
 - il 13/10 hai unito la pull request [#2](https://github.com/mazzucchellipietro6-spec/radaraste/pull/2);
@@ -86,7 +87,8 @@ Ultimo aggiornamento: 30/11/2026 (assistente che capisce molte più domande e pu
   - per ogni punto mostra la frase esatta e la pagina; distingue le frasi rassicuranti ("non sono state riscontrate difformità", "Nessuna", "€ 0,00") e salta le domande del giudice e l'indice;
   - provato su 8 perizie vere del Portale (tenute solo in locale: contengono nomi e codici fiscali), da 6 a 79 pagine: meno di un secondo ciascuna;
   - le perizie scansionate (pagine fotografate) non si possono leggere: il lettore lo dice e indica i capitoli da cercare;
-  - nessun servizio a pagamento e nessun invio: il PDF non lascia il computer. pdf.js 4.10.38 (Apache 2.0) si carica solo quando serve.
+  - nessun servizio a pagamento e nessun invio: il PDF non lascia il computer. pdf.js 4.10.38 (Apache 2.0) si carica solo quando serve;
+  - dall'1/12 (in attesa del Merge) meno falsi allarmi, visti in altre 8 perizie vere: domande del giudice, ipotesi, moduli vuoti, titoli, formalità che si cancellano, quote «per ½ e per ½» che fanno l'intero. Sulle 16 perizie vere le segnalazioni passano da 193 a 165, senza perdere problemi veri: il Revisore ha provato 55 frasi pensate per ingannare le regole e ha ristretto quelle che nascondevano un problema.
 - ✅ **Scheda asta**:
   - valore con forchetta, fonte e affidabilità, controlli di coerenza;
   - costi e "Simula la tua offerta";
