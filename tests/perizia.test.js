@@ -214,3 +214,63 @@ test('costi: l\'importo è quello della voce, non il valore di stima citato dopo
   assert.equal(c.problemi[0].importo, undefined);
   assert.equal(c.importi, undefined, 'nessuna somma di costi inventata');
 });
+
+// Casi del 28/11 da altre 8 perizie vere del Portale (frasi riscritte senza nomi né dati personali)
+test('ipotesi, formule generiche e domande al gerundio non sono problemi', () => {
+  const r = leggi(
+    'VI. in caso di irregolarità urbanistica o edilizia, il controllo della possibilità di sanatoria e gli eventuali costi della stessa;\n' +
+    'II. l\'individuazione dello stato di possesso degli immobili precisando se siano occupati da terzi ed a che titolo;\n' +
+    'IX. nel caso di quota indivisa, relazione in ordine al fatto che il bene risulti comodamente divisibile;\n' +
+    'Le informazioni riguardano l\'esistenza di eventuali servitù, gravami apparenti, vincoli e usi civici.\n' +
+    '4) Eventuali oneri condominiali insoluti;'
+  );
+  for (const k of ['urbanistica', 'occupazione', 'quota', 'vincoli', 'condominio']) assert.equal(tema(r, k).nProblemi, 0, k);
+});
+
+test('moduli vuoti, indice con i puntini e titoli in maiuscolo', () => {
+  const r = leggi(
+    'Spese straordinarie di gestione già deliberate ma non ancora scadute: €.\n' +
+    'Spese condominiali scadute ed insolute alla data della perizia: €.\n' +
+    'Servitù, censo, livello, usi civici' + '.'.repeat(120) + ' 7\n' +
+    '3.3.1.7 CONFORMITÀ, DIFFORMITÀ, NON DEFINIBILITÀ CATASTALE\n' +
+    'TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI'
+  );
+  for (const k of ['condominio', 'vincoli', 'catasto']) assert.equal(tema(r, k).nProblemi, 0, k);
+  assert.equal(tema(leggi('Spese condominiali scadute ed insolute alla data della perizia: € 1.850,00.'), 'condominio').problemi[0].importo, 1850);
+});
+
+test('"Servitù NO", formalità cancellabili e provenienza: non sono vincoli di oggi', () => {
+  assert.equal(tema(leggi('Servitù NO'), 'vincoli').esito, 'ok');
+  assert.equal(tema(leggi('Le trascrizioni pregiudizievoli cancellabili hanno un costo fisso di € 294,00.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('Provenienza ultraventennale: atto di donazione di nuda proprietà con riserva di usufrutto, poi ricongiuntosi alla nuda proprietà per decesso dell\'usufruttuario.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('- Il bene non rientra nella tipologia di alloggio classificato o classificabile di edilizia convenzionata o agevolata.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('Sull\'area grava una servitù di passaggio a favore del fondo confinante, trascritta nel 1998.'), 'vincoli').esito, 'problema');
+});
+
+test('quote: ½ e ½ nella stessa frase fanno l\'intero; le note "a favore di ... contro ..." non sono la vendita', () => {
+  assert.equal(tema(leggi('In testa alla ditta, diritto di proprietà per ½ in regime di comunione dei beni e diritto di proprietà per ½ in regime di comunione dei beni.'), 'quota').nProblemi, 0);
+  assert.equal(tema(leggi('Ipoteca volontaria a favore di una banca per il diritto di proprietà della quota di 1/2 e contro il debitore.'), 'quota').nProblemi, 0);
+  assert.equal(tema(leggi('Considerato che la quota posta in vendita è pari a ½ del valore dell\'appartamento.'), 'quota').esito, 'problema');
+});
+
+test('altri falsi allarmi: glossario catastale, nome di un piano, "Costruire", contratti assenti', () => {
+  assert.equal(tema(leggi('Immobili senza rendita catastale: F/1: area urbana – F/2: unità collabenti – F/3: unità in corso di costruzione.'), 'conservazione').nProblemi, 0);
+  assert.equal(tema(leggi('Il vigente Piano di Recupero Urbanistico di Insediamenti Abusivi classifica l\'area in zona B1.'), 'urbanistica').nProblemi, 0);
+  assert.equal(tema(leggi('Permesso di Costruire in Sanatoria n. 62 del 09/03/2007;'), 'costi').nProblemi, 0);
+  assert.equal(tema(leggi('All\'accesso il lotto è risultato privo di contratti di locazione registrati.'), 'occupazione').nProblemi, 0);
+  // e i problemi veri restano
+  assert.equal(tema(leggi('Nel cortile sono presenti volumetrie realizzate in assenza di titolo edilizio, per le quali si dovrà procedere alla loro demolizione.'), 'urbanistica').esito, 'problema');
+  assert.equal(tema(leggi('L\'edificio presenta una copertura in eternit che deve essere rimossa.'), 'conservazione').esito, 'problema');
+  assert.equal(tema(leggi('Oneri di regolarizzazione urbanistica 12.803,00 €'), 'costi').problemi[0].importo, 12803);
+});
+
+test('casi veri del 01/12: problemi che restano (muffa dopo "in quanto", quota pari a ½ ripetuta, impianti non conformi, date)', () => {
+  // frasi riscritte dalle perizie 4651585, 4667515, 4665256 e 4668060
+  assert.equal(tema(leggi('Le condizioni manutentive sono precarie, gli ambienti non risultano salubri in quanto sono ben visibili tracce di muffa e umidità sulle pareti.'), 'conservazione').esito, 'problema');
+  assert.equal(tema(leggi('La quota posta in vendita è pari a ½ del valore: valore dell\'appartamento € 100.000, valore della quota pari a ½ € 50.000.'), 'quota').esito, 'problema');
+  assert.equal(tema(leggi('CONFORMITÀ IMPIANTI VERIFICATA APPARENTEMENTE NON CONFORMI'), 'impianti').esito, 'problema');
+  // titolo in maiuscolo senza esito: si salta
+  assert.equal(tema(leggi('TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI'), 'vincoli').nProblemi, 0);
+  // proprietà piena tra due persone, con le date dell'atto nella stessa frase
+  assert.equal(tema(leggi('Con atto del 06/08/1982, trascritto il 10/08/1982, l\'immobile fu trasferito ad A, diritto di proprietà per ½ e B, diritto di proprietà per ½.'), 'quota').nProblemi, 0);
+});
