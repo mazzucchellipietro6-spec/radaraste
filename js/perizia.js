@@ -101,16 +101,28 @@
   /* ---------- frasi da non leggere come fatti ---------- */
   // domande del giudice all'esperto (congiuntivo esortativo): "verifichi la regolarità urbanistica...", "in caso di opere
   // abusive, controlli la possibilità di sanatoria". L'esperto risponde all'indicativo ("si precisa", "si rileva").
-  var QUESITO = R(/\b(?:verifichi|accerti|indichi|precisi|provveda|descriva|riferisca|segnali|predisponga|alleghi|individui|determini|controlli|acquisisca|rediga|specifichi|evidenzi|quantifichi|identifichi|elenchi|illustri|formuli|proceda|rilevi|stimi|effettui|chiarisca|esamini|depositi|invii|trasmetta|sospenda|informi|comunichi|accerterà|verificherà|indicherà|l'esperto\s+(?:dovr[àa]|deve|dovrà\s+inoltre)|quesit[oi])\b|\b(?:precisando|specificando|indicando|verificando|accertando|chiarendo)\s+se\b/i);
+  // Al gerundio ("precisando se siano occupati da terzi", "specificando se i beni rientrano…") solo i verbi delle domande:
+  // "verificando se" e "accertando se" li usa anche l'esperto quando racconta ("verificando se le opere fossero state
+  // autorizzate: la veranda risulta realizzata in assenza di titolo") e la frase intera non si può saltare.
+  var QUESITO = R(/\b(?:verifichi|accerti|indichi|precisi|provveda|descriva|riferisca|segnali|predisponga|alleghi|individui|determini|controlli|acquisisca|rediga|specifichi|evidenzi|quantifichi|identifichi|elenchi|illustri|formuli|proceda|rilevi|stimi|effettui|chiarisca|esamini|depositi|invii|trasmetta|sospenda|informi|comunichi|accerterà|verificherà|indicherà|l'esperto\s+(?:dovr[àa]|deve|dovrà\s+inoltre)|quesit[oi])\b|\b(?:precisando|specificando|indicando|chiarendo)\s+(?:altresì\s+|inoltre\s+|anche\s+)?se\b/i);
   // indice: puntini di guida o numero di pagina in fondo alla riga corta
   var INDICE = R(/\.{4,}|…{2,}|_{4,}|\bpag(?:ina|\.)?\s*\d{1,3}\s*$/i);
-  // riga in maiuscolo lunga: è un titolo ("TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI") salvo che dica un esito
-  // ("CONFORMITÀ IMPIANTI … APPARENTEMENTE NON CONFORMI", perizia vera 4665256)
-  var ESITO_MAIUSCOLO = /\bNON\s+(?:CONFORM|REGOLAR|SANABIL|AGIBIL|ABITABIL|COLLAUDAT|CERTIFICAT|PRESENT|RILEVAT)\w*|\bNESSUN\w*|\bLIBER[OA]\b|\bOCCUPAT\w*|\bLOCAT[OA]\b|\bPRESENTI\s+(?:ABUS|DIFFORM)/;
+  // riga in maiuscolo: è un titolo ("VINCOLI ED ONERI GIURIDICI", "TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI",
+  // "3.3.1.7 CONFORMITÀ, DIFFORMITÀ, NON DEFINIBILITÀ CATASTALE") salvo che dica un esito: "L'IMMOBILE NON È CONFORME",
+  // "IMPIANTI NON A NORMA", "OCCUPATO", "NESSUNA", "SONO PRESENTI ABUSI", "CONFORMITÀ IMPIANTI … APPARENTEMENTE NON CONFORMI"
+  // (perizia vera 4665256). "NON CANCELLABILE" è un esito solo se dice quale formalità resta ("DOMANDA GIUDIZIALE … NON
+  // CANCELLABILE"), non nel titolo generico.
+  function esitoMaiuscolo(f) {
+    var s = f.replace(/\bNON\s+DEFINIBILITA\b/g, '');
+    if (!/\b(?:DOMAND\w*\s+GIUDIZIAL|SERVIT|USUFRUTT|DIRITT\w*\s+DI\s+(?:ABITAZIONE|USO|SUPERFICIE)|SEQUESTR|FONDO\s+PATRIMONIAL|CONVENZION|PRELAZION|USI?\s+CIVIC|VINCOL\w*\s+(?:PAESAGG|PAESIST|STORIC|ARTISTIC|ARCHEOLOG|IDROGEOLOG|MONUMENTAL|CIMITERIAL|DI\s+INEDIFICABIL))/.test(s)) s = s.replace(/\bNON\s+CANCELLABIL\w*/g, '');
+    return /\b(?:NON|NESSUN\w*|LIBER[OA]|OCCUPAT\w*|CONFORME|LOCAT\w*|OPPONIBIL[EI])\b|\bPRESENT[IE]\s+(?:ABUS|DIFFORM)|\bCONCESS\w*\s+IN\s+(?:LOCAZIONE|AFFITTO|COMODATO)/.test(s);
+  }
   function daSaltare(f) {
     if (f.length < 8) return true;
     if (QUESITO.test(f)) return true;
-    if (/\.{6,}|…{3,}|_{6,}/.test(f)) return true;   // puntini di guida: indice o modulo da compilare
+    // puntini di guida in fondo alla riga (con il numero di pagina o niente): voce d'indice lunga o campo del modulo vuoto.
+    // Non "Spese condominiali insolute ........ € 1.850,00" né "Stato di possesso ........ occupato dal debitore…": c'è il valore
+    if (/(?:\.{6,}|…{3,}|_{6,})\s*(?:pag(?:ina|\.)?\s*)?\d{0,3}\s*$/i.test(f)) return true;
     if (INDICE.test(f) && f.length < 140 && !/[€]|\beuro\b/i.test(f)) return true;
     // voce di indice senza puntini: "Abusi edilizi 18"
     if (f.length < 60 && /\s\d{1,3}$/.test(f) && !/[:€]|\beuro\b/i.test(f)) return true;
@@ -119,7 +131,7 @@
     // titolo senza valore ("VINCOLI ED ONERI GIURIDICI", "Vincoli ed oneri ... a carico dell'acquirente:")
     if (/:\s*$/.test(f)) return true;
     var lettere = f.replace(/[^A-Za-zÀ-ÿ]/g, ''), maiuscole = f.replace(/[^A-ZÀ-Ý]/g, '').length;
-    if (lettere.length >= 6 && maiuscole / lettere.length > 0.8 && (f.split(/\s+/).length > 3 ? !ESITO_MAIUSCOLO.test(f) : !/\b(?:NON|NESSUN\w*|LIBER[OA]|OCCUPAT\w*|CONFORME|LOCAT\w*)\b/.test(f))) return true;
+    if (lettere.length >= 6 && maiuscole / lettere.length > 0.8 && !esitoMaiuscolo(f)) return true;
     return false;
   }
 
@@ -132,26 +144,36 @@
   // "non risultano salubri in quanto sono visibili tracce di muffa": dopo "in quanto" la frase afferma (perizia vera, 4651585)
   var STACCO = R(/\b(?:ma|però|tuttavia|mentre|bensì|eccetto|salvo|poiché|poiche|giacché)\b|\bin\s+quanto\b|\bdato\s+che\b|\bvisto\s+che\b|\b(?:e|ed)\s+(?:si\s+)?(?:presenta\w*|rilev\w*|riscontr\w*|evidenzi\w*|mostra\w*|risult\w*|ha|hanno|sono)\b|\bed\s+è\b|,\s*(?:è|sono|risulta\w*)\s+(?:stat[aoie]\s+)?(?:present|rilevat|riscontrat|evidenziat)\w*|,\s*si\s+(?:rilev|riscontr|evidenzi|segnal|precisa)\w*/i);
   // negazione nella stessa frase, prima della parola del problema (al massimo 90 caratteri, senza . ; : in mezzo):
-  // "non rientra nella tipologia di alloggio classificato o classificabile di edilizia convenzionata" (perizia vera 4668060)
+  // "non rientra nella tipologia di alloggio classificato o classificabile di edilizia convenzionata" (perizia vera 4668060).
+  // Oltre i 70 caratteri vale solo dentro la stessa proposizione: niente virgole, parentesi, "si …" o "e il/la …" in mezzo
+  // ("Non è presente l'ascensore e il bagno, al piano secondo dell'edificio, presenta muffa": la muffa c'è)
+  var ALTRA_PROPOSIZIONE = R(/[,()–]|\bsi\s+\S|\b(?:e|ed)\s+(?:il|lo|la|i|gli|le|l'|un|uno|una|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle|al|allo|alla|ai|agli|alle|in|a)\b/i);
   function negataPrima(prima) {
     var seg = prima.slice(Math.max(prima.lastIndexOf('.'), prima.lastIndexOf(';'), prima.lastIndexOf(':')) + 1);
     var re = new RegExp(NEG_PAROLA.source, 'gi'), x, ultima = null;
     while ((x = re.exec(seg))) ultima = x;
-    return !!ultima && !STACCO.test(seg.slice(ultima.index + ultima[0].length));
+    if (!ultima) return false;
+    var tra = seg.slice(ultima.index + ultima[0].length);
+    if (STACCO.test(tra)) return false;
+    return seg.length - ultima.index <= 70 || !ALTRA_PROPOSIZIONE.test(tra);
   }
   // doppia negazione: "non si può escludere la presenza di amianto" segnala un rischio, non lo esclude
   var NON_ESCLUDE = R(/\bnon\s+(?:si\s+)?(?:pu[òo]|possa|potrebbe|potendo|può\s+essere|è\s+possibile)\s+(?:essere\s+)?esclud\w*|\bnon\s+(?:è|sia|risulta)\s+(?:da\s+)?esclud\w*|\bnon\s+esclud\w*|\bnon\s+(?:si\s+)?(?:conosc|sa|sapere|verificabil|accertabil|determinabil)\w*/i);
   // subito dopo la parola: "difformità non riscontrate", "abusi: nessuno"
-  var NEG_SUBITO = R(/^\s{0,2}(?:[:=–-]\s*)?(?:nessun\w*|non\s+(?:sono|è|risult\w*|present\w*|rilevat\w*|riscontrat\w*|si\s+rilev\w*|esist\w*|emers\w*|vi\s+sono|ce\s+ne\s+sono)|assent\w*|inesistent\w*|esclus[oaie]\b|nulla\b|niente\b|negativ\w*|no\b)/i);
+  // ("Servitù NO": "no" da solo, non "No. 3" che è un numero)
+  var NEG_SUBITO = R(/^\s{0,2}(?:[:=–-]\s*)?(?:nessun\w*|non\s+(?:sono|è|risult\w*|present\w*|rilevat\w*|riscontrat\w*|si\s+rilev\w*|esist\w*|emers\w*|vi\s+sono|ce\s+ne\s+sono)|assent\w*|inesistent\w*|esclus[oaie]\b|nulla\b|niente\b|negativ\w*|no\b(?!\s*\.?\s*\d))/i);
   // riga "Campo: valore" dello schema di perizia: "Domande giudiziali o altre trascrizioni pregiudizievoli: Nessuna."
-  var NEG_CAMPO = R(/^[^.;:]{0,90}[:=]\s*(?:nessun\w*|non\s+(?:sono\s+|risult\w*\s+|present\w*|rilevat\w*|riscontrat\w*)|assent\w*|inesistent\w*|esclus[oaie]\b|nulla\b|niente\b|negativ\w*|no\b)/i);
+  var NEG_CAMPO = R(/^[^.;:]{0,90}[:=]\s*(?:nessun\w*|non\s+(?:sono\s+|risult\w*\s+|present\w*|rilevat\w*|riscontrat\w*)|assent\w*|inesistent\w*|esclus[oaie]\b|nulla\b|niente\b|negativ\w*|no\b(?!\s*\.?\s*\d))/i);
+  // ...ma con un'eccezione precisa la risposta non è "no": "Servitù: NO, salvo quella di passaggio a favore del fondo
+  // confinante". Le riserve generiche ("nessuna, salvo quelle risultanti dai titoli") restano un "no".
+  var ECCEZIONE = R(/^[^.;]{0,60}?\b(?:salvo|eccetto|tranne|ad\s+eccezione|fatt[ao]\s+eccezione|ma|però|tuttavia)\b[^.;]{0,60}?\b(?:(?:di|del|della|per)\s+(?:passaggio|veduta|acquedotto|elettrodotto|metanodotto|gasdotto|oleodotto|scolo|stillicidio|transito|accesso|fognatura|condotta|parcheggio|appoggio|attraversamento|abitazione|superficie)|(?:a|in)\s+favore|costituit\w*|trascritt\w*)/i);
   // negata davanti (solo i temi "negabili") o dopo (tutti): la parola del problema descrive un'assenza
   function negata(f, m, davanti) {
     var prima = f.slice(Math.max(0, m.index - 90), m.index), dopo = f.slice(m.index + m[0].length, m.index + m[0].length + 140);
     // "€ 0,00" subito dopo un'etichetta di costo o di debito
     var imp = importoIn(dopo);
     if (imp && imp.indice < 25 && imp.valore === 0) return true;
-    if (NEG_SUBITO.test(dopo) || NEG_CAMPO.test(dopo)) return true;
+    if ((NEG_SUBITO.test(dopo) || NEG_CAMPO.test(dopo)) && !ECCEZIONE.test(dopo)) return true;
     // "non direttamente occupata dall'impianto", "non è abusivo": negazione subito prima, vale per tutti i temi
     if (/\bnon\s+(?:[\wàèéìòù'’]+\s+){0,2}$/i.test(f.slice(Math.max(0, m.index - 30), m.index)) && !NON_ESCLUDE.test(f.slice(Math.max(0, m.index - 40), m.index + 12))) return true;
     // "liberi da pesi, vincoli e servitù", "libero da iscrizioni e trascrizioni pregiudizievoli": formula di assenza
@@ -167,13 +189,31 @@
   // trasforma il problema in segnale rassicurante: no per i temi le cui parole contengono già la negazione).
   var URB = R(/urbanistic|edilizi|abus|sanatori|condon|permess\w*\s+di\s+costruire|concession\w*|licenz\w*\s+edilizi|titol\w*\s+(?:edilizi|abilitativ)|\bs\.?c\.?i\.?a\b|\bc\.?i\.?l\.?a\b|\bd\.?i\.?a\b|progett\w*\s+(?:approvat|assentit|autorizzat)|stato\s+legittim|demoli/i);
   var CAT = R(/catast|planimetri|visur|docfa|accatast|n\.?c\.?e\.?u|subaltern|mappal/i);
+  // vincoli: usufrutto che non c'è più (al passato: "ricongiuntosi", "estinto", "deceduto il …"; non "si estinguerà")
+  var USUFRUTTO_ESTINTO = R(/\bricongiunt\w*|\bavvenut\w*\s+(?:\w+\s+){0,2}?ricongiunzion|\busufrutt\w*\s+(?:\w+\s+){0,3}?(?:estint|cessat|consolidat|ricongiunt)\w*|\b(?:estint|cessat)[oa]\s+(?:\w+\s+){0,2}?(?:l'\s*)?usufrutt|\busufruttuari\w*[^.;]{0,80}?\bdecedut\w*\s+(?:il|in\s+data|nel|nell')\b/i);
+  // vincoli: rimando generico alle formalità dell'atto di provenienza
+  var RIMANDO_ATTO = R(/\bformalit\w*\s+(?:[\w']+\s+){0,4}?(?:indicat|contenut|riportat|richiamat|citat|menzionat|risultant)\w*\s+(?:[\w']+\s+){0,4}?provenienz\w*/i);
+  var SERVITU_PRECISA = R(/^\s*(?:(?:di|del|della|per)\s+(?:passaggio|veduta|acquedotto|elettrodotto|metanodotto|gasdotto|oleodotto|scolo|stillicidio|transito|accesso|fognatura|condotta|parcheggio|appoggio|attraversamento|abitazione|uso|superficie)|(?:a|in)\s+favore|costituit|trascritt|gravant)/i);
+  // la parte della frase in cui sta la parola del problema: fino alla virgola, al punto e virgola, ai due punti o a
+  // "mentre", "ma", "però", "invece" (la frase è già senza accenti: "però" è "pero")
+  function parteDiFrase(f, m) {
+    var sep = /[,;:()]|\b(?:mentre|ma|pero|invece|tuttavia|bensi)\b/gi, x, inizio = 0, fine = f.length;
+    while ((x = sep.exec(f))) {
+      if (x.index + x[0].length <= m.index) inizio = x.index + x[0].length;
+      else if (x.index >= m.index + m[0].length) { fine = x.index; break; }
+    }
+    return f.slice(inizio, fine);
+  }
   var TEMI = [
     { chiave: 'urbanistica', titolo: 'Abusi edilizi e conformità urbanistica', gravita: 'alta',
       spiegazione: 'Le opere senza titolo edilizio vanno sanate (costi e tempi a carico di chi compra) o, se non sanabili, demolite. Un abuso non sanabile può rendere difficile anche il mutuo.',
       dove: 'capitolo sulla regolarità urbanistica (o "conformità edilizia")',
       problemi: /\babusiv\w*|\babus[oi]\b|\bdifformit\w*|\bnon\s+(?:(?:è|sono|risulta|risultano|appare|appaiono|sia|siano)\s+)?(?:(?:pienamente|completamente|perfettamente|totalmente|interamente|del\s+tutto)\s+)?conform\w*|\bnon\s+(?:(?:è|sono|risulta|risultano|appare|appaiono|sia|siano)\s+)?sanabil\w*|\binsanabil\w*|\bnon\s+(?:(?:è|sono|risulta|risultano|appare|appaiono|sia|siano)\s+)?regolarizzabil\w*|\birregolarit\w*|\bda\s+sanare\b|\bsanabil\w*|\bfiscalizzazion\w*|\bordinanz\w*\s+di\s+demolizion\w*|\bda\s+demolire\b|\bripristin\w*\s+(?:dello\s+)?stato\s+dei\s+luoghi|\bin\s+assenza\s+di\s+titol\w*|\bsenza\s+(?:alcun\s+)?(?:titol\w*|permess\w*|licenz\w*|concession\w*)\s+edilizi\w*|\bdomand\w*\s+di\s+condono\s+(?:non\s+(?:ancora\s+)?definit\w*|pendent\w*|in\s+corso)/i,
       ok: /\b(?:conformit\w*\s+(?:urbanistic\w*|edilizi\w*)(?:[-\s]\w+)?|regolarit\w*\s+(?:urbanistic\w*|edilizi\w*))[^.;]{0,50}?\b(?:conform\w*|sussist\w*|regolar\w*|verificat\w*\s+positiv)|\b(?:è|risulta|risultano|si\s+presenta)\s+(?:urbanisticamente\s+)?(?:conform\w*|regolar\w*)\s+(?:sotto\s+il\s+profilo\s+|dal\s+punto\s+di\s+vista\s+|al(?:le|lo)?\s+|all'\s*|ai\s+|agli\s+)?(?:urbanistic|edilizi|titol|progett|licenz|concession|permess)/i,
-      ambito: URB, fuori: /\boccup\w*\s+abusiv|abusivamente\s+occupat|occupant\w*\s+abusiv|recupero\s+(?:urbanistico\s+)?(?:di|degli)\s+(?:insediamenti|nuclei)\s+abusiv/i, catastoEscluso: true, negabile: true },
+      ambito: URB, fuori: /\boccup\w*\s+abusiv|abusivamente\s+occupat|occupant\w*\s+abusiv/i, catastoEscluso: true, negabile: true,
+      // nome del piano: "Piano di Recupero Urbanistico di Insediamenti Abusivi" (perizia vera 4667515) non dice che il bene è
+      // abusivo. Si salta solo quella parola: "…ricadente nel Piano di Recupero…, è stato realizzato in assenza di titolo" resta
+      scarta: function (f, m) { return /^abusiv/i.test(m[0]) && /\brecupero\s+(?:urbanistico\s+)?(?:di|degli|dei)\s+(?:insediamenti|nuclei)\s+$/i.test(f.slice(Math.max(0, m.index - 60), m.index)); } },
     { chiave: 'catasto', titolo: 'Conformità catastale', gravita: 'media',
       spiegazione: 'Se la planimetria catastale non corrisponde allo stato dei luoghi serve un aggiornamento (pratica DOCFA): di solito poche centinaia di euro, ma senza conformità catastale non si stipula il rogito di un eventuale mutuo.',
       dove: 'capitolo sulla conformità catastale',
@@ -194,16 +234,35 @@
       dove: 'capitolo "vincoli ed oneri giuridici" (formalità che resteranno a carico dell\'acquirente)',
       problemi: /\bservit[uù]\b|\busufrutt\w*|\bdiritt\w*\s+di\s+(?:abitazione|uso|superficie)|\bpropriet\w*\s+superficiari\w*|\busi\s+civic\w*|\buso\s+civico|\blivell\w*\s+(?:a\s+favore|enfiteutic)|\benfiteus\w*|\bvincol\w*\s+(?:paesaggistic|paesistic|storic|artistic|archeologic|idrogeologic|monumental|cimiterial|di\s+inedificabilit|di\s+destinazione|di\s+(?:non\s+)?alienabilit|ambiental|forestal|ex\s+lege|ai\s+sensi\s+del\s+d\.?\s*lgs)\w*|\bprelazion\w*|\bediliz\w*\s+(?:residenziale\s+)?(?:convenzionat|economica\s+e\s+popolare|agevolat|sovvenzionat|residenziale\s+pubblica)\w*|\bp\.?e\.?e\.?p\.?\b|\bprezzo\s+massimo\s+di\s+(?:cessione|vendita)|\bconvenzion\w*\s+(?:urbanistic\w*|edilizi\w*|con\s+il\s+comune|ex\s+art|ai\s+sensi)|\batt\w*\s+d\w*\s+asserviment\w*|\bdomand\w*\s+giudizial\w*|\bsequestr\w*|\bfondo\s+patrimonial\w*|\btrascrizion\w*\s+(?:\w+\s+){0,2}pregiudizievol\w*|\b(?:non\s+saranno|non\s+verranno|non\s+potranno\s+essere)\s+cancellat\w*/i,
       ok: /\b(?:non\s+(?:risultano|sussistono|esistono|gravano|sono\s+(?:presenti|stati\s+(?:rilevati|riscontrati)))|nessun\w*|assenza\s+di|libero\s+da)\s+(?:\w+\s+){0,3}?(?:vincol|servit|oner|gravam|diritt|trascrizion|domand|formalit)\w*/i,
-      fuori: /\bipotec\w*|\bpignorament\w*|\bsaranno\s+cancellat\w*|\bcancellazion\w*\s+(?:delle\s+)?formalit|a\s+cura\s+e\s+spese\s+della\s+procedura|\bprovenienz\w*|\bricongiun\w*|\bdecess\w*|\bdecedut\w*/i, negabile: true, okNegato: true,
-      // "Le trascrizioni pregiudizievoli cancellabili hanno un costo fisso di € 294,00": si cancellano, non restano
-      scarta: function (f) { return /\bcancellabil\w*/i.test(f) && !/\bnon\s+cancellabil\w*/i.test(f); } },
+      fuori: /\bipotec\w*|\bpignorament\w*|\bsaranno\s+cancellat\w*|\bcancellazion\w*\s+(?:delle\s+)?formalit|a\s+cura\s+e\s+spese\s+della\s+procedura/i, negabile: true, okNegato: true,
+      scarta: function (f, m) {
+        // usufrutto estinto: "con riserva di usufrutto, poi ricongiuntosi alla nuda proprietà per decesso dell'usufruttuario",
+        // "usufruttuario …, poi deceduto il …" (perizia vera 4667478). Solo la parola "usufrutto": la provenienza o un
+        // decesso nella frase non bastano ("l'usufrutto è riservato alla madre, tuttora vivente", "a seguito del decesso del
+        // proprietario grava il diritto di abitazione del coniuge superstite" restano problemi)
+        if (/^usufrutt/i.test(m[0]) && USUFRUTTO_ESTINTO.test(f)) return true;
+        // rimando generico all'atto: "il rispetto di tutte le formalità indicate nell'atto di provenienza, compresi i vincoli,
+        // servitù, convenzioni e quant'altro" (perizia vera 4665256). "…compresa la servitù di passaggio a favore di…" resta
+        if (RIMANDO_ATTO.test(f) && /\b(?:compres|inclus)[oaie]\s+(?:(?:i|gli|le|l')\s*)?(?:[^\s.;:]+[\s,]+){0,4}$/i.test(f.slice(Math.max(0, m.index - 50), m.index)) &&
+          !SERVITU_PRECISA.test(f.slice(m.index + m[0].length, m.index + m[0].length + 60))) return true;
+        // "Le trascrizioni pregiudizievoli cancellabili hanno un costo fisso di € 294,00": si cancellano, non restano. Vale
+        // solo nella stessa parte della frase, o nell'etichetta subito prima ("Formalità cancellabili: sequestro conservativo"),
+        // e senza negazione: "non è cancellabile", "il sequestro è cancellabile, mentre la domanda giudiziale resterà a carico
+        // dell'aggiudicatario", "Formalità cancellabili: sequestro; resta la servitù di passaggio" restano problemi
+        var parte = parteDiFrase(f, m), dueP = f.lastIndexOf(':', m.index);
+        if (dueP >= 0 && !/;/.test(f.slice(dueP, m.index))) parte = f.slice(Math.max(0, f.lastIndexOf(';', dueP) + 1), dueP) + ' ' + parte;
+        return /\bcancellabil\w*/i.test(parte) && !/\bnon\s+(?:[\w']+\s+){0,3}?cancellabil/i.test(parte);
+      } },
     { chiave: 'condominio', titolo: 'Spese condominiali arretrate', gravita: 'media',
       spiegazione: 'Chi compra risponde con il debitore delle spese condominiali dell\'anno in corso e di quello precedente (art. 63 disp. att. c.c.). Le spese straordinarie già deliberate possono pesare molto.',
       dove: 'capitolo sulle spese condominiali (o "oneri condominiali")',
       problemi: /\b(?:spes\w*|oner\w*|quot\w*|rat\w*)\s+condominial\w*\s+(?:\w+\s+){0,5}?(?:insolut\w*|arretrat\w*|scadut\w*|non\s+(?:pagat|versat|saldat|corrispost)\w*|da\s+pagare|morosit\w*)|\b(?:debit\w*|morosit\w*|insolut\w*|arretrat\w*|pendenz\w*|esposizion\w*)\s+(?:\w+\s+){0,5}?(?:condomin\w*)|\b(?:spes\w*|lavor\w*|interventi?)\s+(?:\w+\s+){0,3}?straordinar\w*\s+(?:\w+\s+){0,4}?(?:deliberat|approvat)\w*/i,
       ok: /\bnon\s+(?:è\s+|risulta\s+)?costituit\w*\s+(?:alcun\s+|il\s+)?condomini\w*|\bnon\s+(?:esiste|vi\s+è|c'è)\s+(?:alcun\s+|un\s+)?condomini\w*|\b(?:non\s+risultano|nessun\w*)\s+(?:\w+\s+){0,3}?(?:spes|debit|insolut|morosit|arretrat)\w*\s+(?:\w+\s+){0,2}condomin\w*/i,
       ambito: /condomin|straordinar/i, negabile: true, okNegato: true, importi: true,
-      serveFatto: /\d|\brisult\w*|\bpresent\w*|\bammont\w*|\bpari\s+a\b|\bdebit\w*|\bdovut\w*|\bda\s+versare\b|\bnon\s+(?:sono\s+state?\s+|è\s+stat[oa]\s+)?(?:pagat|versat|saldat)\w*|\bmorosit\w*\s+(?:di|per|pari)/i },
+      // un fatto in tutta la frase, anche prima delle parole ("Sono presenti spese condominiali arretrate", "Esiste una
+      // morosità nei confronti del condominio", "L'amministratore ha segnalato arretrati condominiali"): senza, è l'etichetta
+      // di un modulo ("- Spese condominiali scadute ed insolute alla data della perizia - …", perizia vera 4668050)
+      serveFatto: /\d|\brisult\w*|\bpresent\w*|\bammont\w*|\bpari\s+a\b|\bdebit\w*|\bdovut\w*|\bda\s+versare\b|\bnon\s+(?:sono\s+state?\s+|è\s+stat[oa]\s+)?(?:pagat|versat|saldat)\w*|\bmorosit\w*\s+(?:di|per|pari)|\bmoros[oa]\b|\besist\w*|\bsussist\w*|\b(?:vi|ci)\s+sono\b|\bgrav\w*|\b(?:comunicat|segnalat|riferit|dichiarat|attestat)\w*|\bsegnal(?:a|ano)\b/i },
     { chiave: 'agibilita', titolo: 'Agibilità (abitabilità)', gravita: 'media',
       spiegazione: 'Senza certificato o segnalazione di agibilità l\'immobile si può comprare, ma alcune banche non danno il mutuo e per ottenerla possono servire lavori e pratiche.',
       dove: 'capitolo sulla regolarità urbanistica, alla voce agibilità o abitabilità',
@@ -223,7 +282,9 @@
       ok: /\b(?:buon|ottim|discret|normal|sufficient)\w*\s+(?:stato|condizion\w*)\s+(?:di\s+|d'\s*)?(?:manutenzione|conservazione|uso|d'uso)|\b(?:stato|condizion\w*)\s+(?:di\s+)?(?:manutenzione|conservazione)\s*[:.-]?\s*(?:buon|ottim|discret|normal|sufficient)\w*|\b(?:recentemente|di\s+recente)\s+ristrutturat\w*/i,
       soggetto: /immobil|appartament|unit[àa]|\bben[ei]\b|fabbricat|abitazion|villa|alloggi|local[ei]\b|edifici|stabile\b|palazzin|box\b|garage|capannon|negozi|interni|finiture|facciat/i,
       // cantine, box e soffitte "al rustico" o "al grezzo" sono la norma, non un difetto (caso reale: "ripostiglio cantina al rustico")
-      scarta: function (f, m) { if (/\bF\s*\/\s*[1-7]\s*:/.test(f)) return true; return /^al\s+(?:rustico|grezzo)/i.test(m[0]) && /(?:cantin|box\b|garage|autorimess|ripostigl|deposit|soffitt|sottotett|locale\s+tecnico|legnai|magazzin)\w*[^.;]{0,40}$/i.test(f.slice(Math.max(0, m.index - 60), m.index)); },
+      // glossario delle categorie catastali senza rendita ("F/1: area urbana – F/2: unità collabenti – F/3: …", perizia vera
+      // 4665256): almeno due voci. "Categoria F/2: unità collabente, il fabbricato è un rudere" descrive il bene e resta
+      scarta: function (f, m) { if ((f.match(/\bF\s*\/\s*[1-7]\s*:/g) || []).length >= 2) return true; return /^al\s+(?:rustico|grezzo)/i.test(m[0]) && /(?:cantin|box\b|garage|autorimess|ripostigl|deposit|soffitt|sottotett|locale\s+tecnico|legnai|magazzin)\w*[^.;]{0,40}$/i.test(f.slice(Math.max(0, m.index - 60), m.index)); },
       okFuori: /mantener\w*|interventi\s+ammess\w*|normativ\w*|norme\s+tecnich\w*|piano\s+regolator\w*|\bp\.?r\.?g\b|\bp\.?g\.?t\b|\bdevono\b|\bdovranno\b|\bdeve\s+essere\b|consentit\w*/i,
       fuori: /\bumidit[aà]\s+relativ|\blesion\w*\s+personal|\bdegrado\s+(?:urbano|sociale)\b(?!.*immobil)|(?:\d+,\d{2,3}\s+){2,}/i, negabile: true },
     { chiave: 'quota', titolo: 'Si vende solo una parte del diritto', gravita: 'alta',
@@ -247,19 +308,28 @@
   var COMUNI = R(/parti\s+comuni|spazi\s+comuni|enti\s+comuni|beni\s+comuni|millesim|condomin|supercondomin|concorso\s+alle\s+spese|tabella|comproprietà\s+(?:delle|sulle|degli)/i);
   function quota(f) {
     if (COMUNI.test(f)) return null;
-    if (/\ba\s+favore\s+d/i.test(f) && /\bcontro\b/i.test(f)) return null;   // nota di iscrizione o trascrizione
+    // nota di iscrizione ipotecaria ("Ipoteca … a favore di … contro …"): la quota ipotecata non è la vendita. Non la
+    // trascrizione del pignoramento (la quota pignorata è quella in vendita) né quella di un atto d'acquisto (la quota comprata)
+    if (/\b(?:ipotec|iscrizion)\w*/i.test(f) && /\ba\s+favore\s+d/i.test(f) && /\bcontro\b/i.test(f) && !/\bpignorament\w*/i.test(f)) return null;
     // più quote "per ..." nella stessa frase che insieme fanno l'intero ("diritto di proprietà per ½ ... e ... per ½"): proprietà
     // piena divisa tra più persone. Contano solo le quote dette "per": non le date ("06/08/1982") né "quota pari a ½ del
-    // valore … valore della quota pari a ½" (perizie vere 4668060 e 4667515)
-    var somma = 0, UNICODE = { '½': 0.5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 0.25, '¾': 0.75, '⅕': 0.2, '⅙': 1 / 6, '⅛': 0.125 }, fr,
+    // valore … valore della quota pari a ½" (perizie vere 4668060 e 4667515). Si saltano solo quelle quote, non la frase:
+    // "…del debitore per 1/2 e del coniuge, non esecutato, per 1/2; si vende la quota di 1/2" resta un problema. E non se i
+    // diritti sono parziali o diversi ("nuda proprietà per 1/2 … nuda proprietà per 1/2, l'usufrutto è della madre")
+    var saltate = {}, somma = 0, indici = [], UNICODE = { '½': 0.5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 0.25, '¾': 0.75, '⅕': 0.2, '⅙': 1 / 6, '⅛': 0.125 }, fr,
       reF = /\bper\s*(?:la\s+quota\s+di\s*)?(?:(\d{1,4})\s*\/\s*(\d{1,4})(?!\s*\/\s*\d)|([½⅓⅔¼¾⅕⅙⅛]))/gi;
-    while ((fr = reF.exec(f))) {
-      if (fr[3]) somma += UNICODE[fr[3]];
-      else if (+fr[2] > 0 && +fr[1] < +fr[2]) somma += fr[1] / fr[2];
+    if (!/\bnuda\s+propriet|\busufrutt|\bdiritt\w*\s+di\s+(?:abitazione|uso|superficie)|\bsuperficiari/i.test(f)) {
+      while ((fr = reF.exec(f))) {
+        if (fr[3]) somma += UNICODE[fr[3]];
+        else if (+fr[2] > 0 && +fr[1] < +fr[2]) somma += fr[1] / fr[2];
+        else continue;
+        indici.push(fr.index + fr[0].search(fr[3] ? /[½⅓⅔¼¾⅕⅙⅛]$/ : /\d{1,4}\s*\/\s*\d{1,4}$/));
+      }
+      if (somma >= 0.999 && somma <= 1.001) indici.forEach(function (i) { saltate[i] = 1; });
     }
-    if (somma >= 0.999 && somma <= 1.001) return null;
     var re = /(\d{1,4})\s*\/\s*(\d{1,4})|([½⅓⅔¼¾⅕⅙⅛])/g, m;
     while ((m = re.exec(f))) {
+      if (saltate[m.index]) continue;
       if (m[3]) {
         if (/quota|propriet|diritt|indivis/i.test(f.slice(Math.max(0, m.index - 40), m.index + 40))) return m;
         continue;
@@ -296,10 +366,27 @@
     while ((m = g.exec(f))) { out.push(m); if (m[0] === '') g.lastIndex++; }
     return out;
   }
-  // ipotesi e formule generiche subito prima della parola: non descrivono questo immobile
-  var IPOTESI = R(/(?:\bin\s+caso\s+(?:di|in\s+cui)|\bnel\s+caso\s+(?:di|in\s+cui)|\bqualora|\bove\s+(?:vi\s+)?(?:siano|sia|fossero|fosse)|\beventual\w*|\bse\s+(?:siano|sia|vi\s+siano))\s*(?:[^\s.;:]+[\s,]+){0,5}$/i);
-  // campo del modulo lasciato vuoto: "Spese condominiali scadute ed insolute alla data della perizia: €."
-  function campoVuoto(f, m) { return /^[^0-9]{0,90}?:\s*(?:€|euro)?\s*[.;,-]?\s*$/i.test(f.slice(m.index + m[0].length)); }
+  // Ipotesi e formule generiche subito prima della parola: non descrivono questo immobile ("in caso di difformità", "nel
+  // caso di pignoramento della nuda proprietà", "qualora il titolo sia opponibile", "precisando se siano occupati",
+  // "eventuali servitù, gravami apparenti, vincoli e usi civici"). L'ipotesi finisce alla virgola o al verbo della frase
+  // principale: "in caso di pioggia si verificano infiltrazioni", "il bene, in caso di pioggia, presenta infiltrazioni",
+  // "in caso di aggiudicazione l'immobile resterà occupato" sono fatti. "Nel caso di specie" è proprio questo immobile e
+  // "eventualmente sanabile" non toglie l'abuso (vale solo "eventuale/i").
+  var IPOTESI_PAROLA = R(/\b(?:in|nel)\s+caso\s+(?:di(?!\s+specie)|in\s+cui)\b|\bqualora\b|\bove\s+(?:vi\s+)?(?:siano|sia|fossero|fosse)\b|\bse\s+(?:siano|sia|vi\s+siano)\b|\beventual[ei]\b/i);
+  var VERBO_PRINCIPALE = R(/\b(?:presenta|presentano|verifica|verificano|manifesta|manifestano|compare|compaiono|resta|restano|resterà|resteranno|rimane|rimangono|rimarrà|rimarranno|sarà|saranno|verrà|verranno|risulta|risultano|ha|hanno|sono)\b/i);
+  function ipotesi(f, m) {
+    var prima = f.slice(Math.max(0, m.index - 60), m.index), re = new RegExp(IPOTESI_PAROLA.source, 'gi'), x, ultima = null;
+    while ((x = re.exec(prima))) ultima = x;
+    if (!ultima) return false;
+    var tra = prima.slice(ultima.index + ultima[0].length), parole = tra.trim() ? tra.trim().split(/\s+/).length : 0;
+    if (/[.;:]/.test(tra) || VERBO_PRINCIPALE.test(tra)) return false;
+    if (/^eventual/i.test(ultima[0])) return parole <= 5;   // anche negli elenchi, con le virgole
+    // "in caso di" + il nome dell'ipotesi (al massimo due parole): un verbo dopo è già la frase principale
+    if (/caso\s+di$/i.test(ultima[0])) return parole <= 2 && !/,|\bsi\s/i.test(tra);
+    return parole <= 3 && !/,/.test(tra);   // "qualora il titolo sia opponibile", "nel caso in cui l'immobile risulti…"
+  }
+  // campo del modulo lasciato vuoto: "Spese condominiali scadute ed insolute alla data della perizia: €." (anche con i puntini)
+  function campoVuoto(f, m) { return /^[^0-9]{0,90}?:[\s._…]*(?:€|euro)?[\s._…,;-]*$/i.test(f.slice(m.index + m[0].length)); }
   function analizzaFrase(tema, f) {
     if (tema.fuori && tema.fuori.test(f)) return null;
     var lista = tema.test ? [tema.test(f)].filter(Boolean) : tema.problemi ? tutte(tema.problemi, f) : [];
@@ -310,13 +397,15 @@
     for (var i = 0; i < lista.length; i++) {
       var m = lista[i];
       if (tema.scarta && tema.scarta(f, m)) continue;
-      if (IPOTESI.test(f.slice(Math.max(0, m.index - 60), m.index))) continue;
-      if (tema.importi && campoVuoto(f, m)) continue;
       var imp = tema.importi ? importoIn(f.slice(m.index)) : null;
+      // un importo vero subito dopo è un fatto, anche se il perito scrive "eventuali": "Eventuali spese condominiali insolute:
+      // € 1.200,00", "eventuali spese straordinarie già deliberate per € 15.000,00"
+      if (ipotesi(f, m) && !(imp && imp.valore > 0 && imp.indice < 120)) continue;
+      if (tema.importi && campoVuoto(f, m)) continue;
       if (negata(f, m, tema.negabile) || (imp && imp.valore === 0 && imp.indice < 90)) { negate = negate || m; continue; }
       // l'importo è quello della voce, non il valore di stima citato dopo ("... con una stima finale di € 12.000,00")
       var tra = imp ? f.slice(m.index + m[0].length, m.index + imp.indice) : '';
-      if (tema.serveFatto && !tema.serveFatto.test(f.slice(m.index))) continue;
+      if (tema.serveFatto && !tema.serveFatto.test(f)) continue;
       return { tipo: 'problema', m: m, importo: imp && imp.indice < 160 && !VALORE_PRIMA.test(tra) ? imp.valore : null };
     }
     if (negate) return { tipo: 'ok', m: negate };
