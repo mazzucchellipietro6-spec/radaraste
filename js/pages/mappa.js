@@ -429,10 +429,19 @@
     if (!segno) segno = L.marker(latlng, { icon: L.divIcon({ className: 'm-segno', iconSize: [44, 44], html: '<span></span>' }), interactive: false, keyboard: false, zIndexOffset: 500000 }).addTo(mappa);
     else segno.setLatLng(latlng);
   }
+  // aste con le stesse coordinate (spesso più lotti allo stesso indirizzo): da zoom 17 non sono più un gruppo e i loro
+  // puntini stanno uno sopra l'altro, quindi si apriva solo quello in cima (collaudo del 2/12: 24 garage a Rivarolo Canavese)
+  function stessoPunto(lista, a) {
+    return (lista || []).filter(function (x) { return x && x.lat === a.lat && x.lng === a.lng; });
+  }
   function suMarcatore(e) {
     var m = e.propagatedFrom || e.layer;
     if (!m) return;
-    if (m._asta) { apriAsta(m._asta); return; }
+    if (m._asta) {
+      var qui = stessoPunto(sulMappa, m._asta);
+      if (qui.length > 1) mostraPunto(qui, m.getLatLng()); else apriAsta(m._asta);
+      return;
+    }
     if (m._gruppo == null) return;
     var ez;
     try { ez = indice.getClusterExpansionZoom(m._gruppo); } catch (err) { ez = mappa.getZoom() + 2; }
@@ -1184,7 +1193,9 @@
       scelta = null; elencoPunto = null; segna(null); aggiornaScelto();
       var sc = $('.m-lato-scorri'); sc.inert = false; sc.removeAttribute('inert');
       if (!silenzioso && ritornoFuoco && document.contains(ritornoFuoco) && ritornoFuoco.getClientRects().length) fuoco(ritornoFuoco);
-      else if (!silenzioso) fuoco($('#map'));
+      // su telefono la voce di partenza sta nel foglio della zona, ormai chiuso e nascosto: non prende il fuoco,
+      // che finiva in cima alla pagina; allora va alla mappa (collaudo del 2/12)
+      if (!silenzioso && document.activeElement !== ritornoFuoco) fuoco($('#map'));
       ritornoFuoco = null;
     }
     if (nome === 'regione') { regioneFissa = null; el.classList.remove('fissa'); ristilizza(); }

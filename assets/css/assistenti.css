@@ -82,6 +82,8 @@
 
 /* ---------- guida ---------- */
 .gd-indice { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; }
+/* su telefono le 15 voci dell'indice erano alte 22 px, a 28 px l'una dall'altra: ora 44 px */
+@media (max-width: 899px), (pointer: coarse) { .gd-indice { row-gap: 0; } .gd-indice a { min-height: 44px; display: inline-flex; align-items: center; } }
 .gd-passi { display: grid; gap: 14px; }
 .gd-passo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-3); padding: 18px 20px; display: grid; gap: 8px; scroll-margin-top: 84px; }
 .gd-passo h2 { font-size: 21px; display: flex; gap: 12px; align-items: baseline; }
@@ -123,6 +125,11 @@
 .cs-conti { border: 1px solid var(--line); border-radius: var(--r-2); padding: 12px 14px; background: var(--surface); display: grid; gap: 4px; max-width: 560px; }
 .cs-conti h3 { color: var(--fg); font-size: 14px; text-transform: none; letter-spacing: 0; font-weight: 600; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .cs-conti .line { font-size: 14px; padding: 6px 0; }
+/* su telefono il riquadro dei numeri restava largo 344 px e la chat lo tagliava (e scorreva di lato): la colonna della risposta
+   non si allarga oltre la risposta e i valori lunghi ("8 libere, 8 occupate, 14 non indicato") vanno a capo.
+   Gli importi restano interi: prima di € c'è uno spazio unificatore (collaudo del 2/12) */
+.cs-msg.lui .cs-corpo { grid-template-columns: minmax(0, 1fr); }
+.cs-conti .line b { white-space: normal; text-align: right; }
 .cs-ipotesi { font-size: 12.5px; color: var(--muted); margin: 4px 0 0; padding-left: 16px; }
 .cs-avviso { font-size: 13.5px; padding: 8px 12px; border-radius: var(--r-1); background: var(--warn-bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line)); max-width: 72ch; }
 .cs-fonti { font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; }

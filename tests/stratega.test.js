@@ -823,3 +823,16 @@ test('cookie.html: la chiave radaraste.stratega descrive il profilo e tutti i ca
   for (const k of campi) assert.match(riga, NOMI[k], k);
   for (const p of [/capitale/, /mutuo/, /orizzonte/, /strategia/, /prudenza/, /regione/, /altri offerenti/]) assert.match(riga, p);
 });
+
+test('pagina dello Stratega: forchetta del margine «da … a …» senza articolo (con le cifre veniva «dal 0 €»; collaudo del 2/12)', () => {
+  const pag = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'pages', 'stratega.js'), 'utf8');
+  assert.match(pag, /'sul valore minimo: da ' \+ U\.eur\(sim\.guadagno\.p10\) \+ ' \(caso basso\) a ' \+ U\.eur\(sim\.guadagno\.p90\) \+ ' \(caso alto\)'/);
+  assert.doesNotMatch(pag, /\bdal ' \+ U\.eur\(/);
+});
+
+test('sintesi del piano con una sola asta: "il …" e "vincendola", non "tra il X e il X" (collaudo del 2/12/2026)', () => {
+  const ris = S.esegui([asta({ dataAsta: '2027-02-02' })], { capitale: 500000, concorrenza: 1 }, { T, oggi: OGGI, n: 100, seme: 3 });
+  assert.equal(ris.piano.scelte.length, 1);
+  assert.match(ris.piano.sintesi.testo, /^Piano con 1 asta il 02\/02\/2027: vincendola servirebbero .* di cassa su 500\.000 €\.$/);
+  assert.doesNotMatch(ris.piano.sintesi.testo, /tra il|vincendole/);
+});

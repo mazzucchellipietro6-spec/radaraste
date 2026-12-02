@@ -375,3 +375,9 @@ test('domande generali: un filtro da ricerca vince sul "?", "dove conviene" è u
   assert.equal(K.capisci('mi conviene il mutuo a tasso fisso?', ctx3).intento, 'mutuo');
   assert.equal(K.capisci('quali sono i rischi di comprare casa a Bari?', ctx3).parametri.voce, 'rischi');
 });
+
+test('"serve un avvocato?": risponde chi può partecipare (di persona o tramite avvocato)', () => {
+  const r = K.rispondi('serve un avvocato?', ctx);
+  assert.equal(r.intento, 'guida');
+  assert.match(testi(r), /tramite un avvocato/);
+});

@@ -563,7 +563,9 @@ body.con-confronto { padding-bottom: 84px; }
   .chiedi-btn { min-width: 44px; height: 44px; }
   .check.confronta, label.check { min-height: 44px; }
   .card .links .esterno, .piede-link a, .row-actions > a:not(.btn), .src-card a.t { min-height: 44px; display: inline-flex; align-items: center; }
-  .site-header .brand { min-height: 44px; }
+  /* anche il marchio nel piè di pagina (era alto 30 px) e i cursori, come quelli della scheda (lo Stratega era a 30 px) */
+  .site-header .brand, .piede-marchio .brand { min-height: 44px; }
+  input[type=range] { height: 44px; }
 }
 
 /* ---------- home ---------- */
@@ -601,6 +603,10 @@ body.con-confronto { padding-bottom: 84px; }
 /* niente icone nelle voci del menu in alto: lo spazio serve al pulsante "Chiedi" (con le icone "Le mie aste" andava a capo) */
 .site-header .nav > a .icona, .nav-gruppo > a .icona { display: none; }
 @media (max-width: 1139px) { .cerca-btn .testo, .cerca-btn kbd { display: none; } .cerca-btn { min-width: 0; width: 40px; height: 40px; padding: 0; justify-content: center; } }
+/* sugli schermi da toccare la ricerca resta larga 44 px: la regola qui sopra viene dopo quelle dei bersagli e la stringeva a 40
+   (collaudo del 2/12); sotto i 340 px gli spazi si stringono perché marchio e tre pulsanti restino dentro i margini */
+@media (max-width: 899px), (max-width: 1139px) and (pointer: coarse) { .cerca-btn { min-width: 44px; } }
+@media (max-width: 340px) { .site-header .wrap { gap: 6px; } }
 /* "Chiedi" solo icona dove non c'è posto: telefono stretto e computer fino a 1239 px (menu e ricerca nella stessa riga);
    sugli schermi da toccare resta largo 44 px (min-width nelle regole dei bersagli) */
 /* il testo si nasconde alla vista ma non ai lettori di schermo: con display: none il nome accessibile restava "all'assistente" */
@@ -619,7 +625,7 @@ body.con-confronto { padding-bottom: 84px; }
 .piede-colonne li a:hover { color: var(--accent); text-decoration: underline; }
 .piede-marchio p { font-size: 14px; color: var(--muted); max-width: 36ch; margin-top: 10px; }
 @media (max-width: 760px) { .piede-colonne { grid-template-columns: 1fr 1fr; gap: 22px 16px; } .piede-marchio { grid-column: 1 / -1; } }
-@media (max-width: 899px), (pointer: coarse) { .piede-colonne li a { min-height: 44px; } }
+@media (max-width: 899px), (pointer: coarse) { .piede-colonne li a { min-height: 44px; min-width: 44px; } }
 
 /* ---------- home: domanda al consulente, tre passi ---------- */
 .chiedi { display: flex; gap: 6px; align-items: center; max-width: 640px; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-3); padding: 6px; box-shadow: var(--ombra-2); transition: border-color var(--dur-1); }
@@ -630,6 +636,8 @@ body.con-confronto { padding-bottom: 84px; }
 .chiedi .btn { flex: none; }
 .chiedi-esempi { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; color: var(--muted); }
 .chiedi-esempi a { color: var(--fg-2); }
+/* su telefono gli esempi stanno uno sotto l'altro: ognuno alto 44 px invece di 22 */
+@media (max-width: 899px), (pointer: coarse) { .chiedi-esempi { row-gap: 0; align-items: center; } .chiedi-esempi a { min-height: 44px; display: inline-flex; align-items: center; } }
 .passi-home { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .passi-home li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; }
 .passi-home .n { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-weight: 600; font-variant-numeric: tabular-nums; }

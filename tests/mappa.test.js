@@ -244,3 +244,28 @@ test('contrasto delle etichette: "affidabilità media" e "letta dal testo" hanno
   assert.match(r, /font-size: inherit;/);
   assert.doesNotMatch(r, /opacity/);
 });
+
+// Collaudo del 2/12/2026: da zoom 17 le aste con le stesse coordinate (24 garage a Rivarolo Canavese) sono puntini impilati
+// e il tocco apriva solo quello in cima; ora apre l'elenco del punto. Su telefono, chiusa la scheda, il fuoco finiva in cima alla pagina.
+function stessoPuntoMappa() {
+  const f = js.match(/\n {2}function stessoPunto\(lista, a\) \{[\s\S]*?\n {2}\}\n/)[0];
+  return new Function(f + 'return stessoPunto;')();
+}
+
+test('mappa: un puntino con altre aste alle stesse coordinate apre l\'elenco del punto, non solo l\'asta in cima', () => {
+  const stessoPunto = stessoPuntoMappa();
+  // lotti di prova (dati finti, solo per il test): tre allo stesso indirizzo, uno a un metro, un buco nell'elenco
+  const l = [{ id: 'a', lat: 45.32861, lng: 7.71682 }, { id: 'b', lat: 45.32861, lng: 7.71682 }, { id: 'c', lat: 45.32862, lng: 7.71682 }, null, { id: 'd', lat: 45.32861, lng: 7.71682 }];
+  assert.deepEqual(stessoPunto(l, l[0]).map((x) => x.id), ['a', 'b', 'd']);
+  assert.deepEqual(stessoPunto(l, l[2]).map((x) => x.id), ['c']);
+  assert.deepEqual(stessoPunto(undefined, l[0]), []);
+  const su = js.slice(js.indexOf('function suMarcatore(e)'), js.indexOf('function suMarcatore(e)') + 400);
+  assert.match(su, /var qui = stessoPunto\(sulMappa, m\._asta\);\n\s+if \(qui\.length > 1\) mostraPunto\(qui, m\.getLatLng\(\)\); else apriAsta\(m\._asta\);/);
+});
+
+test('mappa: chiusa la scheda, se la voce di partenza non prende il fuoco (foglio della zona chiuso su telefono) il fuoco va alla mappa', () => {
+  const i = js.indexOf('function chiudiFoglio(nome, silenzioso)');
+  const chiudi = js.slice(i, js.indexOf("if (nome === 'regione')", i));
+  assert.match(chiudi, /if \(!silenzioso && ritornoFuoco && document\.contains\(ritornoFuoco\) && ritornoFuoco\.getClientRects\(\)\.length\) fuoco\(ritornoFuoco\);/);
+  assert.match(chiudi, /if \(!silenzioso && document\.activeElement !== ritornoFuoco\) fuoco\(\$\('#map'\)\);/);
+});

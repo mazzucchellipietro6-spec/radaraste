@@ -104,7 +104,8 @@
         'La legge prevede che gli interessati possano esaminare il bene entro 15 giorni dalla richiesta fatta tramite il portale (art. 560 c.p.c.).',
       fonti: [fCpc('560', 'custodia e visita dei beni'), F.manualeVisita, F.pvpFaq] },
     { id: 'chi-puo', fase: 'Prima dell\'asta', titolo: 'Chi può partecipare',
-      domande: ['Chi può partecipare a un\'asta?', 'chi puo partecipare', 'chi puo comprare', 'chi puo offrire', 'tramite avvocato', 'persona da nominare', 'debitore'],
+      domande: ['Chi può partecipare a un\'asta?', 'chi puo partecipare', 'chi puo comprare', 'chi puo offrire', 'tramite avvocato', 'persona da nominare', 'debitore',
+        'serve un avvocato', 'serve l avvocato', 'ci vuole un avvocato', 'devo avere un avvocato', 'senza avvocato', 'avvocato'],
       testo: 'Può offrire chiunque, tranne il debitore (art. 571 c.p.c.). ' +
         'Puoi offrire di persona oppure tramite un avvocato, che può anche fare l\'offerta per persona da nominare (art. 579 c.p.c.). ' +
         'Se volete comprare in più persone, l\'offerta deve indicarle tutte: le modalità sono nell\'avviso di vendita.',
