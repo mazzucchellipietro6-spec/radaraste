@@ -836,3 +836,17 @@ test('sintesi del piano con una sola asta: "il …" e "vincendola", non "tra il 
   assert.match(ris.piano.sintesi.testo, /^Piano con 1 asta il 02\/02\/2027: vincendola servirebbero .* di cassa su 500\.000 €\.$/);
   assert.doesNotMatch(ris.piano.sintesi.testo, /tra il|vincendole/);
 });
+
+test('sintesi del piano: le date sono la prima e l\'ultima asta per data dell\'asta, non per termine delle offerte (revisione del 2/12/2026)', () => {
+  // le scelte sono in ordine di termine per le offerte: con il termine del Portale una settimana prima dell'asta, la prima e
+  // l'ultima scelta davano "il 15/01/2027" con un'asta del 20/01 in mezzo, o "tra il 20/01/2027 e il 15/01/2027"
+  const tre = [asta({ dataAsta: '2027-01-15', termineOfferte: '2027-01-08', comune: 'Genova' }), asta({ dataAsta: '2027-01-20', termineOfferte: '2027-01-10', comune: 'Chiavari' }),
+    asta({ dataAsta: '2027-01-15', comune: 'Rapallo' })];
+  const r3 = S.esegui(tre, { capitale: 2000000, concorrenza: 1 }, { T, oggi: OGGI, n: 50, seme: 3 });
+  assert.deepEqual(r3.piano.scelte.map((c) => c.dataAsta), ['2027-01-15', '2027-01-20', '2027-01-15']);
+  assert.match(r3.piano.sintesi.testo, /^Piano con 3 aste tra il 15\/01\/2027 e il 20\/01\/2027: vincendole tutte/);
+  const due = [asta({ dataAsta: '2027-01-20', termineOfferte: '2027-01-08', comune: 'Genova' }), asta({ dataAsta: '2027-01-15', comune: 'Chiavari' })];
+  const r2 = S.esegui(due, { capitale: 2000000, concorrenza: 1 }, { T, oggi: OGGI, n: 50, seme: 3 });
+  assert.deepEqual(r2.piano.scelte.map((c) => c.dataAsta), ['2027-01-20', '2027-01-15']);
+  assert.match(r2.piano.sintesi.testo, /^Piano con 2 aste tra il 15\/01\/2027 e il 20\/01\/2027:/);
+});

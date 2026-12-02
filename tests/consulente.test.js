@@ -380,4 +380,13 @@ test('"serve un avvocato?": risponde chi può partecipare (di persona o tramite 
   const r = K.rispondi('serve un avvocato?', ctx);
   assert.equal(r.intento, 'guida');
   assert.match(testi(r), /tramite un avvocato/);
+  for (const q of ['è necessario un avvocato?', 'ho bisogno di un avvocato?', 'posso partecipare senza l\'avvocato?']) assert.match(testi(K.rispondi(q, ctx)), /^Chi può partecipare\./, q);
+});
+
+test('revisione del 2/12: "avvocato" da sola non porta più a "Chi può partecipare" (l\'avvocato delegato, chi paga l\'avvocato, la liberazione)', () => {
+  // con "avvocato" tra le frasi pareggiava con "delegato" e vinceva lei (stessa lunghezza, la guida viene prima)
+  for (const q of ['chi è l\'avvocato delegato?', 'cosa fa l\'avvocato delegato?', 'come contatto l\'avvocato delegato?']) assert.match(testi(K.rispondi(q, ctx)), /^Delegato e custode\./, q);
+  assert.match(testi(K.rispondi('serve un avvocato per la liberazione dell\'immobile?', ctx)), /^Se l'immobile è occupato\./);
+  assert.match(testi(K.rispondi('il custode è un avvocato?', ctx)), /^Se l'immobile è occupato\./);
+  for (const q of ['chi paga l\'avvocato?', 'onorario dell\'avvocato']) assert.doesNotMatch(testi(K.rispondi(q, ctx)), /^Chi può partecipare/, q);
 });

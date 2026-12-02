@@ -105,7 +105,10 @@
       fonti: [fCpc('560', 'custodia e visita dei beni'), F.manualeVisita, F.pvpFaq] },
     { id: 'chi-puo', fase: 'Prima dell\'asta', titolo: 'Chi può partecipare',
       domande: ['Chi può partecipare a un\'asta?', 'chi puo partecipare', 'chi puo comprare', 'chi puo offrire', 'tramite avvocato', 'persona da nominare', 'debitore',
-        'serve un avvocato', 'serve l avvocato', 'ci vuole un avvocato', 'devo avere un avvocato', 'senza avvocato', 'avvocato'],
+        // niente "avvocato" da sola: pareggiava con "delegato" e vinceva lei, così "chi è l'avvocato delegato?" rispondeva
+        // "Chi può partecipare" invece di "Delegato e custode", e anche "chi paga l'avvocato?" (revisione del 2/12/2026)
+        'serve un avvocato', 'serve l avvocato', 'ci vuole un avvocato', 'devo avere un avvocato', 'senza avvocato', 'senza l avvocato',
+        'bisogno di un avvocato', 'bisogno dell avvocato', 'necessario un avvocato', 'necessario l avvocato', 'obbligatorio l avvocato', 'obbligatorio un avvocato'],
       testo: 'Può offrire chiunque, tranne il debitore (art. 571 c.p.c.). ' +
         'Puoi offrire di persona oppure tramite un avvocato, che può anche fare l\'offerta per persona da nominare (art. 579 c.p.c.). ' +
         'Se volete comprare in più persone, l\'offerta deve indicarle tutte: le modalità sono nell\'avviso di vendita.',
@@ -175,7 +178,8 @@
       fonti: [fCpc('586', 'decreto di trasferimento'), fCpc('591bis', 'compiti del delegato')] },
     { id: 'liberazione', fase: 'Liberazione', titolo: 'Se l\'immobile è occupato',
       domande: ['Chi libera l\'immobile se è occupato?', 'liberazione', 'liberare l immobile', 'occupato', 'occupante', 'inquilino', 'sfratto', 'custode',
-        'liberano', 'liberare la casa', 'restare in casa', 'puo ancora vivere', 'tempi di liberazione'],
+        // "liberazione dell immobile" più lunga di "serve un avvocato": "serve un avvocato per la liberazione dell'immobile?" resta qui (revisione del 2/12/2026)
+        'liberano', 'liberare la casa', 'restare in casa', 'puo ancora vivere', 'tempi di liberazione', 'liberazione dell immobile'],
       testo: 'Se l\'immobile è occupato dal debitore o da chi non ha un titolo valido, la liberazione la cura il custode giudiziario su ordine del giudice (art. 560 c.p.c.), senza che tu debba avviare una causa: chiedi al custode tempi e modalità. ' +
         'Un contratto d\'affitto con data certa anteriore al pignoramento è invece opponibile: l\'inquilino può restare fino alla scadenza e il canone spetta a te (art. 2923 c.c.). ' +
         'Leggi in perizia e nell\'avviso chi occupa l\'immobile e a che titolo.',

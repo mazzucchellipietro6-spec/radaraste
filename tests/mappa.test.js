@@ -252,15 +252,39 @@ function stessoPuntoMappa() {
   return new Function(f + 'return stessoPunto;')();
 }
 
-test('mappa: un puntino con altre aste alle stesse coordinate apre l\'elenco del punto, non solo l\'asta in cima', () => {
+test('mappa: un puntino con altre aste nello stesso punto (stesse coordinate o a meno di 5 m) apre l\'elenco del punto, non solo l\'asta in cima', () => {
   const stessoPunto = stessoPuntoMappa();
-  // lotti di prova (dati finti, solo per il test): tre allo stesso indirizzo, uno a un metro, un buco nell'elenco
-  const l = [{ id: 'a', lat: 45.32861, lng: 7.71682 }, { id: 'b', lat: 45.32861, lng: 7.71682 }, { id: 'c', lat: 45.32862, lng: 7.71682 }, null, { id: 'd', lat: 45.32861, lng: 7.71682 }];
-  assert.deepEqual(stessoPunto(l, l[0]).map((x) => x.id), ['a', 'b', 'd']);
-  assert.deepEqual(stessoPunto(l, l[2]).map((x) => x.id), ['c']);
+  // lotti di prova (dati finti, solo per il test): tre allo stesso indirizzo, uno a 1 m (come il 35° lotto di Concorezzo,
+  // che restava sotto gli altri 34 anche allo zoom 19), uno a 20 m, due senza coordinate, un buco nell'elenco
+  const l = [{ id: 'a', lat: 45.32861, lng: 7.71682 }, { id: 'b', lat: 45.32861, lng: 7.71682 }, { id: 'c', lat: 45.32862, lng: 7.71682 }, null,
+    { id: 'd', lat: 45.32861, lng: 7.71682 }, { id: 'e', lat: 45.32879, lng: 7.71682 }, { id: 'f', lat: null, lng: null }, { id: 'g', lat: null, lng: null }, { id: 'h' }];
+  assert.deepEqual(stessoPunto(l, l[0]).map((x) => x.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(stessoPunto(l, l[2]).map((x) => x.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(stessoPunto(l, l[5]).map((x) => x.id), ['e'], 'a 20 m si separano avvicinando: si apre l\'asta');
+  assert.deepEqual(stessoPunto(l, l[6]), [], 'senza coordinate mai nello stesso punto (null - null darebbe 0 m)');
+  assert.deepEqual(stessoPunto(l, l[8]), []);
   assert.deepEqual(stessoPunto(undefined, l[0]), []);
+  // il bordo dei 5 m, verso est alla latitudine di Rivarolo
+  const est = (m) => ({ id: m + ' m', lat: 45.32861, lng: 7.71682 + m / (111195 * Math.cos(45.32861 * Math.PI / 180)) });
+  assert.deepEqual(stessoPunto([l[0], est(4.9), est(5.1)], l[0]).map((x) => x.id), ['a', '4.9 m']);
+  // più di 12.000 punti (oggi sulla mappa ce ne sono 12.397): un clic resta istantaneo
+  const tante = Array.from({ length: 25000 }, (_, i) => ({ id: 'x' + i, lat: 36 + (i % 1000) * 0.011, lng: 7 + Math.floor(i / 1000) * 0.4 }));
+  const t0 = process.hrtime.bigint();
+  for (let k = 0; k < 20; k++) assert.equal(stessoPunto(tante, tante[k * 7]).length, 1);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 20;
+  assert.ok(ms < 50, ms.toFixed(2) + ' ms per clic');
   const su = js.slice(js.indexOf('function suMarcatore(e)'), js.indexOf('function suMarcatore(e)') + 400);
   assert.match(su, /var qui = stessoPunto\(sulMappa, m\._asta\);\n\s+if \(qui\.length > 1\) mostraPunto\(qui, m\.getLatLng\(\)\); else apriAsta\(m\._asta\);/);
+});
+
+test('mappa (revisione del 2/12): un gruppo dello zoom 16 con aste in punti diversi si avvicina, non dice «Hanno le stesse coordinate»', () => {
+  // getClusterExpansionZoom dà 17 per ogni gruppo dello zoom 16, anche con aste a 200 m: l'elenco solo se sono nello stesso punto
+  const i = js.indexOf('function suMarcatore(e)'), su = js.slice(i, js.indexOf('\n  }\n', i));
+  assert.match(su, /if \(foglie\.length && stessoPunto\(foglie, foglie\[0\]\)\.length === foglie\.length\) mostraPunto\(foglie, m\.getLatLng\(\)\);\n\s+else vai\(m\.getLatLng\(\), MAX_ZOOM_GRUPPI \+ 1\);/);
+  // la nota dell'elenco dice il vero: stesse coordinate oppure a pochi metri
+  const mp = js.slice(js.indexOf('function mostraPunto(lista, latlng)'), js.indexOf('function mostraPunto(lista, latlng)') + 1200);
+  assert.match(mp, /var stesse = lista\.every\(function \(x\) \{ return x\.lat === lista\[0\]\.lat && x\.lng === lista\[0\]\.lng; \}\);/);
+  assert.match(mp, /\(stesse \? 'Hanno le stesse coordinate' : 'Sono a pochi metri l\\'una dall\\'altra e sulla mappa si coprono'\)/);
 });
 
 test('mappa: chiusa la scheda, se la voce di partenza non prende il fuoco (foglio della zona chiuso su telefono) il fuoco va alla mappa', () => {

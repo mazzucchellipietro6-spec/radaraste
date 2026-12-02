@@ -430,9 +430,18 @@
     else segno.setLatLng(latlng);
   }
   // aste con le stesse coordinate (spesso più lotti allo stesso indirizzo): da zoom 17 non sono più un gruppo e i loro
-  // puntini stanno uno sopra l'altro, quindi si apriva solo quello in cima (collaudo del 2/12: 24 garage a Rivarolo Canavese)
+  // puntini stanno uno sopra l'altro, quindi si apriva solo quello in cima (collaudo del 2/12: 24 garage a Rivarolo Canavese).
+  // Anche quelle a meno di 5 m: allo zoom più vicino (19) 5 m sono 20-25 px, meno di un puntino da toccare (36 px), e non si
+  // separano mai (revisione del 2/12: a Concorezzo un 35° lotto a 1 m restava sotto gli altri 34). Senza coordinate: mai.
   function stessoPunto(lista, a) {
-    return (lista || []).filter(function (x) { return x && x.lat === a.lat && x.lng === a.lng; });
+    var ok = function (x) { return !!x && typeof x.lat === 'number' && typeof x.lng === 'number'; };   // null - null darebbe 0 m
+    if (!ok(a)) return [];
+    var cos = Math.cos(a.lat * Math.PI / 180);
+    return (lista || []).filter(function (x) {
+      if (!ok(x)) return false;
+      var dy = (x.lat - a.lat) * 111195, dx = (x.lng - a.lng) * 111195 * cos;   // metri (1° di latitudine = 111.195 m)
+      return dx * dx + dy * dy <= 25;   // 5 m, al quadrato
+    });
   }
   function suMarcatore(e) {
     var m = e.propagatedFrom || e.layer;
@@ -447,9 +456,12 @@
     try { ez = indice.getClusterExpansionZoom(m._gruppo); } catch (err) { ez = mappa.getZoom() + 2; }
     if (ez <= MAX_ZOOM_GRUPPI) vai(m.getLatLng(), Math.min(18, Math.max(ez, Math.floor(mappa.getZoom()) + 1)));
     else {
-      // aste allo stesso indirizzo: non si separano avvicinando, si elencano
+      // aste allo stesso indirizzo (o a pochi metri: stessoPunto): non si separano avvicinando, si elencano. Qui però arriva
+      // ogni gruppo dello zoom 16, anche con aste a 200 m l'una dall'altra, e l'elenco diceva "Hanno le stesse coordinate"
+      // (revisione del 2/12: circa 600 gruppi su 1.500 a zoom 16): se non sono nello stesso punto si avvicina, come per gli altri gruppi
       var foglie = indice.getLeaves(m._gruppo, 300).map(function (f) { return sulMappa[f.properties.i]; }).filter(Boolean);
-      mostraPunto(foglie, m.getLatLng());
+      if (foglie.length && stessoPunto(foglie, foglie[0]).length === foglie.length) mostraPunto(foglie, m.getLatLng());
+      else vai(m.getLatLng(), MAX_ZOOM_GRUPPI + 1);
     }
   }
 
@@ -739,13 +751,15 @@
   }
   function mostraPunto(lista, latlng) {
     lista.sort(migliore);
+    // stesse coordinate o a pochi metri (stessoPunto): la nota dice quale dei due, non "stesse coordinate" per tutte
+    var stesse = lista.every(function (x) { return x.lat === lista[0].lat && x.lng === lista[0].lng; });
     elencoPunto = lista; scelta = null; aggiornaScelto();
     var att = document.activeElement;
     if (att && att !== document.body && !$('#mScheda').contains(att)) ritornoFuoco = att;
     var el = $('#mScheda');
     el.innerHTML = '<div class="m-foglio-testa">' + MANIGLIA + '<span class="m-eti">Stesso punto</span>' + CHIUDI + '</div>' +
       '<div class="m-foglio-corpo"><h2 id="hScheda" tabindex="-1" class="m-punto-titolo">' + aste(lista.length) + ' in questo punto</h2>' +
-      '<p class="note">Hanno le stesse coordinate (spesso più lotti dello stesso immobile): scegli quella da vedere.</p>' +
+      '<p class="note">' + (stesse ? 'Hanno le stesse coordinate' : 'Sono a pochi metri l\'una dall\'altra e sulla mappa si coprono') + ' (spesso più lotti dello stesso immobile): scegli quella da vedere.</p>' +
       '<ol class="m-voci">' + lista.map(voce).join('') + '</ol></div>';
     apriFoglio('scheda');
     segna(latlng);
