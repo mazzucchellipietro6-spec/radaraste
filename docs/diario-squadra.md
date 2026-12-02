@@ -4,6 +4,35 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 02/12/2026 – Sito di nuovo aggiornato; collaudo di tutte le pagine
+
+- **Sito pubblicato:** aggiornato. GitHub ha fatto partire la raccolta programmata dell'1/12 (n. 56) solo alle 22:45 UTC: è riuscita in tutti i passi, pubblicazione compresa (23:39 UTC). Ieri alle 21 (ora italiana) non era ancora partita e te l'avevo scritto: si è risolta da sola.
+- **Dati locali:** aggiornati stamattina, 23.183 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore ha analizzato 687 aste nuove o ribassate e ne ha scelte 2.
+- **Collaudatore del sito (mercoledì, 1 agente):**
+  - ha provato tutte le 28 pagine su iPhone, iPad e computer, in chiaro e scuro: 336 caricamenti, senza errori JavaScript o della sicurezza, senza link rotti, senza pagine lente oltre i 5 secondi;
+  - ha provato i percorsi principali: cerca, elenco, scheda, segui l'asta, «Chiedi» con 28 domande, mappa, strumenti, lettore della perizia con un PDF vero (79 pagine in 1,4 secondi, niente inviato fuori dal sito);
+  - ha corretto 7 difetti:
+    - sul telefono il riquadro «In numeri» dell'assistente tagliava le cifre;
+    - sulla mappa, da vicino, dei 24 garage nello stesso punto di Rivarolo Canavese se ne apriva solo uno: ora si apre l'elenco «24 aste in questo punto»;
+    - 188 pulsanti e link troppo piccoli da toccare sul telefono;
+    - il fuoco dopo la chiusura dell'anteprima della mappa;
+    - due frasi di Stratega e Combinazioni.
+- **Capo squadra, dai punti segnalati dal Collaudatore:**
+  - la ricerca istantanea contava anche le aste già passate: «Napoli 95» apriva un elenco di 88. Ora conta come l'elenco;
+  - lo Stratega con una sola asta diceva «tra il 02/02/2027 e il 02/02/2027»;
+  - l'assistente ora risponde a «serve un avvocato?».
+- **Revisore indipendente (1 agente):** ha corretto 4 problemi, due nati dalle correzioni di oggi:
+  - «chi è l'avvocato delegato?» finiva su «Chi può partecipare»: ora va di nuovo su «Delegato e custode»;
+  - lo Stratega poteva scrivere «3 aste il 15/01» con un'asta del 20/01 in mezzo, o un intervallo rovesciato: ora usa la prima e l'ultima data d'asta;
+  - sulla mappa i lotti a pochi metri l'uno dall'altro (fino a 5 m: nei dati di oggi 75 coppie) restavano nascosti uno sotto l'altro;
+  - i gruppi della mappa a zoom medio aprivano «N aste in questo punto, hanno le stesse coordinate» anche con aste a 200 m: ora la mappa si avvicina.
+- **Test:** 545, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Da decidere** (aggiunti alla ROADMAP):
+  - `data/aste.js` pesa 7,4 MB (2,2 MB compresso). Su un telefono medio in 4G elenco, mappa e assistente sono pronti in 3,3–4,0 secondi (stima del Collaudatore): è il momento di dividerlo o alleggerirlo, prima che superino i 5 secondi;
+  - il punto delle migliaia anche negli importi da 4 cifre («4.857 €» invece di «4857 €»);
+  - se il tasto indietro sulla mappa debba chiudere l'anteprima invece di uscire dalla pagina.
+- **Aspetta te:** il Merge della pull request #6; la scelta sull'intelligenza artificiale a pagamento per l'assistente.
+
 ## 01/12/2026 – Pubblicazione del 30/11 non riuscita per un problema di GitHub; il lettore della perizia sbaglia meno
 
 - **Sito pubblicato:** funziona, ma è ancora alle aste del 29/11. La raccolta n. 55 del 30/11 (15:38–16:32 UTC) ha raccolto le aste e caricato il pacchetto del sito. Un attimo dopo GitHub non l'ha trovato («Found 0 artifact(s)») e la pubblicazione è fallita. È un problema di GitHub, non del sito: le raccolte n. 52, 53 e 54, con lo stesso codice, erano riuscite. Non l'ho fatta ripartire a mano: la raccolta programmata di oggi dovrebbe ripubblicare tutto. Alle 17:45 controllo che la raccolta di oggi abbia pubblicato.
