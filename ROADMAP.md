@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 01/12/2026 (pubblicazione del 30/11 non riuscita per un problema di GitHub e secondo tentativo nel workflow; lettore della perizia con meno falsi allarmi; giro della squadra).
+Ultimo aggiornamento: 02/12/2026 (raccolta n. 56 riuscita, sito di nuovo aggiornato; collaudo di tutte le pagine e 10 correzioni; giro della squadra).
 
 ---
 
@@ -17,14 +17,15 @@ Ultimo aggiornamento: 01/12/2026 (pubblicazione del 30/11 non riuscita per un pr
 - valori di mercato **più prudenti**: con fonti discordanti si usa il valore più basso e il punteggio si ferma a "Da valutare";
 - **README** e documentazione riscritti; **182 test** automatici.
 
-**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato): il sito è rimasto alle aste del 29/11. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
+**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC, riuscita: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
 
 **Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
 - la posizione che non va più nei link verso l'elenco;
 - le foto degli annunci nella mappa;
 - dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;
 - dal 30/11, l'assistente che capisce molte più domande (anche scritte male) e il pulsante «Chiedi» in alto su ogni pagina;
-- dall'1/12, il secondo tentativo di pubblicazione e il lettore della perizia con meno falsi allarmi.
+- dall'1/12, il secondo tentativo di pubblicazione e il lettore della perizia con meno falsi allarmi;
+- dal 2/12, le correzioni del collaudo di tutte le pagine (telefono, mappa, bersagli da 44 px, ricerca istantanea).
 
 **Pubblicato:**
 - il 13/10 hai unito la pull request [#2](https://github.com/mazzucchellipietro6-spec/radaraste/pull/2);
@@ -234,6 +235,12 @@ Ultimo aggiornamento: 01/12/2026 (pubblicazione del 30/11 non riuscita per un pr
 ---
 
 ## Da decidere ⏸ (per te)
+
+**Nuove del 2/12 (collaudo di tutte le pagine):**
+- **Peso dei dati.** `data/aste.js` pesa 7,4 MB (2,2 MB compresso). Su un telefono medio in 4G elenco, mappa e assistente sono pronti in 3,3–4,0 secondi (stima del Collaudatore). Prima che superino i 5 secondi conviene dividerlo, per esempio per regione, o caricare prima un elenco leggero. È un lavoro grande: dimmi se lo vuoi.
+- **Importi da 4 cifre** senza il punto delle migliaia («4857 €» accanto a «10.000 €»): è la regola dell'italiano nel browser, si può cambiare.
+- **Mappa: tasto indietro** del browser. Oggi esce dalla pagina anche con un'anteprima aperta; potrebbe prima chiudere l'anteprima.
+- **Conteggi della chat e dell'elenco.** L'assistente filtra per tipo di immobile, l'elenco per parola: «Apri tutte le 7 aste» può aprire un elenco di 8. Per allinearli bisognerebbe dare all'elenco lo stesso filtro per tipo.
 
 **Nuove del 28/11 (lettore della perizia):**
 - **Punti critici su tutte le aste, già pronti.** Oggi il lettore parte quando apri la scheda e premi "Leggi la perizia". Si potrebbe leggere ogni perizia durante la raccolta del mattino e mostrare i punti critici direttamente sulle card e sulla mappa. Servono il tuo via e una verifica:
