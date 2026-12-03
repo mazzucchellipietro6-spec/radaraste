@@ -4,6 +4,23 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 03/12/2026 – Raccolta regolare; giro leggero in attesa del Merge e delle tue decisioni
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 57 è partita alle 03:56 UTC ed è riuscita alle 04:49 UTC, in tutti i passi (raccolta 53 minuti, pubblicazione al primo tentativo). Il 2/12 GitHub non aveva avviato nessuna raccolta all'ora normale: la n. 57 è probabilmente quella del 2/12 partita con un giorno di ritardo. Se oggi ne parte un'altra, non fa danni.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte:
+  - **n. 54 (29/11):** Portale 22.816 aste future, Demanio 7, 1.000 dettagli letti senza blocchi, 22.821 aste scritte, Cacciatore 5 affari.
+  - **n. 56 (1/12):** Portale 23.762, Demanio 6, 1.000 dettagli, 23.163 aste scritte (circa 600 in meno perché alle 23:45 le aste del giorno erano già iniziate e si tolgono), Cacciatore 10 affari.
+  - **n. 57 (3/12):** Portale 23.024, Demanio 7, 1.000 dettagli, 23.031 aste scritte, Cacciatore 8 affari.
+
+  Nessuna fonte è calata di colpo e nessuna è stata bloccata. Ogni raccolta dura 53 minuti, sotto il limite di 110. Telegram non è configurato (aspetta il tuo bot). Il controllo con l'orologio avanti di 90 giorni è stato fatto lunedì 30/11.
+- **Dati locali:** aggiornati stamattina, 23.031 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 4 affari su 639 aste nuove o ribassate (quello del sito ne ha scelti 8: legge più dettagli, 1.000 invece di 300).
+- **Nessun lavoro nuovo oggi:** la pull request #6 è già grande e aspetta il tuo Merge; le prossime voci della ROADMAP aspettano le tue decisioni. Così la squadra consuma poco del tuo limite settimanale. Nessun agente, quindi nessun Revisore.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte: intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa;
+  - il 2/12 mi hai scritto «Riprova». Non è chiaro a cosa ti riferivi e la mia domanda è stata interrotta da un riavvio: te l'ho richiesto nel resoconto.
+
 ## 02/12/2026 – Sito di nuovo aggiornato; collaudo di tutte le pagine
 
 - **Sito pubblicato:** aggiornato. GitHub ha fatto partire la raccolta programmata dell'1/12 (n. 56) solo alle 22:45 UTC: è riuscita in tutti i passi, pubblicazione compresa (23:39 UTC). Ieri alle 21 (ora italiana) non era ancora partita e te l'avevo scritto: si è risolta da sola.

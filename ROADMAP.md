@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 02/12/2026 (raccolta n. 56 riuscita, sito di nuovo aggiornato; collaudo di tutte le pagine e 10 correzioni; giro della squadra).
+Ultimo aggiornamento: 03/12/2026 (raccolta n. 57 riuscita; controllo della raccolta senza problemi; giro leggero in attesa del Merge della #6 e delle tue decisioni).
 
 ---
 
@@ -17,7 +17,7 @@ Ultimo aggiornamento: 02/12/2026 (raccolta n. 56 riuscita, sito di nuovo aggiorn
 - valori di mercato **più prudenti**: con fonti discordanti si usa il valore più basso e il punteggio si ferma a "Da valutare";
 - **README** e documentazione riscritti; **182 test** automatici.
 
-**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC, riuscita: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
+**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC e il 3/12 la n. 57 alle 03:56 UTC, tutte e due riuscite: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
 
 **Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
 - la posizione che non va più nei link verso l'elenco;
