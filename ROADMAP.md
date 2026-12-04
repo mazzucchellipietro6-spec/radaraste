@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia, chiesti il 27/11; giro della squadra).
+Ultimo aggiornamento: 04/12/2026 (raccolta n. 58 riuscita; controllo dei dati senza anomalie; giro leggero in attesa del Merge della #6 e delle tue decisioni).
 
 ---
 
@@ -17,11 +17,20 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
 - valori di mercato **più prudenti**: con fonti discordanti si usa il valore più basso e il punteggio si ferma a "Da valutare";
 - **README** e documentazione riscritti; **182 test** automatici.
 
-**URGENTE (dal 3/11, ancora il 28/11): il sito pubblicato non si aggiorna più.** La raccolta del 3/11 su GitHub è fallita al primo passo, i test. Su `main` un test degli abbonamenti aveva una data fissa e dal 3/11 fallisce da solo. Il sito resta visibile, ma con le aste del 2/11. La correzione è già nella pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4): con il **Merge** la raccolta riparte subito.
+**Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC e il 3/12 la n. 57 alle 03:56 UTC, tutte e due riuscite: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
+
+**Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
+- la posizione che non va più nei link verso l'elenco;
+- le foto degli annunci nella mappa;
+- dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;
+- dal 30/11, l'assistente che capisce molte più domande (anche scritte male) e il pulsante «Chiedi» in alto su ogni pagina;
+- dall'1/12, il secondo tentativo di pubblicazione e il lettore della perizia con meno falsi allarmi;
+- dal 2/12, le correzioni del collaudo di tutte le pagine (telefono, mappa, bersagli da 44 px, ricerca istantanea).
 
 **Pubblicato:**
 - il 13/10 hai unito la pull request [#2](https://github.com/mazzucchellipietro6-spec/radaraste/pull/2);
-- il 19/10 è stata pubblicata la correzione [#3](https://github.com/mazzucchellipietro6-spec/radaraste/pull/3). La scheda dell'asta era rotta. Ora ha zona OMI, linea del tempo, probabilità di vincere e stampa in PDF; in più c'è la mappa di calore degli sconti.
+- il 19/10 è stata pubblicata la correzione [#3](https://github.com/mazzucchellipietro6-spec/radaraste/pull/3). La scheda dell'asta era rotta. Ora ha zona OMI, linea del tempo, probabilità di vincere e stampa in PDF; in più c'è la mappa di calore degli sconti;
+- il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4): raccolta ripartita, mappa più interattiva, lettore della perizia, Radar 3D, Stratega su più anni, abbonamenti in modalità test (spenti).
 
 **Squadra quotidiana (dal 20/10):** ogni mattina alle 08:13 una squadra di assistenti controlla raccolta, dati e sito, ripara e porta avanti questa ROADMAP. Ruoli e regole sono in [SQUADRA.md](SQUADRA.md); il diario è in [docs/diario-squadra.md](docs/diario-squadra.md). Pubblica sempre tu, con Merge.
 
@@ -79,7 +88,8 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
   - per ogni punto mostra la frase esatta e la pagina; distingue le frasi rassicuranti ("non sono state riscontrate difformità", "Nessuna", "€ 0,00") e salta le domande del giudice e l'indice;
   - provato su 8 perizie vere del Portale (tenute solo in locale: contengono nomi e codici fiscali), da 6 a 79 pagine: meno di un secondo ciascuna;
   - le perizie scansionate (pagine fotografate) non si possono leggere: il lettore lo dice e indica i capitoli da cercare;
-  - nessun servizio a pagamento e nessun invio: il PDF non lascia il computer. pdf.js 4.10.38 (Apache 2.0) si carica solo quando serve.
+  - nessun servizio a pagamento e nessun invio: il PDF non lascia il computer. pdf.js 4.10.38 (Apache 2.0) si carica solo quando serve;
+  - dall'1/12 (in attesa del Merge) meno falsi allarmi, visti in altre 8 perizie vere: domande del giudice, ipotesi, moduli vuoti, titoli, formalità che si cancellano, quote «per ½ e per ½» che fanno l'intero. Sulle 16 perizie vere le segnalazioni passano da 193 a 165, senza perdere problemi veri: il Revisore ha provato 55 frasi pensate per ingannare le regole e ha ristretto quelle che nascondevano un problema.
 - ✅ **Scheda asta**:
   - valore con forchetta, fonte e affidabilità, controlli di coerenza;
   - costi e "Simula la tua offerta";
@@ -106,6 +116,7 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
   - Chat che capisce domande in italiano: luoghi, tipi, importi, date, domande di seguito.
   - Cerca, spiega un'asta, fa i conti (costi, mutuo, rendimento) e risponde sulle regole.
   - Fonti e affidabilità sotto ogni risposta.
+  - Dal 30/11 (in attesa del Merge): corregge gli errori di battitura e dice cosa ha corretto; capisce giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago e "da ristrutturare"; dice quante aste ci sono e che prezzi hanno; consiglia con tre domande (budget, zona, scopo); spiega cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode e il punteggio; ogni elenco si apre anche sulla mappa. Si apre dal pulsante «Chiedi» in alto su ogni pagina.
   - Collegamento AI pronto ma **spento**: `functions/api/consulente.js` e `config/consulente.js`, costi e attivazione in `CONSULENTE.md`.
 - ✅ **Stratega d'asta** (`stratega.html`, `js/stratega.js`, `scripts/lib/statistiche.mjs`).
   - Con capitale, mutuo, orizzonte, strategia e prudenza sceglie le aste e dice quanto offrire, la cauzione e quando pagare.
@@ -146,7 +157,7 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4)**: correzioni del sito pubblicato rivedute dal Revisore il 26/10, più tutto il lavoro dal 19/10 (dal 28/11 anche mappa più interattiva e lettore della perizia). Per pubblicare premi **Merge**.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati e dal 30/11 l'assistente che capisce di più. Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -167,7 +178,23 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
   - quando l'avviso ha delle foto, la prima compare in alto nelle card di home, elenco, affari e mappa; se non si apre torna l'icona;
   - le schede lette ogni giorno passano da 600 a 1000, con le stesse pause;
   - oggi le foto sono pubblicate per circa metà delle aste di cui si legge il dettaglio.
-- ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Dal 26/10 lavora leggera: al massimo 3 agenti al giorno.
+  - dal 28/11 la copertina è la prima foto leggera dell'immobile (fino a circa 700 KB, altrimenti la più leggera): il Portale dà solo i file originali, da 0,1 a quasi 4 MB. La galleria della scheda resta con tutte le foto. Vale per le schede lette da ora in poi.
+- ✅ **Schede della mappa** (29/11, su tua richiesta del 28/11, in attesa del Merge della pull request #6):
+  - in "In questa zona" e "Stesso punto" ogni asta è una scheda: la foto in alto se l'annuncio ce l'ha, poi punteggio, titolo, luogo, prezzo base e data;
+  - sotto ci sono le etichette con i dati che ci sono davvero: sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, superficie, tentativo, punti da controllare;
+  - l'anteprima mostra la descrizione completa con "Leggi tutto", i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
+  - provate su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro. Corretto anche un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
+- ✅ **Assistente che capisce di più** (30/11, su tua richiesta del 29/11: "un assistente intelligente a cui scrivere quello che voglio", in attesa del Merge della pull request #6):
+  - errori di battitura: "apartamento a milanno" diventa "appartamento a Milano" e la risposta lo dice; per un nome incompleto ("a Montecchio") propone i comuni;
+  - caratteristiche lette dal testo dell'avviso durante la raccolta (giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare): sui dati del 30/11 le hanno 6.745 immobili su 17.427 con descrizione. Anche elenco e mappa le trovano con la ricerca per parole;
+  - "quante case libere ci sono in Sicilia?", "quanto costano in media gli appartamenti a Milano?": conteggio e prezzi base contati sulle aste raccolte, con fonte;
+  - consiglio guidato ("cosa mi consigli?", "ho 80 mila euro"), domande generali con la norma accanto, risposte oneste su affitto e numero di camere;
+  - pulsante «Chiedi» in alto su ogni pagina; la risposta compare subito in vista su telefono, iPad e computer;
+  - corrette tre regole vecchie: "negozi a Roma" non trovava niente (anche "ufficio" e "posto auto" al singolare).
+  - il Revisore ha provato 230 frasi e 10.220 parole vere: ha tolto le correzioni sbagliate di parole giuste ("sono Mario" diventava "marzo", "a Cortina" Cortona, "con terrazzo" il comune di Terrazzo), ha reso più sicure statistiche e consigli e più precise le caratteristiche;
+  - le caratteristiche entrano nei dati pubblicati con la prima raccolta dopo il Merge;
+  - Resta a regole fisse, gratis e senza mandare dati a nessuno: per le frasi davvero libere serve un'AI vera (vedi "Da decidere", punto 4).
+- ✅ **Squadra quotidiana** attiva dal 20/10 ([SQUADRA.md](SQUADRA.md)). Lavora leggera: dal 2/11 al massimo 2 agenti al giorno.
 
 ---
 
@@ -209,12 +236,26 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
 
 ## Da decidere ⏸ (per te)
 
+**Nuove del 2/12 (collaudo di tutte le pagine):**
+- **Peso dei dati.** `data/aste.js` pesa 7,4 MB (2,2 MB compresso). Su un telefono medio in 4G elenco, mappa e assistente sono pronti in 3,3–4,0 secondi (stima del Collaudatore). Prima che superino i 5 secondi conviene dividerlo, per esempio per regione, o caricare prima un elenco leggero. È un lavoro grande: dimmi se lo vuoi.
+- **Importi da 4 cifre** senza il punto delle migliaia («4857 €» accanto a «10.000 €»): è la regola dell'italiano nel browser, si può cambiare.
+- **Mappa: tasto indietro** del browser. Oggi esce dalla pagina anche con un'anteprima aperta; potrebbe prima chiudere l'anteprima.
+- **Conteggi della chat e dell'elenco.** L'assistente filtra per tipo di immobile, l'elenco per parola: «Apri tutte le 7 aste» può aprire un elenco di 8. Per allinearli bisognerebbe dare all'elenco lo stesso filtro per tipo.
+
 **Nuove del 28/11 (lettore della perizia):**
 - **Punti critici su tutte le aste, già pronti.** Oggi il lettore parte quando apri la scheda e premi "Leggi la perizia". Si potrebbe leggere ogni perizia durante la raccolta del mattino e mostrare i punti critici direttamente sulle card e sulla mappa. Servono il tuo via e una verifica:
   - scaricare ogni giorno qualche migliaio di PDF dal Portale (circa 1 MB l'uno), con le stesse pause della raccolta;
   - le perizie contengono nomi e codici fiscali: nel sito andrebbero solo gli esiti per tema ("abusi: da verificare"), mai le frasi;
   - prima vanno rilette le condizioni d'uso del Portale per questo uso.
 - **Perizie scansionate.** Per leggerle servirebbe il riconoscimento del testo (OCR). Si può fare gratis nel browser (Tesseract.js, alcuni MB e qualche decina di secondi per perizia), oppure con un servizio AI a pagamento che capirebbe anche il contesto: i costi vanno in `CONSULENTE.md` e decidi tu.
+- **Testi legali e posizione.** La pagina dei cookie ora dice che i filtri della mappa possono contenere il centro del cerchio della distanza; l'informativa privacy (bozza) non parla ancora della posizione né delle tile di OpenStreetMap, che vedono la zona guardata come in ogni mappa. Sono testi tuoi da approvare.
+- **Mappa, ritocchi minori trovati dal Revisore:**
+  - «Sconto minimo» non passa all'elenco, che non ha questo filtro;
+  - i numeri della ricerca dei luoghi non tengono conto dei filtri;
+  - con «Vicino a me» l'elenco riceve un riquadro di circa 10 km invece del cerchio;
+  - dal 29/11 i lettori di schermo leggono per intero ogni scheda della zona (160-230 caratteri); si può accorciare spostando le etichette in una descrizione a parte;
+  - la superficie nelle schede della zona tornerebbe solo aggiungendo all'elenco da dove viene (`superficieDa`), cosa che tocca la raccolta.
+- **Lettore, ritocchi minori:** avviso quando solo alcune pagine sono scansionate; avanzamento annunciato meno spesso ai lettori di schermo; altre frasi da riconoscere («la conformità urbanistica non sussiste») e altri falsi allarmi da togliere.
 - **Prova con il tuo browser.** Il Portale permette di leggere le perizie da altri siti (intestazioni CORS presenti), ma il suo firewall blocca i browser automatici che uso per le prove, e non l'ho aggirato. Quindi "Leggi la perizia" è provato fino allo scarico. Dopo il Merge provalo su un immobile: se il Portale non lo lascia scaricare, la scheda lo dice e propone di scegliere il PDF a mano, che funziona.
 
 **Nuove del 30/10-2/11:**
@@ -259,7 +300,7 @@ Ultimo aggiornamento: 28/11/2026 (mappa più interattiva e lettore della perizia
      - un servizio per le email.
    - Vanno approvati anche i prezzi che ti proporrò.
 3. **Telegram**: crea il bot con @BotFather (gratis) e metti `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` nei Secrets (passi nel README). Il messaggio del mattino è già pronto ogni giorno.
-4. **Consulente AI**: se attivarlo, con quale servizio (consiglio Claude Sonnet 5.5) e con quale tetto di spesa. Costi per 10/100/1000 utenti in `CONSULENTE.md`. Serve anche Cloudflare Pages (punto 2).
+4. **Consulente AI**: se attivarlo, con quale servizio (consiglio Claude Sonnet 5.5) e con quale tetto di spesa. Costi per 10/100/1000 utenti in `CONSULENTE.md`. Serve anche Cloudflare Pages (punto 2). Dal 30/11 l'assistente gratuito capisce molte più domande; con l'AI capirebbe anche le frasi lunghe e libere e i ragionamenti su misura ("conviene di più questa o quella?").
 5. **Astalegale e Fallco**: attivarle o no? Il robots.txt lo consente, ma sono banche dati private tutelate (art. 102-bis L.d.A.) e duplicano il PVP.
 6. **Domini bloccati da questo ambiente** (impostazioni dell'ambiente → accesso alla rete):
    - `mazzucchellipietro6-spec.github.io`, per controllare il sito pubblicato da qui;

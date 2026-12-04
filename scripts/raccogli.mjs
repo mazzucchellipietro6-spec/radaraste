@@ -59,6 +59,7 @@ export function argomenti(a = process.argv.slice(2)) {
 // I campi dopo "vista" sono quelli dell'arricchimento e del punteggio, in ordine di frequenza (i valori vuoti in fondo
 // alla riga non si scrivono):
 //   numeroLotto, rialzo (rilancio minimo), rischi (chiavi di js/estrai.js; [] = testo controllato, nessun rischio),
+//   caratteristiche (giardino, box, vista mare... scritte nell'avviso: Estrai.caratteristiche; solo immobili, se presenti),
 //   tentativo (1 = prima asta trovata nell'indice), superficieMq; valore, valoreMin, valoreMax, fonteValore ('perizia',
 //   'primo-prezzo', 'prima-asta'), affidabilita, costoTotale, sconto, offertaMax, punteggio, punteggioCompleto
 //   (js/punteggio.js); deserte, primoPrezzo, ribasso (1 − prezzo / prezzo del tentativo precedente) solo se ci sono
@@ -68,7 +69,7 @@ export function argomenti(a = process.argv.slice(2)) {
 //   raccolta precedente); anomalia ('offerta-minima-sopra-base'). I dati lunghi sono in dettagli/XX.js.
 export const CAMPI = ['id', 'titolo', 'categoria', 'tipo', 'regione', 'provincia', 'comune', 'indirizzo', 'tribunale', 'rge', 'fonte',
   'prezzoBase', 'offertaMinima', 'dataAsta', 'ora', 'stato', 'linkAvviso', 'linkPerizia', 'linkPdf', 'lat', 'lng', 'descrizione', 'altriLink', 'pubblicata', 'vista',
-  'numeroLotto', 'rialzo', 'rischi', 'tentativo', 'superficieMq',
+  'numeroLotto', 'rialzo', 'rischi', 'caratteristiche', 'tentativo', 'superficieMq',
   'valore', 'valoreMin', 'valoreMax', 'fonteValore', 'affidabilita', 'costoTotale', 'sconto', 'offertaMax', 'punteggio', 'punteggioCompleto',
   'deserte', 'primoPrezzo', 'ribasso', 'dettaglio', 'termineOfferte', 'stima', 'nFoto', 'annoProcedura', 'copertina',
   'prezzoPrecedente', 'dataRibasso', 'anomalia',

@@ -84,7 +84,8 @@
     if (filtri.stato && a.stato !== filtri.stato) return false;
     if (!filtri.passate && a.dataAsta && a.dataAsta < oggi) return false;
     if (parole.length) {
-      if (a._cerca === undefined) a._cerca = senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].join(' '));
+      // anche le caratteristiche lette nell'avviso (giardino, box, vista mare...: js/estrai.js), come nel consulente
+      if (a._cerca === undefined) a._cerca = senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].concat(a.caratteristiche || []).join(' '));
       for (var i = 0; i < parole.length; i++) if (a._cerca.indexOf(parole[i]) < 0) return false;
     }
     return true;

@@ -906,6 +906,15 @@
     A.carica(id).then(function (a) {
       if (!a) { vuota('Asta non trovata', 'Non troviamo un\'asta con il codice «' + U.esc(id) + '». Forse è conclusa e non è più nell\'elenco, oppure il link è incompleto.'); return; }
       disegna(a);
+      // link a una sezione della scheda (dalla mappa: #sez-perizia): la sezione nasce adesso, il browser non ci è ancora andato.
+      // Salto immediato: con lo scorrimento animato del sito, sul telefono attraversava tutta la pagina in circa 2 secondi.
+      var sez = /^#sez-[a-z]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+      if (sez) {
+        var radice = document.documentElement, prima = radice.style.scrollBehavior;
+        radice.style.scrollBehavior = 'auto';
+        sez.scrollIntoView();
+        radice.style.scrollBehavior = prima;
+      }
     }).catch(function (e) {
       vuota('Scheda non disponibile', 'Non è stato possibile caricare i dati dell\'asta (' + U.esc(e && e.message || 'errore sconosciuto') + '). Riprova tra poco.');
     });

@@ -254,3 +254,71 @@ test('Stratega, «Il patrimonio nel tempo»: «Cosa non sappiamo» con lo stesso
   const css = await readFile(path.join(RADICE, 'assets/css/assistenti.css'), 'utf8');
   assert.match(css, /\.cb-due ul \{[^}]*font-size: 14px/);
 });
+
+test('assistente da ogni pagina: «Chiedi» nell\'intestazione porta al consulente; la chat apre i risultati anche sulla mappa', async () => {
+  const ui = await readFile(path.join(RADICE, 'js/ui.js'), 'utf8');
+  assert.match(ui, /'<a class="chiedi-btn" href="consulente\.html"' \+ \(qui === 'consulente\.html' \? ' aria-current="page"' : ''\)/);
+  // nome accessibile "Chiedi all'assistente": comincia con il testo visibile (WCAG 2.5.3)
+  assert.match(ui, /<span class="testo">Chiedi<\/span><span class="sr-only"> all\\'assistente<\/span><\/a>/);
+  const css = await readFile(path.join(RADICE, 'assets/css/style.css'), 'utf8');
+  assert.match(css, /\.chiedi-btn \{ min-width: 44px; height: 44px; \}/, 'bersaglio da 44 px su telefono');
+  const html = await readFile(path.join(RADICE, 'consulente.html'), 'utf8');
+  const i = (f) => html.indexOf('<script src="' + f + '"></script>');
+  assert.ok(i('js/estrai.js') > 0 && i('js/estrai.js') < i('js/consulente.js'), 'js/estrai.js (caratteristiche dal titolo) prima di js/consulente.js');
+  const pag = await readFile(path.join(RADICE, 'js/pages/consulente.js'), 'utf8');
+  assert.match(pag, /function linkMappa\(f\) \{ var j = JSON\.stringify\(f \|\| \{\}\); return 'mappa\.html\?filtri=' \+ encodeURIComponent\(j\); \}/);
+  assert.match(pag, /Vedi sulla mappa/);
+});
+
+test('bersagli da 44 px sugli schermi da toccare (collaudo del 2/12): ricerca nell\'intestazione, piè di pagina, esempi della home, indici, Radar 3D, cursori', async () => {
+  const leggi = (f) => readFile(path.join(RADICE, f), 'utf8');
+  const css = await leggi('assets/css/style.css');
+  // la regola fino a 1139 px (min-width: 0, larga 40) viene dopo quelle dei bersagli: i 44 px della ricerca vanno ridati dopo di lei
+  const stretta = css.indexOf('@media (max-width: 1139px) { .cerca-btn .testo, .cerca-btn kbd { display: none; } .cerca-btn { min-width: 0; width: 40px;');
+  const ridata = css.indexOf('@media (max-width: 899px), (max-width: 1139px) and (pointer: coarse) { .cerca-btn { min-width: 44px; } }');
+  assert.ok(stretta > 0 && ridata > stretta, 'i 44 px della ricerca dopo la regola che la stringe');
+  assert.match(css, /@media \(max-width: 340px\) \{ \.site-header \.wrap \{ gap: 6px; \} \}/, 'marchio e tre pulsanti dentro i margini a 320 px');
+  const inizio = css.indexOf('/* ---------- bersagli da toccare >= 44 px su telefono ---------- */');
+  const blocco = css.slice(inizio, css.indexOf('/* ---------- home ---------- */', inizio));
+  assert.match(blocco, /\.site-header \.brand, \.piede-marchio \.brand \{ min-height: 44px; \}/);
+  assert.match(blocco, /input\[type=range\] \{ height: 44px; \}/);
+  assert.match(css, /\.piede-colonne li a \{ min-height: 44px; min-width: 44px; \}/, '«Home» e «Aste» del piè di pagina erano larghi 39 e 30 px');
+  assert.match(css, /\.chiedi-esempi a \{ min-height: 44px; display: inline-flex; align-items: center; \}/);
+  assert.match(await leggi('assets/css/assistenti.css'), /\.gd-indice a \{ min-height: 44px; display: inline-flex; align-items: center; \}/);
+  const abb = await leggi('assets/css/abbonamenti.css');
+  assert.match(abb, /\.legale-indice a \{ min-height: 44px;/);
+  assert.match(abb, /\.legale-altri a \{ min-height: 44px; min-width: 44px;/);
+  const r3 = await leggi('assets/css/radar3d.css');
+  const tocco = r3.slice(r3.lastIndexOf('@media (max-width: 899px), (pointer: coarse) {'));
+  assert.match(tocco, /\.r3-tutti \{ min-height: 44px; \}/);
+  assert.match(tocco, /\.r3-mappa \.maplibregl-ctrl-group button \{ width: 44px; height: 44px; \}/);
+});
+
+test('consulente su telefono: il riquadro «In numeri» resta dentro la risposta e gli importi non si spezzano (collaudo del 2/12)', async () => {
+  const css = await readFile(path.join(RADICE, 'assets/css/assistenti.css'), 'utf8');
+  assert.match(css, /\.cs-msg\.lui \.cs-corpo \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(css, /\.cs-conti \.line b \{ white-space: normal; text-align: right; \}/);
+  // i valori vanno a capo solo negli spazi normali: tra la cifra e il simbolo € lo spazio è unificatore
+  assert.equal(menu().eur(4473000), '4.473.000 €');
+});
+
+test('ricerca istantanea: i numeri contano solo le aste in corso, come l\'elenco che si apre (collaudo del 2/12/2026)', async () => {
+  const js = await readFile(path.join(RADICE, 'js/cerca.js'), 'utf8');
+  const da = (nome) => { const i = js.indexOf('  function ' + nome + '('); assert.ok(i >= 0, nome); return js.slice(i, js.indexOf('\n  }\n', i) + 4); };
+  const GEO = { regioni: ['Campania'], province: { NA: { nome: 'Napoli', regione: 'Campania' } } };
+  const norm = (t) => String(t || '').toLowerCase();
+  const costruisci = new Function('root', 'norm', da('inCorso') + da('costruisciIndice') + '\nreturn costruisciIndice;')({ GEO }, norm);
+  const aste = [
+    { id: 'a', comune: 'Napoli', provincia: 'NA', regione: 'Campania', tribunale: 'Napoli', tipo: 'Immobile residenziale', dataAsta: '2026-12-01' },
+    { id: 'b', comune: 'Napoli', provincia: 'NA', regione: 'Campania', tribunale: 'Napoli', tipo: 'Immobile residenziale', dataAsta: '2026-12-10' },
+    { id: 'c', comune: 'Napoli', provincia: 'NA', regione: 'Campania', tribunale: 'Napoli', tipo: 'Immobile residenziale' }
+  ];
+  const ind = costruisci(aste, '2026-12-02');
+  const n = (lista, re) => lista.find((v) => re.test(v.nome)).n;
+  assert.equal(n(ind.luoghi, /^Napoli \(NA\)$/), 2, 'la passata (1/12) non conta; quella senza data sì, come nell\'elenco');
+  assert.equal(n(ind.luoghi, /^Campania$/), 2);
+  assert.equal(n(ind.tribunali, /Napoli/), 2);
+  // la ricerca per parole trova comunque anche le aste passate (testo pronto per tutte)
+  assert.ok(aste.every((a) => typeof a._n === 'string'));
+  assert.match(js, /costruisciIndice\(l, U\.oggi\(\)\)/);
+});
