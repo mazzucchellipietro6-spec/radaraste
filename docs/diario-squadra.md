@@ -4,6 +4,20 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 04/12/2026 – Raccolta regolare; controllo dei dati senza anomalie
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 58 è partita alle 05:19 UTC ed è riuscita alle 06:12 UTC, pubblicazione al primo tentativo. Portale 22.766 aste future, Demanio 8, 1.000 dettagli letti senza blocchi, 22.774 aste scritte, Cacciatore 10 affari.
+- **Controllo dei dati (venerdì, versione breve del capo squadra)**, sui dati locali di stamattina (22.785 aste da 2 fonti, 300 dettagli letti senza blocchi, 9 affari scelti dal Cacciatore locale):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data;
+  - 289 aste hanno il prezzo base a zero nella fonte (trattato come mancante) e 145 l'offerta minima sopra il prezzo base (segnalate), come nei giorni scorsi;
+  - sconto con valore affidabile per 130 aste. Le 6 sopra il 70% si spiegano con molte aste andate deserte. Due sono tra gli affari di oggi:
+    - Ozieri: stima del perito 100.530 €, prezzo della prima asta conosciuta 33.929 €, oggi 19.085 € al terzo tentativo conosciuto. È il calo atteso con ribassi del 25%;
+    - alloggio con autorimessa: stima 36.830 €, oggi 7.900 €. Il testo dell'avviso segnala un immobile degradato, e la scheda lo mostra tra i rischi;
+  - 69 gruppi di aste con stessa procedura, lotto, data e prezzo: come il 1/12, quasi sempre beni diversi della stessa procedura.
+- **Nessun lavoro nuovo e nessun agente:** come ieri, la pull request #6 aspetta il tuo Merge e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
 ## 03/12/2026 – Raccolta regolare; giro leggero in attesa del Merge e delle tue decisioni
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 57 è partita alle 03:56 UTC ed è riuscita alle 04:49 UTC, in tutti i passi (raccolta 53 minuti, pubblicazione al primo tentativo). Il 2/12 GitHub non aveva avviato nessuna raccolta all'ora normale: la n. 57 è probabilmente quella del 2/12 partita con un giorno di ritardo. Se oggi ne parte un'altra, non fa danni.
