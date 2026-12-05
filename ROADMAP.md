@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 04/12/2026 (raccolta n. 58 riuscita; controllo dei dati senza anomalie; giro leggero in attesa del Merge della #6 e delle tue decisioni).
+Ultimo aggiornamento: 05/12/2026 (controllo breve delle pagine principali senza difetti; giro leggero in attesa del Merge della #6 e delle tue decisioni).
 
 ---
 

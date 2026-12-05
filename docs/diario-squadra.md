@@ -4,6 +4,18 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 05/12/2026 – Controllo breve delle pagine principali, nessun difetto
+
+- **Sito pubblicato:** alle aste del 4/12. La raccolta n. 58 del 4/12 è riuscita; quella di oggi alle 07:33 UTC non era ancora partita, perché GitHub avvia quelle programmate con ritardi variabili. Alle 17 controllo che sia andata bene.
+- **Dati locali:** aggiornati stamattina, 22.917 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 2 affari su 684 aste nuove o ribassate.
+- **Controllo delle pagine (sabato, versione breve del capo squadra):**
+  - il Collaudatore ha provato tutte le pagine mercoledì e da allora sono cambiati solo diario e ROADMAP. Oggi ho riprovato le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta) su telefono e computer;
+  - nessun errore, nessuna richiesta fallita, nessun link rotto, niente che esca dallo schermo; tutte pronte in meno di 1,3 secondi sul computer di lavoro;
+  - resta solo una piccola sovrapposizione già vista mercoledì sulla mappa del telefono, tra il titolo «Mappa delle aste» e il pulsante «Filtri».
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
 ## 04/12/2026 – Raccolta regolare; controllo dei dati senza anomalie
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 58 è partita alle 05:19 UTC ed è riuscita alle 06:12 UTC, pubblicazione al primo tentativo. Portale 22.766 aste future, Demanio 8, 1.000 dettagli letti senza blocchi, 22.774 aste scritte, Cacciatore 10 affari.
