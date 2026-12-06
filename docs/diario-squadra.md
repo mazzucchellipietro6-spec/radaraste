@@ -4,6 +4,14 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 06/12/2026 – Domenica: nessun controllo, nessun lavoro nuovo
+
+- **Sito pubblicato:** alle aste del 5/12. La raccolta n. 59 del 5/12 è partita alle 13:27 UTC ed è riuscita alle 14:20 UTC. Quella di oggi non era ancora partita alle 07:14 UTC: alle 17:30 controllo che sia andata bene.
+- **Dati locali:** aggiornati stamattina, 22.939 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 35 aste nuove o ribassate.
+- **Squadra:** la domenica non ci sono controlli a rotazione. Non ci sono lavori rimasti a metà, e le prossime voci della ROADMAP aspettano le tue decisioni: nessun agente.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6 (dal 28/11); le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
 ## 05/12/2026 – Controllo breve delle pagine principali, nessun difetto
 
 - **Sito pubblicato:** alle aste del 4/12. La raccolta n. 58 del 4/12 è riuscita; quella di oggi alle 07:33 UTC non era ancora partita, perché GitHub avvia quelle programmate con ritardi variabili. Alle 17 controllo che sia andata bene.
