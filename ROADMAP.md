@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 06/12/2026 (raccolta n. 59 riuscita; domenica senza controlli; giro leggero in attesa del Merge della #6 e delle tue decisioni).
+Ultimo aggiornamento: 07/12/2026 (raccolte n. 58–60 regolari; test con l'orologio avanti di 90 giorni verdi; giro leggero in attesa del Merge della #6 e delle tue decisioni).
 
 ---
 

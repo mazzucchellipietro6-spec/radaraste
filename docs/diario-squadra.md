@@ -4,6 +4,20 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 07/12/2026 – Controllo della raccolta: tutto regolare
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 60 del 6/12 è partita alle 13:37 UTC ed è riuscita alle 14:31 UTC; quella di oggi non era ancora partita alle 07:14 UTC (GitHub avvia le raccolte programmate con ritardi variabili).
+- **Controllo della raccolta (lunedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 58 (4/12): Portale 22.766 aste future, Demanio 8, 22.774 aste scritte, Cacciatore 10 affari;
+  - n. 59 (5/12): Portale 22.919, Demanio 8, 22.923 aste scritte, Cacciatore 10 affari;
+  - n. 60 (6/12): Portale 22.934, Demanio 7, 22.923 aste scritte, Cacciatore 2 affari (domenica: solo 37 aste nuove o ribassate da analizzare);
+  - ogni volta 1.000 dettagli letti senza blocchi, raccolta di 53 minuti, pubblicazione al primo tentativo. Nessuna fonte è calata di colpo.
+  - `npm run test:futuro` (orologio avanti di 90 giorni, una volta a settimana): 545 test, tutti verdi.
+- **Dati locali:** aggiornati stamattina, 22.950 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 2 affari su 30 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11 e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 06/12/2026 – Domenica: nessun controllo, nessun lavoro nuovo
 
 - **Sito pubblicato:** alle aste del 5/12. La raccolta n. 59 del 5/12 è partita alle 13:27 UTC ed è riuscita alle 14:20 UTC. Quella di oggi non era ancora partita alle 07:14 UTC: alle 17:30 controllo che sia andata bene.
