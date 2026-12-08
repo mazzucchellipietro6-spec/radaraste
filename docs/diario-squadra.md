@@ -4,6 +4,18 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 08/12/2026 – Controllo dei dati: nessuna anomalia
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 61 del 7/12 è partita alle 15:35 UTC ed è riuscita alle 16:29 UTC.
+- **Dati locali:** aggiornati stamattina, 22.981 aste da 2 fonti (Portale 22.974, Demanio 7), 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 10 affari su 194 aste nuove o ribassate.
+- **Controllo dei dati (martedì, versione breve del capo squadra):**
+  - nessun id doppio, nessuna asta già passata, nessuna senza data; 289 prezzi base a zero nella fonte (trattati come mancanti) e 90 offerte minime sopra il prezzo base (segnalate);
+  - sconto con valore affidabile per 241 aste, il doppio di una settimana fa. Il valore viene sempre dalla stima del perito, letta nel dettaglio dell'asta: in locale si leggono 300 nuovi dettagli al giorno, quindi le aste con la stima crescono;
+  - gli affari di oggi sono quasi tutti al secondo, terzo o quarto tentativo conosciuto, con il prezzo già sceso rispetto alla stima. In alcuni anche il prezzo della prima asta conosciuta è molto sotto la stima: per esempio un terreno edificabile a Casamassima ha stima 817.610 €, prima asta conosciuta 258.697 € e oggi 194.023 €. Per questo l'affidabilità del valore resta «media» e il punteggio lo tiene in conto; prima di offrire va letta la perizia.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 07/12/2026 – Controllo della raccolta: tutto regolare
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 60 del 6/12 è partita alle 13:37 UTC ed è riuscita alle 14:31 UTC; quella di oggi non era ancora partita alle 07:14 UTC (GitHub avvia le raccolte programmate con ritardi variabili).
