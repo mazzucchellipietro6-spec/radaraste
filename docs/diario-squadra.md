@@ -4,6 +4,15 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 09/12/2026 – Controllo breve delle pagine principali, nessun difetto nuovo
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 62 dell'8/12 è partita alle 15:37 UTC ed è riuscita alle 16:31 UTC.
+- **Dati locali:** aggiornati stamattina, 23.035 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 81 aste nuove o ribassate.
+- **Controllo delle pagine (mercoledì, versione breve del capo squadra):** le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta) su telefono e computer. Nessun errore, nessuna richiesta fallita, nessun link rotto, niente che esca dallo schermo, tutte pronte in meno di 1,5 secondi sul computer di lavoro. Resta la piccola sovrapposizione già nota sulla mappa del telefono, tra il titolo e il pulsante «Filtri».
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 08/12/2026 – Controllo dei dati: nessuna anomalia
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 61 del 7/12 è partita alle 15:35 UTC ed è riuscita alle 16:29 UTC.
