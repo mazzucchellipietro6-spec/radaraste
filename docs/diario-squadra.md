@@ -4,6 +4,19 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 10/12/2026 – Controllo della raccolta: tutto regolare
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 63 del 9/12 è partita alle 17:58 UTC ed è riuscita alle 18:53 UTC.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 61 (7/12): Portale 23.082 aste future, Demanio 7, 22.948 aste scritte, Cacciatore 6 affari;
+  - n. 62 (8/12): Portale 22.979, Demanio 7, 22.962 aste scritte, Cacciatore 9 affari;
+  - n. 63 (9/12): Portale 23.551, Demanio 8, 23.149 aste scritte, Cacciatore 10 affari. Le aste scritte sono meno di quelle trovate perché alle 19 le aste del giorno sono già iniziate e si tolgono;
+  - ogni volta 1.000 dettagli letti senza blocchi, raccolta di circa 53 minuti, pubblicazione al primo tentativo. Nessuna fonte è calata di colpo.
+- **Dati locali:** aggiornati stamattina, 23.177 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 631 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 09/12/2026 – Controllo breve delle pagine principali, nessun difetto nuovo
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 62 dell'8/12 è partita alle 15:37 UTC ed è riuscita alle 16:31 UTC.
