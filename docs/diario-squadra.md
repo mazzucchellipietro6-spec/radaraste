@@ -4,6 +4,23 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 11/12/2026 – Nuovo computer di lavoro; controllo dei dati senza anomalie
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 64 del 10/12 è partita alle 19:48 UTC ed è riuscita alle 20:42 UTC.
+- **Nuovo computer di lavoro:** stanotte la sessione è passata su un computer nuovo.
+  - Il codice è intatto: il branch coincide con GitHub e i 545 test passano.
+  - Sono andati persi solo i file che non stavano su GitHub: dati e log locali, script di prova, le perizie tenute in locale (contenevano dati personali, quindi meglio così) e la cache dei dettagli già letti.
+  - Il sito pubblicato e la raccolta su GitHub non ne risentono: hanno la loro cache.
+  - Ho rifatto la raccolta locale da zero, con 470 richieste al Portale invece delle solite 350, per ricostruire lo storico. Non ci sono stati blocchi.
+- **Controllo dei dati (venerdì, versione breve del capo squadra)**, sui dati locali di stamattina (22.856 aste da 2 fonti):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data, nessun punteggio fuori scala;
+  - 260 prezzi base a zero nella fonte (trattati come mancanti) e 80 offerte minime sopra il prezzo base (segnalate);
+  - in locale solo 12 aste hanno uno sconto affidabile, perché la cache dei dettagli con la stima del perito è ripartita da zero. Tornerà a crescere con 300 dettagli al giorno. Sul sito pubblicato non cambia niente;
+  - il Cacciatore locale ha scelto 2 affari su 660 aste nuove o ribassate, tutti e due al secondo tentativo e con data futura.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 10/12/2026 – Controllo della raccolta: tutto regolare
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 63 del 9/12 è partita alle 17:58 UTC ed è riuscita alle 18:53 UTC.
