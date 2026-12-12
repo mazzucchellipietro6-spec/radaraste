@@ -4,6 +4,15 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 12/12/2026 – Raccolta regolare; nessun controllo delle pagine perché il sito non è cambiato
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 65 dell'11/12 è partita alle 20:59 UTC ed è riuscita alle 21:52 UTC.
+- **Dati locali:** aggiornati stamattina, 22.247 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 5 affari su 441 aste nuove o ribassate.
+- **Controllo delle pagine (sabato):** saltato. Dal controllo di mercoledì 9/12, senza difetti nuovi, sono cambiati solo il diario e la ROADMAP, non il sito.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 11/12/2026 – Nuovo computer di lavoro; controllo dei dati senza anomalie
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 64 del 10/12 è partita alle 19:48 UTC ed è riuscita alle 20:42 UTC.
