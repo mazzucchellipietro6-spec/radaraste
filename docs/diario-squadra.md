@@ -8,6 +8,7 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 65 dell'11/12 è partita alle 20:59 UTC ed è riuscita alle 21:52 UTC.
 - **Dati locali:** aggiornati stamattina, 22.247 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 5 affari su 441 aste nuove o ribassate.
+- **Numero di aste:** il Portale ha 22.240 aste future, 611 in meno di ieri (−2,7%). Nelle ultime settimane il numero è oscillato tra 22.766 e 23.762, secondo il giorno e l'ora: venerdì si chiudono molte aste e nel fine settimana se ne pubblicano poche. Non è un calo improvviso della fonte; lo ricontrollo lunedì con il controllo della raccolta.
 - **Controllo delle pagine (sabato):** saltato. Dal controllo di mercoledì 9/12, senza difetti nuovi, sono cambiati solo il diario e la ROADMAP, non il sito.
 - **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
 - **Test:** 545, tutti verdi.
