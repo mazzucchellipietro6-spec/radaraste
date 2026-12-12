@@ -127,7 +127,7 @@
 /* block e non inline-block: con una voce su due righe il numero resta sulla prima */
 .legale-indice a { display: block; padding: 3px 0; color: var(--fg-2); text-decoration: none; }
 .legale-indice a:hover { color: var(--accent); text-decoration: underline; }
-@media (max-width: 899px), (pointer: coarse) { .legale-indice a { min-height: 40px; display: inline-flex; align-items: center; } }
+@media (max-width: 899px), (pointer: coarse) { .legale-indice a { min-height: 44px; display: inline-flex; align-items: center; } }
 .legale-testo { display: grid; gap: 34px; max-width: 76ch; min-width: 0; }
 .legale-testo section { display: grid; gap: 12px; scroll-margin-top: 88px; min-width: 0; }
 .legale-testo h2 { font-size: clamp(20px, 2vw, 24px); }
@@ -162,7 +162,7 @@
 .legale-altri { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
 .legale-altri a { color: var(--fg-2); }
 .legale-altri a[aria-current="page"] { color: var(--fg); font-weight: 600; text-decoration: none; }
-@media (max-width: 899px), (pointer: coarse) { .legale-altri a { min-height: 44px; display: inline-flex; align-items: center; } }
+@media (max-width: 899px), (pointer: coarse) { .legale-altri a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; } }
 
 @media print {
   .legale-indice, .legale-altri, .pz-periodo { display: none !important; }

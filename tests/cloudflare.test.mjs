@@ -51,6 +51,25 @@ test('workflow: Cloudflare Pages dopo GitHub Pages, solo se c\'è il progetto, t
   assert.match(y, /- id: deploy\s*\n\s+uses: actions\/deploy-pages@v\d+/);
 });
 
+test('workflow: la pubblicazione su GitHub Pages si riprova una volta (raccolta n. 55 del 30/11/2026: pacchetto non trovato)', async () => {
+  const y = await leggi('.github/workflows/aggiorna-aste.yml');
+  // primo tentativo: un errore non ferma il lavoro…
+  assert.match(y, /- id: deploy\s*\n\s+uses: actions\/deploy-pages@v\d+\s*\n(?:\s+#.*\n)*\s+continue-on-error: true\s*\n/);
+  // …perché dopo un minuto c'è il secondo, senza continue-on-error: se fallisce anche questo il lavoro è fallito
+  const i2 = y.indexOf('- id: deploy2'), f2 = y.slice(i2 + 1).search(/\n {6}- /);
+  const attesa = passo(y, 'Attendi prima di riprovare la pubblicazione'), secondo = i2 < 0 ? null : f2 < 0 ? y.slice(i2) : y.slice(i2, i2 + 1 + f2);
+  assert.ok(attesa && secondo, 'passi di attesa e di secondo tentativo');
+  assert.match(attesa, /^\s+if: steps\.deploy\.outcome == 'failure'\s*$/m);
+  assert.match(attesa, /^\s+run: sleep \d+\s*$/m);
+  assert.match(secondo, /^\s+if: steps\.deploy\.outcome == 'failure'\s*$/m);
+  assert.match(secondo, /^\s+uses: actions\/deploy-pages@v\d+\s*$/m);
+  assert.doesNotMatch(secondo, /continue-on-error/);
+  assert.match(y, /- id: deploy2\s*\n\s+name: Pubblica su GitHub Pages \(secondo tentativo\)/);
+  // l'indirizzo del sito arriva da quello dei due tentativi che è riuscito; Cloudflare resta dopo GitHub Pages
+  assert.match(y, /url: \$\{\{ steps\.deploy\.outputs\.page_url \|\| steps\.deploy2\.outputs\.page_url \}\}/);
+  assert.ok(y.indexOf('- name: Pubblica su Cloudflare Pages') > y.indexOf('- id: deploy2'));
+});
+
 test('workflow: wrangler con una versione esatta (3 o 4) e Node adatto', async () => {
   const y = await leggi('.github/workflows/aggiorna-aste.yml');
   const usi = [...y.matchAll(/wrangler@(\S+)/g)].map((m) => m[1]);

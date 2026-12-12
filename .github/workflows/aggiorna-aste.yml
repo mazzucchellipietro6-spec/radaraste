@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 110
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -148,6 +148,19 @@ jobs:
           path: _site
 
       - id: deploy
+        uses: actions/deploy-pages@v4
+        # GitHub a volte non trova il pacchetto appena caricato: raccolta n. 55 del 30/11/2026, pacchetto caricato alle
+        # 16:32:01 e cercato un attimo dopo ("Found 0 artifact(s)"), sito rimasto ai dati del giorno prima. Si riprova
+        # una volta dopo un minuto; se fallisce anche il secondo tentativo il lavoro risulta fallito come prima.
+        continue-on-error: true
+
+      - name: Attendi prima di riprovare la pubblicazione
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+
+      - id: deploy2
+        name: Pubblica su GitHub Pages (secondo tentativo)
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
 
       # Cloudflare Pages (per gli abbonamenti): stessa cartella _site più le funzioni di functions/, che wrangler

@@ -17,7 +17,7 @@
   'use strict';
 
   var DIZIONARIO = ['categoria', 'tipo', 'regione', 'provincia', 'comune', 'tribunale', 'fonte', 'dataAsta', 'ora', 'stato', 'pubblicata', 'vista',
-    'termineOfferte', 'dettaglio', 'dataRibasso', 'rischi', 'fonteValore', 'affidabilita', 'anomalia', 'numeroLotto', 'annoProcedura'];
+    'termineOfferte', 'dettaglio', 'dataRibasso', 'rischi', 'caratteristiche', 'fonteValore', 'affidabilita', 'anomalia', 'numeroLotto', 'annoProcedura'];
   var LINK = ['linkAvviso', 'linkPerizia', 'linkPdf'];
 
   /* Foto di copertina: solo immagini di resource-pvp.giustizia.it (lo stesso dominio è in img-src della CSP, _headers).

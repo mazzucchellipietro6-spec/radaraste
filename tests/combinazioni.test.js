@@ -163,3 +163,9 @@ test('ruolo: un bar con autorimessa e un\'unità con garage non sono pertinenze 
   ], { T, oggi: '2026-10-30' });
   assert.equal(r.trovate, 0);
 });
+
+test('pagina delle combinazioni: con un filtro la sintesi dice quante ne restano, non solo «le prime 60» (collaudo del 2/12)', () => {
+  const pag = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'pages', 'combinazioni.js'), 'utf8');
+  assert.match(pag, /var filtrate = filtro\.tipo \|\| filtro\.affidabili \|\| filtro\.regione \? ': <b>' \+ n\(l\.length\) \+ '<\/b> con i filtri scelti' : '';/);
+  assert.match(pag, /', ordinate per tipo, affidabilità e sconto' \+ filtrate \+ '\. Aggiornato il '/);
+});

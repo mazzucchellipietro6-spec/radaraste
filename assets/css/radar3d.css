@@ -188,3 +188,8 @@
   .r3-ripiego { align-items: start; padding-top: 70px; }
 }
 @media (max-width: 899px) and (prefers-reduced-motion: reduce) { .r3-foglio { transition: none; } }
+/* schermi da toccare: «Tutti i mesi» (era alto 32 px) e i pulsanti dello zoom (40 px) a 44 px, come nel resto del sito (collaudo del 2/12) */
+@media (max-width: 899px), (pointer: coarse) {
+  .r3-tutti { min-height: 44px; }
+  .r3-mappa .maplibregl-ctrl-group button { width: 44px; height: 44px; }
+}

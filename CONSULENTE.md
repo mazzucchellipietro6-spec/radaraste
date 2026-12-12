@@ -1,6 +1,6 @@
 # Consulente d'asta AI – progetto
 
-**Stato (13/10/2026):** la chat è nel sito (`consulente.html`) e risponde **con le regole del sito**, gratis e senza mandare dati a nessuno. Il collegamento a un servizio AI è **pronto ma spento**: nessun servizio a pagamento attivato e nessuna chiave API usata. Decidi tu se e quale servizio usare, dopo aver letto questo documento (sezione 6: come attivarlo).
+**Stato (30/11/2026):** la chat è nel sito (`consulente.html`, pulsante **«Chiedi»** in alto su ogni pagina) e risponde **con le regole del sito**, gratis e senza mandare dati a nessuno. Il 30/11 ha imparato a capire molte più frasi (vedi sezione 5). Il collegamento a un servizio AI è **pronto ma spento**: nessun servizio a pagamento attivato e nessuna chiave API usata. Decidi tu se e quale servizio usare, dopo aver letto questo documento (sezione 6: come attivarlo).
 
 > **Avvertenza.** I prezzi dei servizi AI di OpenAI, Google, Groq, OpenRouter e Mistral vengono da estratti di ricerca. La rete di questo ambiente non ha permesso di aprire le pagine ufficiali dei listini: **vanno ricontrollati a mano prima di decidere** (link nella tabella). I prezzi di Claude vengono dalla documentazione ufficiale di Anthropic (listino al 06/10/2026).
 
@@ -113,6 +113,20 @@ A questo si aggiunge il ponte serverless, gratuito nei piani base fino a un cert
   - ricerche con luogo (comune, provincia, regione), tipo (appartamento, villa, box, terreno, negozio, auto…), importi scritti in tutti i modi ("150 mila", "150k", "tra 50 e 80 mila"), "solo liberi", "buoni affari", date ("entro novembre");
   - domande di seguito ("e a Lecce?", "e sotto i 100 mila?", "e se fosse prima casa?"), mentre una domanda completa riparte da zero;
   - spiegazione di un'asta, costi totali con le imposte (`js/calcoli.js`), rata e budget del mutuo (`js/mutuo.js`: senza tasso lo chiede, non lo inventa), rendimento dell'affitto, affari di oggi, 15 voci di guida alla procedura con le norme (le stesse della pagina `guida.html`).
+
+### Aggiunto il 30/11/2026 (richiesta: "un assistente intelligente a cui scrivere quello che voglio")
+
+- **Errori di battitura:** "apartamento a milanno" diventa "appartamento a Milano" e la risposta lo dice ("Ho letto «milanno» come «Milano (MI)»"). Si corregge solo verso luoghi con aste in corso (dopo "a", "in", "provincia di"…) e parole chiave del consulente, mai le parole comuni e mai quelle corte. Per un nome incompleto ("a Montecchio") propone i comuni con quel nome.
+- **Caratteristiche:** giardino, terrazzo, balcone, box o posto auto, cantina, ascensore, piscina, vicino al mare o al lago, da ristrutturare. La raccolta le legge nel testo dell'avviso (`Estrai.caratteristiche`, campo `caratteristiche` dell'elenco), senza contare quelle negate ("privo di ascensore") e i nomi di vie ("via dei Giardini"). Anche l'elenco e la mappa le trovano con la ricerca per parole.
+- **Quante aste e che prezzi:** "quante case libere ci sono in Sicilia?", "quanto costano in media gli appartamenti a Milano?": conteggio, prezzo base a metà della fila (mediana), medio, minimo e massimo sulle aste future, e lo sconto stimato a metà della fila solo sulle aste con valore affidabile. Con la fonte e la data della raccolta.
+- **Consiglio guidato:** "cosa mi consigli?", "ho 80 mila euro": chiede budget, zona e scopo (viverci, affittare, rivendere), una domanda alla volta, poi propone le aste spiegando i criteri usati.
+- **Domande generali** con la norma accanto: cos'è un'asta giudiziaria, conviene comprare all'asta, i rischi da controllare, asta deserta e ribassi, delegato e custode, come leggere punteggio, sconto e affidabilità.
+- **Risposte oneste:** "case in affitto" (qui solo vendite), numero di camere (dato che l'elenco non ha), "spiegami la prima" dopo una ricerca vuota, "grazie", "non ho capito". Quando non capisce dice cosa ha riconosciuto (un luogo, un importo) e propone domande vicine.
+- **Mappa:** ogni elenco di aste nella chat ha anche "Vedi sulla mappa"; "mostrami sulla mappa…" mette quel link in alto.
+- Corrette tre regole vecchie che perdevano parole al singolare: "negozio" e "locale commerciale", "ufficio", "posto auto" (prima "negozi a Roma" non trovava niente).
+- **Revisione dello stesso giorno** (prove su 230 frasi scritte come le scrive una persona e su 10.220 parole vere delle descrizioni delle aste): non si correggono più i nomi di persona ("sono Mario" diventava "marzo") né le forme della stessa parola ("ristrutturato" diventava "da ristrutturare", "affittata" diventava "affittare"); un luogo di una sola parola si corregge solo di una lettera, verso province, regioni e comuni con almeno 10 aste in corso, e mai se è scritto con la maiuscola ("a Cortina" non è Cortona: la risposta dice che lì non ci sono aste in corso). Le statistiche partono solo con un soggetto o dopo una ricerca ("quanto costano le spese?" non è una statistica). Dopo un consiglio "e per affittarlo?" e "e con 150 mila?" rifanno il consiglio. Se una caratteristica non dà risultati, la risposta propone di toglierla.
+
+Restano fuori, perché servirebbe un'AI vera: frasi molto lunghe o con più richieste insieme, ragionamenti su misura ("conviene di più questa o quella?") e conversazioni libere su argomenti diversi dalle aste.
 
 ## 6. Il collegamento AI (pronto, spento)
 
