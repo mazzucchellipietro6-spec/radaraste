@@ -4,6 +4,26 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 15/12/2026 – Il calo del 12/12 era il fine settimana; controllo dei dati senza anomalie
+
+- **Giri del 13 e del 14/12:** non sono arrivati a questa sessione. Non ho ricevuto l'avvio programmato, quindi in quei due giorni la squadra non ha lavorato. Le raccolte su GitHub sono andate avanti da sole.
+- **Sito pubblicato:** aggiornato. Le raccolte n. 66 (12/12), 67 (13/12) e 68 (14/12, 21:02–21:56 UTC) sono riuscite.
+- **Numero di aste del Portale** (controllo promesso il 12/12):
+  - n. 65 (11/12): 23.264;
+  - n. 66 (sabato 12/12): 22.309;
+  - n. 67 (domenica 13/12): 22.339;
+  - n. 68 (lunedì 14/12): 22.823.
+
+  Il calo del fine settimana è rientrato: non era un problema della fonte. Demanio 7, 1.000 dettagli letti ogni volta senza blocchi.
+- **Controllo dei dati (martedì, versione breve del capo squadra)**, sui dati locali di stamattina (22.472 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data, nessun punteggio fuori scala;
+  - 249 prezzi base a zero nella fonte (trattati come mancanti) e 76 offerte minime sopra il prezzo base (segnalate);
+  - sconto affidabile per 62 aste in locale, in risalita dopo il cambio di computer dell'11/12;
+  - il Cacciatore locale ha scelto 1 affare su 506 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
 ## 12/12/2026 – Raccolta regolare; nessun controllo delle pagine perché il sito non è cambiato
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 65 dell'11/12 è partita alle 20:59 UTC ed è riuscita alle 21:52 UTC.
