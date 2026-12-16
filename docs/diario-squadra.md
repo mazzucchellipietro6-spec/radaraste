@@ -4,6 +4,35 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 16/12/2026 – Il calo delle aste del Portale viene dalle molte aste prima di Natale; pagine controllate senza difetti
+
+- **Sito pubblicato:** aggiornato. GitHub ha avviato la raccolta del 15/12 (n. 69) solo stanotte alle 00:28 UTC, ed è riuscita alle 01:36 UTC. Per circa 28 ore il sito ha mostrato i dati di lunedì sera.
+  - Portale: 21.502 aste future;
+  - Demanio: 7;
+  - 1.000 dettagli letti senza blocchi;
+  - il Cacciatore ha scelto 3 affari.
+- **Numero di aste del Portale:** 21.502, il valore più basso finora (22.823 lunedì). La raccolta locale di stamattina lo conferma: 21.510. Non è un guasto della fonte, è il calendario delle aste:
+  - martedì 15/12 erano fissate 1.456 aste, e nello stesso giorno ne sono state pubblicate 502;
+  - questa settimana sono fissate molte aste prima della pausa di Natale: 1.307 oggi, 933 giovedì, 755 venerdì;
+  - dal 19/12 al 3/1 ne sono fissate poche: 19 sabato, 6 domenica, 268, 639 e 168 da lunedì 21 a mercoledì 23, poi al massimo 125 al giorno;
+  - quindi il numero scenderà ancora fino a venerdì. Se le nuove pubblicazioni continuano a questo ritmo, dal 19/12 risalirà. Lo ricontrollo lunedì 21/12 con il controllo della raccolta.
+- **Controllo breve dei dati** (dati locali di stamattina: 21.517 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata o senza data, nessun punteggio fuori scala;
+  - 241 prezzi base a zero nella fonte e 73 offerte minime sopra il prezzo base, come nei giorni scorsi;
+  - il Cacciatore locale ha scelto 1 affare su 513 aste.
+- **Controllo delle pagine (mercoledì, versione breve del capo squadra):** ho provato le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta), sul telefono e sul computer, con i dati di oggi:
+  - nessun errore, nessun file mancante, nessun link rotto, niente che esca dallo schermo;
+  - tutte pronte in meno di 0,6 secondi sul computer di lavoro;
+  - home, elenco e mappa danno lo stesso numero di aste in corso: 21.517;
+  - alla domanda «quante aste di case ci sono a Milano?» l'assistente risponde: 29 aste in corso, prezzo base mediano 246.000 €. Ho rifatto il conto sui dati e torna.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11. Non ci sono commenti nuovi.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 15/12/2026 – Il calo del 12/12 era il fine settimana; controllo dei dati senza anomalie
 
 - **Giri del 13 e del 14/12:** non sono arrivati a questa sessione. Non ho ricevuto l'avvio programmato, quindi in quei due giorni la squadra non ha lavorato. Le raccolte su GitHub sono andate avanti da sole.

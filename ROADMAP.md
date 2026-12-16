@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 15/12/2026 (raccolte n. 66–68 riuscite; controllo dei dati senza anomalie; giro leggero in attesa del Merge della #6 e delle tue decisioni).
+Ultimo aggiornamento: 16/12/2026 (raccolta n. 69 riuscita; il calo delle aste del Portale viene dalle molte aste prima di Natale; pagine controllate senza difetti; giro leggero in attesa del Merge della #6 e delle tue decisioni).
 
 ---
 
