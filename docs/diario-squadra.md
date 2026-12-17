@@ -4,6 +4,34 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 17/12/2026 – Controllo della raccolta: tutto regolare; il calo delle aste continua come previsto
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 70 del 16/12 è partita alle 15:27 UTC ed è riuscita alle 16:20 UTC.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 68 (14/12): Portale 22.823 aste future, Demanio 7, 22.467 aste scritte, Cacciatore 3 affari;
+  - n. 69 (quella del 15/12, partita il 16/12 alle 00:28 UTC): Portale 21.502, Demanio 7, 21.509 aste scritte, Cacciatore 3 affari;
+  - n. 70 (16/12): Portale 21.896, Demanio 8, 20.681 aste scritte, Cacciatore 5 affari. Le aste scritte sono meno di quelle trovate perché alle 16:27, ora di Roma, 1.223 aste del giorno erano già iniziate e vengono tolte;
+  - in tutte e tre: 1.000 dettagli letti senza blocchi, circa 1.050 richieste al Portale, pubblicazione al primo tentativo;
+  - la n. 69 è durata 68 minuti invece dei soliti 53–54. Le richieste erano le stesse, ma ogni dettaglio ha richiesto 3,6 secondi invece di 3,1: di notte il Portale ha risposto più lentamente;
+  - l'avviso di GitHub sulle azioni scritte per Node 20 compare in tutte le raccolte almeno dalla n. 50. Le azioni funzionano lo stesso con Node 24. La voce è già nella ROADMAP tra le cose da fare;
+  - prova settimanale con l'orologio spostato avanti di 90 giorni (`npm run test:futuro`): 545 test, tutti verdi.
+- **Numero di aste del Portale:** il calo continua come previsto ieri.
+  - Stamattina sono 20.678 (ieri 21.510): il 16/12 erano fissate 1.307 aste e ne sono state pubblicate 497 nuove.
+  - Oggi sono fissate 928 aste e venerdì 755. Nei giorni feriali se ne pubblicano circa 500 al giorno (499, 501 e 497 da lunedì a mercoledì). Il numero scenderà quindi ancora fino a sabato, verso le 20.000.
+  - Dal 19/12 al 25/12 sono fissate poche aste (19, 6, 267, 639, 168, 4, 1).
+- **Controllo breve dei dati** (dati locali di stamattina: 20.686 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata o senza data, nessun punteggio fuori scala;
+  - 230 prezzi base a zero nella fonte;
+  - 88 offerte minime sopra il prezzo base (73 ieri, tra 76 e 80 nei giorni prima), segnalate dal sito;
+  - il Cacciatore locale ha scelto 1 affare su 499 aste.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11. Non ci sono commenti nuovi.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 16/12/2026 – Il calo delle aste del Portale viene dalle molte aste prima di Natale; pagine controllate senza difetti
 
 - **Sito pubblicato:** aggiornato. GitHub ha avviato la raccolta del 15/12 (n. 69) solo stanotte alle 00:28 UTC, ed è riuscita alle 01:36 UTC. Per circa 28 ore il sito ha mostrato i dati di lunedì sera.
