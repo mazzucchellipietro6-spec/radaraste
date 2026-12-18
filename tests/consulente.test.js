@@ -390,3 +390,28 @@ test('revisione del 2/12: "avvocato" da sola non porta più a "Chi può partecip
   assert.match(testi(K.rispondi('il custode è un avvocato?', ctx)), /^Se l'immobile è occupato\./);
   for (const q of ['chi paga l\'avvocato?', 'onorario dell\'avvocato']) assert.doesNotMatch(testi(K.rispondi(q, ctx)), /^Chi può partecipare/, q);
 });
+
+test('spiega un\'asta con importi incoerenti o con la prima asta a metà della stima: dice il motivo vero (controllo del 18/12/2026)', () => {
+  const P = require('../js/punteggio.js');
+  const prova = { ...base, id: 'pvp-4600011', titolo: 'Appartamento', comune: 'Bari', provincia: 'BA', regione: 'Puglia', dataAsta: '2026-12-01', stato: 'nd', rischi: [], superficieMq: 90, tentativo: 1 };
+  const spiega = (a) => { Object.assign(a, P.compatto(P.valuta(a, { T }))); return K.rispondi('spiegami l\'asta pvp-4600011', { ...ctx, aste: [a] }); };
+  // non si sa quale importo sia sbagliato: lo dice, invece di "manca la stima del perito"
+  const t = testi(spiega({ ...prova, prezzoBase: 912, offertaMinima: 684000 }));
+  assert.match(t, /Valore di mercato non disponibile: nella fonte l'offerta minima è più di 5 volte il prezzo base, quindi uno dei due importi è sbagliato/);
+  assert.doesNotMatch(t, /non c'è la stima del perito/);
+  // prezzo base simbolico più un rilancio
+  assert.match(testi(spiega({ ...prova, prezzoBase: 1, offertaMinima: 51, rialzo: 50, stima: 80000 })), /il prezzo base è simbolico/);
+  // capannone alla prima asta con il prezzo base a poco più di un quarto della stima: il motivo dell'affidabilità bassa
+  const c = blocco(spiega({ ...prova, tipo: 'Immobile industriale', titolo: 'Capannone', prezzoBase: 95000, offertaMinima: 71250, stima: 354000, superficieMq: 1080 }), 'conti');
+  assert.equal(c.affidabilita, 'bassa');
+  assert.match(c.perche, /nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà della stima del perito o meno/);
+  assert.doesNotMatch(c.perche, /fonti in disaccordo/);
+  // al 2° tentativo: la prima asta dello storico
+  const c2 = blocco(spiega({ ...prova, tipo: 'Immobile industriale', titolo: 'Capannone', prezzoBase: 71250, offertaMinima: 53437.5, stima: 354000, primoPrezzo: 95000, superficieMq: 1080, tentativo: 2 }), 'conti');
+  assert.match(c2.perche, /la prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base pari alla metà della stima del perito o meno/);
+  // offerta minima della fonte 75 volte il prezzo base: si mostra il 75% del prezzo base e si dice perché
+  const m = blocco(spiega({ ...prova, prezzoBase: 80000, offertaMinima: 6000000, stima: 110000, primoPrezzo: 106000, tentativo: 2 }), 'conti');
+  const riga = m.righe.find((x) => /^Offerta minima/.test(x[0]));
+  assert.match(riga[0], /Offerta minima \(75% del prezzo base: la fonte indica 6\.000\.000 €, quasi certamente sbagliato\)/);
+  assert.equal(riga[1], 60000);
+});

@@ -202,7 +202,8 @@
     h += tile('Prezzo base', r.prezzoBase ? U.eur(r.prezzoBase) : nd(a, dem ? 'nel PDF dell\'avviso' : null), dem && !r.prezzoBase ? 'Il Demanio lo scrive solo nell\'avviso PDF' : '', r.prezzoBase ? '' : 't-testo');
     var notaMin = '';
     if (r.offertaMinima && r.prezzoBase) {
-      notaMin = Math.abs(r.offertaMinima - r.prezzoBase * T.asta.offertaMinima.quota) < 1 ? U.pct(T.asta.offertaMinima.quota, 0) + ' del prezzo base (art. 571 c.p.c.)'
+      notaMin = r.minimaSbagliata ? '<span class="sc-attenzione">' + U.pct(T.asta.offertaMinima.quota, 0) + ' del prezzo base (art. 571 c.p.c.): la fonte indica ' + U.eur(a.offertaMinima) + ', più di 5 volte il prezzo base e quasi certamente sbagliato. Verifica nell\'avviso</span>'
+        : Math.abs(r.offertaMinima - r.prezzoBase * T.asta.offertaMinima.quota) < 1 ? U.pct(T.asta.offertaMinima.quota, 0) + ' del prezzo base (art. 571 c.p.c.)'
         : r.offertaMinima >= r.prezzoBase ? (r.offertaMinima > r.prezzoBase ? '<span class="sc-attenzione">Più alta del prezzo base: dato della fonte, verifica nell\'avviso</span>' : 'Uguale al prezzo base') : 'Indicata nell\'avviso';
     }
     h += tile('Offerta minima', r.offertaMinima ? U.eur(r.offertaMinima) : nd(a), notaMin, r.offertaMinima ? '' : 't-testo');
@@ -267,9 +268,20 @@
     'affitto della zona (quotazione OMI di locazione non disponibile)': 'Affitto della zona: quotazione OMI di locazione non disponibile per questa asta (punteggio della zona neutro).',
     'valore di mercato (manca la stima del perito)': 'Valore di mercato: manca la stima del perito e non è la prima asta. Senza valore il punteggio non si calcola.'
   };
+  // prezzo della prima asta alla metà della stima o meno (js/punteggio.js): il giudizio "affare" e l'offerta massima non vedono i
+  // costi scritti nell'avviso, per esempio una bonifica a carico di chi compra (revisione del 18/12/2026)
+  var AVVISO_SCARTO = 'Sconto e offerta massima non comprendono i costi che possono spiegare un prezzo base così basso rispetto alla stima (per esempio una bonifica o una demolizione a carico di chi compra): leggi avviso e ordinanza prima di usarli.';
+  // importi della fonte incoerenti (js/punteggio.js): il motivo vero al posto di "serve la stima del perito" (revisione del 18/12/2026)
+  function senzaValorePerImporti(a) {
+    var k = window.Punteggio && Punteggio.importiIncoerenti ? Punteggio.importiIncoerenti(a) : null;
+    return k === 'simbolico' ? 'Il prezzo base è simbolico: l\'offerta minima è il prezzo base più un rilancio, quindi il prezzo si forma con le offerte e uno sconto non si può calcolare.'
+      : k === 'incerto' ? 'Nella fonte l\'offerta minima è più di 5 volte il prezzo base: uno dei due importi è sbagliato. Controllali nell\'avviso: finché non si sa quale sia giusto, valore, sconto e punteggio non si calcolano.'
+      : null;
+  }
   function testoMancante(m, a) {
-    // "non è la prima asta" solo se il numero del tentativo è noto
-    if (/^valore di mercato/.test(m) && !(a && a.tentativo > 1)) return 'Valore di mercato: manca la stima del perito e non sappiamo ancora se è la prima asta. Senza valore il punteggio non si calcola.';
+    // "non è la prima asta" solo se il numero del tentativo è noto. Solo per il motivo generico: gli altri motivi (per esempio
+    // un'offerta minima più di 5 volte il prezzo base, js/punteggio.js) si mostrano come sono (revisione del 18/12/2026)
+    if (m === 'valore di mercato (manca la stima del perito)' && !(a && a.tentativo > 1)) return 'Valore di mercato: manca la stima del perito e non sappiamo ancora se è la prima asta. Senza valore il punteggio non si calcola.';
     return MANCA[m] || maiuscola(m) + '.';
   }
 
@@ -289,7 +301,8 @@
       h += '</div>';
     } else {
       h += '<div class="sc-punteggio"><div class="sc-anello"><div class="anello vuoto" style="--d:132px" role="img" aria-label="Senza punteggio"><b aria-hidden="true">n.d.</b></div></div>' +
-        '<p class="sc-spiega">Il punteggio si calcola solo con un valore di mercato attendibile: la stima del perito o il prezzo della prima asta. Per questa asta non c\'è ancora, e non lo inventiamo.</p></div>';
+        '<p class="sc-spiega">' + (senzaValorePerImporti(a) ? 'Il punteggio si calcola solo con un valore di mercato attendibile: per questa asta non si può calcolare, il motivo è qui sotto.' :
+          'Il punteggio si calcola solo con un valore di mercato attendibile: la stima del perito o il prezzo della prima asta. Per questa asta non c\'è ancora, e non lo inventiamo.') + '</p></div>';
     }
     var manca = r.mancanti.filter(function (m) { return !(p && /^valore di mercato/.test(m)); });
     if (manca.length) h += '<div class="sc-manca"><h3>Cosa manca</h3><ul>' + manca.map(function (m) { return '<li>' + esc(testoMancante(m, a)) + '</li>'; }).join('') + '</ul></div>';
@@ -335,7 +348,8 @@
   function sezValore(a, r) {
     var v = r.valore, h;
     if (!v) {
-      h = '<div class="sc-vuoto-sez">' + U.icona('grafico') + '<div><p><b>Non ancora disponibile.</b> Per stimarlo serve la stima del perito (nell\'avviso o nella perizia) oppure il prezzo base della prima asta. Non lo inventiamo.</p>' +
+      var imp = senzaValorePerImporti(a);
+      h = '<div class="sc-vuoto-sez">' + U.icona('grafico') + '<div><p><b>Non ancora disponibile.</b> ' + (imp ? esc(imp) : 'Per stimarlo serve la stima del perito (nell\'avviso o nella perizia) oppure il prezzo base della prima asta. Non lo inventiamo.') + '</p>' +
         '<p class="note">Se lo conosci (per esempio dalla perizia), inseriscilo nel <a href="calcolatore.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + esc(a.id) + '">calcolo completo</a>.</p></div></div>';
     } else {
       var aff = AFFIDABILITA[v.affidabilita];
@@ -455,13 +469,15 @@
       if (r.offertaMax > 0) {
         h += '<div class="sc-offmax"><span class="sc-et">Offerta massima consigliata</span><b class="sc-grande">' + U.eur(r.offertaMax) + '</b>' +
           '<p>Per restare circa il ' + obiettivo + ' sotto il valore minimo stimato (' + U.eur(r.valore.min) + '), costi compresi.</p>' +
-          (r.offertaMinima && r.offertaMax < r.offertaMinima ? '<p class="sc-attenzione">È sotto l\'offerta minima ammessa: a queste condizioni l\'asta non conviene.</p>' : '') + '</div>';
+          (r.offertaMinima && r.offertaMax < r.offertaMinima ? '<p class="sc-attenzione">È sotto l\'offerta minima ammessa: a queste condizioni l\'asta non conviene.</p>' : '') +
+          (r.scartoPrimaAsta ? '<p class="sc-attenzione">' + esc(AVVISO_SCARTO) + '</p>' : '') + '</div>';
       } else if (r.valore) {
         h += '<div class="callout warn">Con questi costi nessuna offerta resta il ' + obiettivo + ' sotto il valore minimo stimato: il margine è troppo stretto.</div>';
       } else h += '<p class="note">L\'offerta massima consigliata si calcola quando c\'è il valore di mercato.</p>';
     }
     return '<section class="panel sc-sez" id="sez-costi" aria-labelledby="h-costi"><div class="sc-sez-testa"><h2 id="h-costi">Quanto costa davvero</h2>' +
-      (r.giudizio ? '<span class="pill p-' + r.giudizio.tono + '" title="Giudizio con un\'offerta pari al prezzo base">Al prezzo base: ' + esc(r.giudizio.etichetta.toLowerCase()) + ' · ' + U.pct(r.sconto, 0) + '</span>' : '') + '</div>' + h + '</section>';
+      (r.giudizio ? (r.scartoPrimaAsta ? '<span class="pill p-warn" title="' + esc(AVVISO_SCARTO) + '">Al prezzo base: sconto ' + U.pct(r.sconto, 0) + ' da verificare</span>'
+        : '<span class="pill p-' + r.giudizio.tono + '" title="Giudizio con un\'offerta pari al prezzo base">Al prezzo base: ' + esc(r.giudizio.etichetta.toLowerCase()) + ' · ' + U.pct(r.sconto, 0) + '</span>') : '') + '</div>' + h + '</section>';
   }
 
   /* ---------- mini calcolatore ---------- */
@@ -766,7 +782,7 @@
     var cauz = a.cauzionePerc > 0 ? U.pct(a.cauzionePerc / 100, 1) + ' dell\'offerta' : a.cauzione ? esc(a.cauzione) : 'di norma il ' + U.pct(T.asta.cauzione.quota, 0) + ' (vedi avviso)';
     h += '<div class="st-griglia"><section><h2>Prezzi</h2>' +
       st('Prezzo base', r.prezzoBase ? U.eur(r.prezzoBase) : dem ? 'nel PDF dell\'avviso' : 'non indicato') +
-      st('Offerta minima', r.offertaMinima ? U.eur(r.offertaMinima) : 'non indicata') +
+      st('Offerta minima', r.offertaMinima ? U.eur(r.offertaMinima) + (r.minimaSbagliata ? ' (' + U.pct(T.asta.offertaMinima.quota, 0) + ' del prezzo base: la fonte indica ' + U.eur(a.offertaMinima) + ', quasi certamente sbagliato)' : '') : 'non indicata') +
       st('Rialzo minimo', a.rialzo > 0 ? U.eur(a.rialzo) : 'non indicato') + st('Cauzione', cauz) +
       (stato.toccata && stato.offerta && r.prezzoBase ? st('Offerta simulata da te', U.eur(stato.offerta)) : '') + '</section>';
     h += '<section><h2>Valore di mercato</h2>';
@@ -776,7 +792,7 @@
         '<p class="st-nota"><b>Fonte:</b> ' + esc(v.etichetta || 'valore stimato') + '.</p>' +
         '<p class="st-nota"><b>Affidabilità:</b> ' + (aff ? esc(aff[1].toLowerCase()) + ' – ' + esc(aff[2]) : v.fonte === 'manuale' ? 'non valutata: l\'hai inserito tu' : 'non indicata') + '.</p>' +
         ((v.controlli || []).length ? '<p class="st-nota"><b>Da verificare:</b> ' + esc(v.controlli.join(' ')) + '</p>' : '');
-    } else h += '<p class="st-nota">Non disponibile: serve la stima del perito o il prezzo della prima asta. Non lo inventiamo.</p>';
+    } else h += '<p class="st-nota">Non disponibile: ' + (senzaValorePerImporti(a) ? esc(senzaValorePerImporti(a)) : 'serve la stima del perito o il prezzo della prima asta. Non lo inventiamo.') + '</p>';
     h += '</section></div>';
 
     // costi, sconto, offerta massima
@@ -789,7 +805,8 @@
       }
     } else h += '<p class="st-nota">Non calcolabile: manca il prezzo base' + (dem ? ' (è nel PDF dell\'avviso)' : '') + '.</p>';
     h += '</section><section><h2>Sconto e offerta massima</h2>';
-    if (r.sconto != null && r.giudizio) h += st('Sconto sul valore (costi compresi)', U.pct(r.sconto, 0)) + st('Giudizio al prezzo base', esc(r.giudizio.etichetta));
+    if (r.sconto != null && r.giudizio) h += st('Sconto sul valore (costi compresi)', U.pct(r.sconto, 0)) + st('Giudizio al prezzo base', r.scartoPrimaAsta ? 'da verificare' : esc(r.giudizio.etichetta)) +
+      (r.scartoPrimaAsta ? '<p class="st-nota">' + esc(AVVISO_SCARTO) + '</p>' : '');
     else h += '<p class="st-nota">Sconto non calcolabile: servono prezzo base e valore di mercato.</p>';
     if (r.offertaMax > 0) h += st('Offerta massima consigliata', U.eur(r.offertaMax)) + '<p class="st-nota">Per restare circa il ' + U.pct(T.giudizio.scontoObiettivo, 0) + ' sotto il valore minimo stimato (' + U.eur(v.min) + '), costi compresi.' +
       (r.offertaMinima && r.offertaMax < r.offertaMinima ? ' È sotto l\'offerta minima ammessa: a queste condizioni l\'asta non conviene.' : '') + '</p>';

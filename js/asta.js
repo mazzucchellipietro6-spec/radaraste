@@ -242,7 +242,12 @@
     var r = { a: a, testo: testoAvviso(a) };
     var base = a.prezzoBase > 0 ? a.prezzoBase : null;
     r.prezzoBase = base;
-    r.offertaMinima = a.offertaMinima > 0 ? a.offertaMinima : base ? C.offertaMinima(base, T) : null;
+    // offerta minima della fonte quasi certamente sbagliata (più di 5 volte il prezzo base, js/punteggio.js): si usa la regola del
+    // 75% del prezzo base, come quando manca, e la scheda lo dice (revisione del 18/12/2026)
+    r.minimaSbagliata = !!(P && P.importiIncoerenti && base && P.importiIncoerenti(a) === 'minima');
+    r.offertaMinima = a.offertaMinima > 0 && !r.minimaSbagliata ? a.offertaMinima : base ? C.offertaMinima(base, T) : null;
+    // prezzo della prima asta alla metà della stima o meno (js/punteggio.js): sconto e offerta massima da prendere con le molle
+    r.scartoPrimaAsta = !!(P && P.scartoPrimaAsta && P.scartoPrimaAsta(a));
     r.mq = a.superficieMq > 0 ? a.superficieMq : a.mq > 0 ? a.mq : null;
     r.euroMq = base && r.mq && a.categoria === 'immobile' ? base / r.mq : null;
     r.semafori = semafori(a, r.testo);

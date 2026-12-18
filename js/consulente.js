@@ -1529,6 +1529,10 @@
 
   function perchéSenzaValore(a) {
     if (!(num(a.prezzoBase) > 0)) return 'nell\'avviso non c\'è il prezzo base';
+    // importi della fonte incoerenti (js/punteggio.js): è quello il motivo, non la stima o l'OMI mancanti (revisione del 18/12/2026)
+    var P = modulo('Punteggio'), inc = P && P.importiIncoerenti ? P.importiIncoerenti(a) : null;
+    if (inc === 'simbolico') return 'il prezzo base è simbolico (l\'offerta minima è il prezzo base più un rilancio): il prezzo si forma con le offerte, quindi uno sconto non si può calcolare';
+    if (inc === 'incerto') return 'nella fonte l\'offerta minima è più di 5 volte il prezzo base, quindi uno dei due importi è sbagliato: controllali nell\'avviso';
     var motivi = ['nell\'avviso non c\'è la stima del perito', num(a.tentativo) >= 2 ? 'non conosciamo il prezzo della prima asta' : !a.tentativo ? 'non sappiamo se è la prima asta (in quel caso il prezzo base di norma coincide con la stima)' : null];
     if (a.categoria === 'immobile') motivi.push(num(a.superficieMq) > 0 ? 'non ci sono quotazioni OMI utilizzabili per questa zona o tipologia' : 'mancano i metri quadri, che servono per usare le quotazioni OMI');
     else motivi.push('per veicoli e beni mobili non esistono quotazioni ufficiali come l\'OMI');
@@ -1554,10 +1558,12 @@
     if (a.tentativo) quando += '. È il ' + a.tentativo + '° tentativo di vendita' + (num(a.primoPrezzo) > 0 && num(a.prezzoBase) > 0 && a.tentativo >= 2 ? ': prezzo sceso del ' + pct(1 - a.prezzoBase / a.primoPrezzo) + ' dalla prima asta' : '');
     b.push(testo(quando + '.'));
     var righe = [];
-    var offMin = num(a.offertaMinima) > 0 ? a.offertaMinima : num(a.prezzoBase) > 0 ? C.offertaMinima(a.prezzoBase, T) : null;
+    // offerta minima della fonte quasi certamente sbagliata (js/punteggio.js): come la scheda, si usa il 75% del prezzo base
+    var minFonte = num(a.offertaMinima) > 0 && !(P.importiIncoerenti && P.importiIncoerenti(a) === 'minima');
+    var offMin = minFonte ? a.offertaMinima : num(a.prezzoBase) > 0 ? C.offertaMinima(a.prezzoBase, T) : null;
     if (num(a.prezzoBase) > 0) righe.push(['Prezzo base', a.prezzoBase]);
     else b.push(testo('Prezzo base non indicato nei dati raccolti: leggilo nell\'avviso.'));
-    if (offMin) righe.push(['Offerta minima' + (num(a.offertaMinima) > 0 ? ' (dall\'avviso)' : ' (75% del prezzo base)'), offMin]);
+    if (offMin) righe.push(['Offerta minima' + (minFonte ? ' (dall\'avviso)' : num(a.offertaMinima) > 0 ? ' (75% del prezzo base: la fonte indica ' + eur(a.offertaMinima) + ', quasi certamente sbagliato)' : ' (75% del prezzo base)'), offMin]);
     if (num(a.rialzo) > 0) righe.push(['Rilancio minimo in caso di gara', a.rialzo]);
     var haValore = num(a.valore) > 0;
     if (haValore) {
@@ -1571,7 +1577,9 @@
     if (a.stato === 'occupato') ipotesi.push('Costi di liberazione ' + eur(I.liberazioneOccupato) + ' perché risulta occupato (ipotesi del sito)');
     if (a.categoria !== 'immobile') ipotesi = ['Offerta pari al prezzo base', 'Diritti d\'asta, IVA e passaggio di proprietà con le ipotesi del calcolatore (' + I.kw + ' kW per i veicoli)'];
     var perche = haValore ? (ETICHETTE_VALORE[a.fonteValore] || 'Valore stimato dal sito') + '.' : '';
-    if (haValore && a.affidabilita === 'bassa') perche += ' Affidabilità bassa: ' + (a.categoria === 'beni' ? 'per un bene mobile c\'è solo ' + ({ 'primo-prezzo': 'il prezzo della prima asta, senza una seconda fonte che lo confermi', 'prima-asta': 'il prezzo base della prima asta, senza una seconda fonte che lo confermi' }[a.fonteValore] || 'la stima del perito, senza una seconda fonte che la confermi') : 'fonte indiretta o fonti in disaccordo') + ', per prudenza il punteggio resta al massimo ' + P.TETTO_INCERTO + '.';
+    if (haValore && a.affidabilita === 'bassa') perche += ' Affidabilità bassa: ' + (a.categoria === 'beni' ? 'per un bene mobile c\'è solo ' + ({ 'primo-prezzo': 'il prezzo della prima asta, senza una seconda fonte che lo confermi', 'prima-asta': 'il prezzo base della prima asta, senza una seconda fonte che lo confermi' }[a.fonteValore] || 'la stima del perito, senza una seconda fonte che la confermi') : P.scartoPrimaAsta && P.scartoPrimaAsta(a) ?
+      (num(a.tentativo) === 1 ? 'nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà' : 'la prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base pari alla metà') + ' della stima del perito o meno. Di solito l\'avviso o l\'ordinanza del giudice spiegano perché (costi di bonifica o di demolizione a carico di chi compra, solo una quota della proprietà, una procedura vecchia): leggili prima di fidarti dello sconto' :
+      'fonte indiretta o fonti in disaccordo') + ', per prudenza il punteggio resta al massimo ' + P.TETTO_INCERTO + '.';
     else if (haValore && a.affidabilita === 'media') perche += ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
     else if (haValore && a.affidabilita === 'alta') perche += ' Affidabilità alta: due fonti indipendenti concordano.';
     b.push(blocco('conti', { titolo: 'I numeri dell\'asta', righe: righe, totale: tot, affidabilita: haValore ? a.affidabilita || 'bassa' : 'bassa',
@@ -1588,7 +1596,7 @@
     } else {
       b.push(testo('Valore di mercato non disponibile: ' + perchéSenzaValore(a) + '. Per questo mancano costo totale, sconto, offerta massima consigliata e punteggio.'));
     }
-    if (!num(a.offertaMinima) && offMin) fonti.push(fTariffa(T.asta.offertaMinima, 'Offerta minima: ' + T.asta.offertaMinima.fonte));
+    if (!minFonte && offMin) fonti.push(fTariffa(T.asta.offertaMinima, 'Offerta minima: ' + T.asta.offertaMinima.fonte));
     var stato = a.categoria === 'immobile' ? 'Stato: ' + (STATI[a.stato] || 'non indicato') + (a.stato === 'occupato' ? ' (servono tempo e spese per la liberazione)' : a.stato === 'nd' || !a.stato ? ' nei dati raccolti: verificalo in perizia' : '') : '';
     var info = [stato, num(a.superficieMq) > 0 ? 'superficie ' + a.superficieMq + ' mq (letta dall\'avviso)' : ''].filter(Boolean);
     if (info.length) b.push(testo(maiuscola(info.join('; ')) + '.'));

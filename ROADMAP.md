@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 17/12/2026 (raccolte n. 69 e 70 riuscite; controllo della raccolta senza problemi; il calo delle aste prima di Natale continua come previsto; giro leggero in attesa del Merge della #6 e delle tue decisioni).
+Ultimo aggiornamento: 18/12/2026 (raccolta n. 71 riuscita; controllo dei dati: tra gli affari pubblicati il 17/12 c'era un capannone con la bonifica a carico di chi compra; regola corretta nella #6, vale sul sito dopo il Merge).
 
 ---
 
@@ -157,7 +157,7 @@ Ultimo aggiornamento: 17/12/2026 (raccolte n. 69 e 70 riuscite; controllo della 
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati e dal 30/11 l'assistente che capisce di più. Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più e dal 18/12 la regola contro gli sconti falsi (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -218,6 +218,12 @@ Ultimo aggiornamento: 17/12/2026 (raccolte n. 69 e 70 riuscite; controllo della 
    - w) ✅ "Simula la tua offerta" con la probabilità di vincere (19/10);
    - x) "Come funziona": ✅ tre passi in home e guida.
 8. ⬜ Azioni di GitHub su Node 24 (oggi avviso di deprecazione, funzionano).
+9. ⬜ Scheda: per le vendite «prezzo base + rilancio» (73 il 18/12, 62 del Tribunale di Vicenza) spiegare la formula invece di «Più alta del prezzo base: verifica nell'avviso».
+10. ⬜ Importi della fonte che non tornano, difetti di prima trovati dal Revisore il 18/12:
+    - quando non si sa quale importo sia giusto (5 aste il 18/12), costo totale e «Simula l'offerta» della scheda si calcolano lo stesso sul prezzo base dubbio (per esempio tra 912 e 1.368 € per un immobile con offerta minima di 684.000 €). Andrebbe detto che il prezzo base è dubbio;
+    - il calcolo completo (calcolatore) usa ancora l'offerta minima sbagliata della fonte (per esempio 7.673.625 € invece di 76.736 €). Scheda e assistente dal 18/12 usano il 75% del prezzo base e lo dicono;
+    - un prezzo base di 1 € con offerta minima di 100 € e nessun rilancio risulterebbe «offerta minima sbagliata», con un valore di 1 € alla prima asta. Oggi non ci sono casi così.
+11. ⬜ Prezzo base e offerta minima sbagliati tutti e due: per esempio pvp-4650735, prima asta con prezzo base 109 € e offerta minima 81,75 €. La scheda mostra un costo totale del 5.138% sopra il valore (affidabilità bassa, fuori dagli affari). Serve un controllo diverso, per esempio con lo storico.
 
 ---
 
@@ -351,3 +357,7 @@ Ultimo aggiornamento: 17/12/2026 (raccolte n. 69 e 70 riuscite; controllo della 
 - ✅ 3/11: test con date fisse che scadevano da soli. Su `main` uno ha bloccato la raccolta del 3/11 (la correzione è nella #4); sul branch ne è stato trovato e corretto un altro che sarebbe scaduto tra un anno. Nuovo comando `npm run test:futuro` (orologio avanti di 90 giorni); il Guardiano lo lancia ogni settimana.
 - ⬜ Azioni di GitHub su Node 20 (avviso di deprecazione).
 - ✅ 26/10: sigle di provincia diverse tra aste e indice OMI corrette: 252 immobili in più con il valore OMI nei dati locali. Restano 606 "comune non trovato": 326 senza nome del comune; 280 con nomi scritti in modo diverso nell'indice ("S MARIA CAPUA VETERE", "MERANO .MERAN."), da fare.
+- ✅ 18/12, trovato dal Controllore dei dati e corretto (in attesa del Merge):
+  - tra i 7 affari pubblicati il 17/12, il n. 2 era una trappola: capannone alla prima asta con il prezzo base a poco più di un quarto della stima, perché circa 290.000 € di bonifica restano a chi compra (lo dice solo l'avviso). Ora un immobile con il prezzo della prima asta alla metà della stima o meno ha affidabilità bassa, il punteggio resta al massimo 54 e il Cacciatore lo scarta. Sui dati del 18/12 erano tali proprio i 3 sconti «affidabili» sopra il 70%;
+  - offerta minima più di 5 volte il prezzo base: la scheda poteva mostrare «valore 912 €» e «costo totale 614% sopra il valore». Ora, se è l'offerta minima a essere sbagliata (di solito manca la virgola dei centesimi), il valore resta con un avviso e scheda e assistente usano il 75% del prezzo base (prima la scheda diceva «È sotto l'offerta minima ammessa: a queste condizioni l'asta non conviene»). Se il prezzo base è simbolico o non si sa quale importo sia sbagliato, niente valore, con il motivo scritto;
+  - nella scheda del capannone restavano «Al prezzo base: affare · 70%» e un'offerta massima consigliata di 232.300 € «costi compresi», bonifica esclusa. Ora c'è «sconto 70% da verificare» e l'avvertenza che sconto e offerta massima non comprendono quei costi.

@@ -4,6 +4,46 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 18/12/2026 – Controllo dei dati: tra gli affari pubblicati c'era una trappola; regola corretta, vale sul sito dopo il Merge
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 71 del 17/12 è partita alle 11:01 UTC ed è riuscita alle 11:56 UTC:
+  - Portale 20.817 aste future, Demanio 9;
+  - 605 aste del giorno già iniziate tolte, 20.221 aste scritte;
+  - 1.000 dettagli letti senza blocchi, pubblicazione al primo tentativo;
+  - Cacciatore 7 affari.
+  - Alle 08:00 UTC di oggi la raccolta del 18/12 non era ancora partita.
+- **Numero di aste del Portale:** come previsto ieri. Stamattina sono 20.199 (ieri 20.678): il 17/12 erano fissate 928 aste e ne sono state pubblicate 437 nuove. Oggi sono fissate 752 aste; dal 19/12 al 23/12 sono 19, 6, 267, 638 e 168.
+- **Controllo dei dati (venerdì, fatto dal capo squadra)** sui dati locali di stamattina: 20.208 aste da 2 fonti, 300 dettagli letti senza blocchi.
+  - Nessun id doppio, nessuna asta già passata, senza data o oltre il 2029, nessun punteggio fuori scala, nessun link all'avviso mancante.
+  - 228 prezzi base a zero nella fonte.
+  - 99 offerte minime sopra il prezzo base, segnalate dal sito:
+    - 73 sono vendite «prezzo base + rilancio» (62 del Tribunale di Vicenza, soprattutto beni e veicoli): è la formula di vendita, non un errore. 2 di queste hanno il prezzo base simbolico di 1 €;
+    - altre 11 hanno l'offerta minima più di 5 volte il prezzo base: uno dei due importi della fonte è sbagliato;
+    - 15 sono poco sopra il prezzo base, fino al 13% in più.
+  - 329 aste hanno il costo totale più del doppio del valore: tutte con un valore fino a 5.550 €, dove imposte e spese fisse pesano più del prezzo. È corretto.
+- **Trappola tra gli affari pubblicati:** il n. 2 dei 7 affari di ieri era un capannone a San Giuliano Milanese (Tribunale di Lodi, prima asta). Prezzo base 95.000 €, stima del perito 354.000 €, sconto 70%, punteggio 80.
+  - L'avviso pubblico (letto con una sola richiesta al sito dei documenti del Portale) dice che il perito stima circa 290.000 € di bonifica e dismissione a carico di chi compra. Il giudice ha fissato il prezzo base tenendone conto, con un solo tentativo. Lo sconto vero è molto più piccolo.
+  - Di norma alla prima asta il prezzo base è la stima: 27 dei 30 immobili alla prima asta con la stima sono tra il 90% e il 101%.
+- **Regola nuova** (`js/punteggio.js`, nella pull request #6: vale sul sito dopo il Merge):
+  - immobile con il prezzo della prima asta alla metà della stima o meno: affidabilità bassa, punteggio al massimo 54, il Cacciatore lo scarta. Scheda e assistente dicono di leggere avviso e ordinanza (bonifica o demolizione a carico di chi compra, una quota della proprietà, una procedura vecchia). Vale anche alle aste successive, confrontando la stima con il prezzo della prima asta che risulta nello storico;
+  - offerta minima più di 5 volte il prezzo base. Se è l'offerta minima a essere sbagliata (75 o 100 volte il prezzo base, cioè senza la virgola dei centesimi, oppure il prezzo base torna con quello della prima asta), il valore resta, con un avviso. Se il prezzo base è simbolico o non si sa quale importo sia sbagliato, niente valore, con il motivo scritto. Prima la scheda poteva mostrare «valore 912 €» e «costo totale 614% sopra il valore»;
+  - effetto sui dati di stamattina: cambiano 6 aste su 20.208. Tre passano ad affidabilità bassa e a punteggio 54: il capannone (prima 80), un immobile di un fallimento del 2015 a Vicenza (prima 73) e un terreno al 2° tentativo (prima 58). Erano proprio i 3 sconti «affidabili» sopra il 70%. Tre perdono un valore che non aveva senso. Il Cacciatore locale oggi trova 1 affare (a Mercato Saraceno) invece di 2.
+- **Revisore indipendente (1 agente):** nella prima versione della regola ha trovato un errore serio. Davo per sbagliato il prezzo base, ma in 6 casi su 13 è l'offerta minima ad aver perso la virgola, e lo storico conferma il prezzo base. Ha trovato anche testi della scheda e dell'assistente che davano un motivo falso, e un caso non coperto (lo stesso capannone al 2° tentativo sarebbe risultato «Ottimo affare»). Tutto corretto.
+  - **Ricontrollo dello stesso Revisore:** numeri giusti e nessuna regressione. Ha trovato altri due testi che dicevano più di quanto sappiamo, ora corretti:
+    - tentativo e prezzo della prima asta vengono dallo storico del Portale degli ultimi 3 anni, quindi il testo ora dice «la prima asta che risulta nello storico» e non «già alla prima asta». Per il terreno di una procedura del 2015 la frase vecchia era con ogni probabilità falsa;
+    - gli importi vengono dai dati del Portale, non dall'avviso: l'assistente ora dice «nella fonte».
+  - **Corretti anche altri tre punti del ricontrollo.** I primi due il sito pubblicato li mostra già oggi:
+    - con l'offerta minima sbagliata (per esempio 7.673.625 € invece di 76.736 €) la scheda diceva «È sotto l'offerta minima ammessa: a queste condizioni l'asta non conviene» e il simulatore partiva da 7.673.625 €. Ora scheda e assistente usano il 75% del prezzo base e lo dicono;
+    - per il capannone la scheda mostrava ancora «Al prezzo base: affare · 70%» e un'offerta massima consigliata di 232.300 € «costi compresi», bonifica esclusa. Ora c'è «sconto 70% da verificare», con l'avvertenza;
+    - un errore delle migliaia ripetuto anche nello storico poteva essere preso per un'offerta minima sbagliata: la seconda strada della regola ora vale solo sotto le 50 volte.
+  - Restano nella ROADMAP, tra le cose da fare: il calcolo completo usa ancora l'offerta minima sbagliata; costo e simulatore si calcolano sul prezzo base dubbio quando non si sa quale importo sia giusto; un caso limite da 1 € senza rilancio, che oggi non c'è.
+- **Test:** 553, tutti verdi, anche con l'orologio avanti di 90 giorni. Controllo delle pagine (6 pagine su telefono e computer, più le schede e i report da stampare dei casi veri): nessun errore.
+- **Aspetta te:**
+  - il Merge della pull request #6. Finché non lo fai, il sito pubblicato usa la regola vecchia e un caso come il capannone può ancora comparire tra gli affari;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 17/12/2026 – Controllo della raccolta: tutto regolare; il calo delle aste continua come previsto
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 70 del 16/12 è partita alle 15:27 UTC ed è riuscita alle 16:20 UTC.

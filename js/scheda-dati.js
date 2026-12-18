@@ -149,7 +149,12 @@
       var notaAsta = base > 0 ? 'Prezzo base ' + eur(base) : 'Prezzo base non indicato';
       // con la stima del tentativo il precedente nell'indice non è per forza quello subito prima
       if (base > 0 && num(a.ribasso) > 0) notaAsta += ' (−' + pct(a.ribasso, 0) + (stimato ? ' rispetto all\'ultimo tentativo nell\'indice)' : ' rispetto al tentativo precedente)');
-      if (num(a.offertaMinima) > 0) notaAsta += ' · offerta minima ' + eur(a.offertaMinima);
+      if (num(a.offertaMinima) > 0) {
+        // offerta minima più di 5 volte il prezzo base (js/punteggio.js): si dice che è il dato della fonte, da verificare
+        // (revisione del 18/12/2026)
+        var Pu = modulo('Punteggio', './punteggio.js'), inc = Pu && Pu.importiIncoerenti ? Pu.importiIncoerenti(a) : null;
+        notaAsta += ' · offerta minima ' + eur(a.offertaMinima) + (inc === 'minima' ? ' nella fonte, quasi certamente sbagliata' : inc === 'incerto' ? ' nella fonte: uno dei due importi è sbagliato' : '');
+      }
       astaEv = { chiave: 'asta', data: asta.data, ora: asta.ora, titolo: stimato ? 'Almeno il ' + T.numero + '° tentativo (stima): questa asta' : tentativo ? tentativo + '° tentativo: questa asta' : 'Questa asta',
         nota: asta.data ? notaAsta : 'Data non indicata nei dati raccolti', qui: true };
       if (stimato) astaEv.stimaTentativo = true;
