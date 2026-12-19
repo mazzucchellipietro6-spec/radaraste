@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 18/12/2026 (raccolta n. 71 riuscita; controllo dei dati: tra gli affari pubblicati il 17/12 c'era un capannone con la bonifica a carico di chi compra; regola corretta nella #6, vale sul sito dopo il Merge).
+Ultimo aggiornamento: 19/12/2026 (raccolta n. 72 riuscita, ma tra i 10 affari pubblicati c'è ancora il capannone: la regola nuova è nella #6 e vale dopo il Merge; collaudo di tutte le pagine senza errori).
 
 ---
 
@@ -224,6 +224,7 @@ Ultimo aggiornamento: 18/12/2026 (raccolta n. 71 riuscita; controllo dei dati: t
     - il calcolo completo (calcolatore) usa ancora l'offerta minima sbagliata della fonte (per esempio 7.673.625 € invece di 76.736 €). Scheda e assistente dal 18/12 usano il 75% del prezzo base e lo dicono;
     - un prezzo base di 1 € con offerta minima di 100 € e nessun rilancio risulterebbe «offerta minima sbagliata», con un valore di 1 € alla prima asta. Oggi non ci sono casi così.
 11. ⬜ Prezzo base e offerta minima sbagliati tutti e due: per esempio pvp-4650735, prima asta con prezzo base 109 € e offerta minima 81,75 €. La scheda mostra un costo totale del 5.138% sopra il valore (affidabilità bassa, fuori dagli affari). Serve un controllo diverso, per esempio con lo storico.
+12. ⬜ Veicoli e beni con una «stima» dell'avviso che non è di un perito, oppure dopo molte aste deserte: oggi l'affidabilità resta media. Caso del 19/12 (pvp-4677790): tre veicoli del 1997 e del 2005 in lotti separati, 6° tentativo dopo 5 aste deserte, «valore stimato da ricerca di mercato su AutoScout» del 2024, sconto 77% e punteggio 87. Da studiare sui dati: affidabilità bassa quando l'avviso dice che il valore non viene da una perizia, o dopo un certo numero di aste deserte.
 
 ---
 

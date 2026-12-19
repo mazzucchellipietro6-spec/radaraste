@@ -4,6 +4,31 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 19/12/2026 – Collaudo del sito: tutte le pagine senza errori; tra gli affari pubblicati c'è ancora il capannone
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 72 del 18/12 è partita alle 10:37 UTC ed è riuscita alle 11:31 UTC:
+  - Portale 20.595 aste future, Demanio 9;
+  - 307 aste del giorno già iniziate tolte, 20.297 aste scritte;
+  - 1.000 dettagli letti senza blocchi, 1.050 richieste al Portale, pubblicazione al primo tentativo;
+  - Cacciatore: 10 affari su 861 aste analizzate. Il n. 6 è di nuovo il capannone di San Giuliano Milanese (punteggio 80, sconto 70%), perché il sito pubblicato usa ancora le regole vecchie. Con la regola della pull request #6 sarebbe scartato. Per gli altri 9 il confronto qui non si può fare: nei dati locali manca il loro dettaglio con la stima.
+  - Alle 07:14 UTC di oggi la raccolta del 19/12 non era ancora partita.
+- **Numero di aste del Portale:** stamattina sono 20.635 (ieri 20.199). Ieri avevo previsto un calo fino a oggi, e mi sbagliavo: il 18/12 sono state pubblicate 1.213 aste nuove, più del doppio delle solite 500, mentre quel giorno ne erano fissate 752. Nei prossimi giorni sono fissate 6 aste il 20/12, 268 il 21/12, 638 il 22/12, 168 il 23/12 e 4 il 24/12.
+- **Dati locali di stamattina:** 20.644 aste da 2 fonti (Portale 20.635, Demanio 9), 300 dettagli letti senza blocchi, 351 richieste al Portale e 21 al Demanio.
+- **Collaudo del sito (sabato, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, niente che esce dallo schermo, nessuna pagina oltre i 3 secondi;
+  - percorsi principali su computer (tema chiaro) e telefono (tema scuro): cerca «Milano» (500 aste: ho ricontato, il numero è giusto), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - test automatici: 553, tutti verdi.
+- **Da guardare, non urgente:** il Cacciatore locale oggi ha scelto 2 affari. Il primo (punteggio 87, sconto 77%) è un solo annuncio con tre veicoli venduti in lotti separati, due del 1997 e uno del 2005, al 6° tentativo dopo 5 aste deserte.
+  - Prezzo base e «stima» sono le somme dei tre lotti (1.455,89 € e 8.700 €): lo sconto è calcolato sugli stessi beni.
+  - Però la «stima» non è di un perito: l'avviso dice che è un valore da ricerca di mercato su AutoScout del 12/03/2024. E 5 aste deserte, l'ultima a circa il 20% di quella stima, fanno pensare che il valore vero sia molto più basso.
+  - È l'unico sconto «affidabile» sopra il 70% nei dati di oggi, e il sito pubblicato potrebbe sceglierlo stasera. L'ho messo nella ROADMAP tra le cose da fare: oggi non cambio regole, con la #6 ancora da unire.
+- **Nessun lavoro nuovo e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6: finché non lo fai, il sito pubblicato può scegliere altri casi come il capannone;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 18/12/2026 – Controllo dei dati: tra gli affari pubblicati c'era una trappola; regola corretta, vale sul sito dopo il Merge
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 71 del 17/12 è partita alle 11:01 UTC ed è riuscita alle 11:56 UTC:
