@@ -193,7 +193,9 @@
   .m-foglio.trascino { transition: none; }
   .m-foglio .maniglia { display: block; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--line-2); }
   .m-foglio-testa { position: relative; padding: 16px 16px 10px; border-bottom: 1px solid var(--line); }
-  .m-foglio-corpo { padding: 14px 16px 18px; overflow: auto; overscroll-behavior: contain; }
+  /* righe alte quanto il contenuto: il corpo scorre dentro un foglio di altezza fissa, e una riga con overflow nascosto
+     (la foto) altrimenti si schiaccia e copre titolo e luogo */
+  .m-foglio-corpo { padding: 14px 16px 18px; overflow: auto; overscroll-behavior: contain; grid-auto-rows: max-content; }
   .m-filtri, .m-zona { border-bottom: 0; padding-bottom: 0; }
   .m-filtri { z-index: 1160; }
   .m-velo { display: block; position: fixed; inset: 0; z-index: 1140; background: rgba(17, 19, 24, .4); }
@@ -294,3 +296,56 @@
 @media (prefers-reduced-motion: reduce) { .m-sopra span { animation: none; } .m-prezzo span { transition: none; } }
 /* su computer il riquadro della regione sta sotto la ricerca dei luoghi */
 @media (min-width: 900px) { .m-regione { top: 66px; max-height: calc(100% - 252px); } }
+
+/* le aste della zona e dello stesso punto come schede (28/11): la foto dell'annuncio in alto, se c'è (se non si apre sparisce),
+   poi punteggio e titolo, luogo, prezzo base e data, etichette con i dati che ci sono */
+.m-voci { gap: 10px; }
+.m-voce { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px 12px; background: var(--surface); border: 1px solid var(--line); overflow: hidden;
+  transition: background var(--dur-1), border-color var(--dur-1), box-shadow var(--dur-1); }
+.m-voce:hover, .m-voce:focus-visible { background: var(--surface-2); border-color: var(--line-2); box-shadow: var(--ombra-2); }
+/* al massimo 220 px di altezza: sul foglio largo dell'iPad in verticale la foto 16:9 arrivava a 340 px e si vedeva una scheda
+   e mezza alla volta (la foto si ritaglia, non si deforma) */
+.m-card-foto { position: relative; display: block; aspect-ratio: 16 / 9; max-height: 220px; margin: -10px -12px 2px; background: var(--surface-2); border-bottom: 1px solid var(--line); overflow: hidden; }
+.m-card-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--dur-3) var(--ease); }
+.m-voce:hover .m-card-foto img { transform: scale(1.03); }
+.m-card-foto.senza-foto { display: none; }
+.m-voce-testa { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: start; }
+.m-voce-testa .m-voto { margin-top: 1px; }
+.m-voce-t b { -webkit-line-clamp: 3; }
+.m-voce-dati, .m-tags { display: flex; flex-wrap: wrap; align-items: baseline; padding-left: 52px; min-width: 0; }
+.m-voce-dati { gap: 2px 8px; font-size: 13px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.m-voce-dati strong { font-size: 15px; font-weight: 650; color: var(--fg); }
+.m-sep { color: var(--faint); }
+.m-tags { gap: 4px; }
+/* testo secondario delle etichette ("affidabilità media", "letta dal testo"): stessa misura e stesso colore dell'etichetta,
+   solo meno spesso. Con small (9,6 px) e opacity .85 nel tema chiaro scendeva a 3,7:1, sotto il 4,5:1 richiesto */
+.m-tags small, .m-pills small { font-size: inherit; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .m-card-foto img { transition: none; } .m-voce:hover .m-card-foto img { transform: none; } }
+
+/* anteprima: descrizione completa, dati in breve, fonte del valore, punti da controllare e perizia */
+.m-h3 { margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.m-h3 small { font-size: 12px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.m-descr-corpo { display: grid; gap: 4px; }
+.m-descr-corpo p { margin: 0; }
+.m-descr-corpo.in-carico p { font-size: 14px; }
+.m-descr-t { font-size: 14.5px; line-height: 1.55; color: var(--fg-2); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.m-descr-t.aperta, .m-descr-t.intera { display: block; overflow: visible; }
+.m-leggi { justify-self: start; min-height: 40px; padding: 4px 0; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); background: none; border: 0; cursor: pointer; }
+.m-leggi:hover { text-decoration: underline; }
+.m-leggi[hidden] { display: none; }
+.m-nota-breve { margin: 0; font-size: 12.5px; color: var(--muted); }
+.m-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.m-pills:empty { display: none; }
+.m-fonte-valore { margin: -4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.m-fonte-valore b { font-weight: 600; color: var(--fg-2); }
+.m-controlli-box { display: grid; gap: 12px; }
+.m-controlli-box:empty { display: none; }
+.m-controlli ul { list-style: none; margin: 0 0 4px; padding: 0; display: grid; gap: 6px; }
+.m-controlli li { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--fg-2); }
+.m-controlli li .icona { flex: none; margin-top: 2px; color: var(--warn); }
+.m-perizia { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--fg); text-decoration: none; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-2); transition: border-color var(--dur-1); }
+.m-perizia:hover { border-color: var(--accent); }
+.m-perizia > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.m-perizia b { font-weight: 600; }
+.m-perizia small { font-size: 12.5px; color: var(--muted); }
+.m-perizia > .icona:first-child { width: 22px; height: 22px; color: var(--accent); }

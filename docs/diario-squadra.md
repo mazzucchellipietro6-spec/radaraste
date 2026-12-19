@@ -4,15 +4,384 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 19/12/2026 – Collaudo del sito: tutte le pagine senza errori; tra gli affari pubblicati c'è ancora il capannone
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 72 del 18/12 è partita alle 10:37 UTC ed è riuscita alle 11:31 UTC:
+  - Portale 20.595 aste future, Demanio 9;
+  - 307 aste del giorno già iniziate tolte, 20.297 aste scritte;
+  - 1.000 dettagli letti senza blocchi, 1.050 richieste al Portale, pubblicazione al primo tentativo;
+  - Cacciatore: 10 affari su 861 aste analizzate. Il n. 6 è di nuovo il capannone di San Giuliano Milanese (punteggio 80, sconto 70%), perché il sito pubblicato usa ancora le regole vecchie. Con la regola della pull request #6 sarebbe scartato. Per gli altri 9 il confronto qui non si può fare: nei dati locali manca il loro dettaglio con la stima.
+  - Alle 07:14 UTC di oggi la raccolta del 19/12 non era ancora partita.
+- **Numero di aste del Portale:** stamattina sono 20.635 (ieri 20.199). Ieri avevo previsto un calo fino a oggi, e mi sbagliavo: il 18/12 sono state pubblicate 1.213 aste nuove, più del doppio delle solite 500, mentre quel giorno ne erano fissate 752. Nei prossimi giorni sono fissate 6 aste il 20/12, 268 il 21/12, 638 il 22/12, 168 il 23/12 e 4 il 24/12.
+- **Dati locali di stamattina:** 20.644 aste da 2 fonti (Portale 20.635, Demanio 9), 300 dettagli letti senza blocchi, 351 richieste al Portale e 21 al Demanio.
+- **Collaudo del sito (sabato, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, niente che esce dallo schermo, nessuna pagina oltre i 3 secondi;
+  - percorsi principali su computer (tema chiaro) e telefono (tema scuro): cerca «Milano» (500 aste: ho ricontato, il numero è giusto), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - test automatici: 553, tutti verdi.
+- **Da guardare, non urgente:** il Cacciatore locale oggi ha scelto 2 affari. Il primo (punteggio 87, sconto 77%) è un solo annuncio con tre veicoli venduti in lotti separati, due del 1997 e uno del 2005, al 6° tentativo dopo 5 aste deserte.
+  - Prezzo base e «stima» sono le somme dei tre lotti (1.455,89 € e 8.700 €): lo sconto è calcolato sugli stessi beni.
+  - Però la «stima» non è di un perito: l'avviso dice che è un valore da ricerca di mercato su AutoScout del 12/03/2024. E 5 aste deserte, l'ultima a circa il 20% di quella stima, fanno pensare che il valore vero sia molto più basso.
+  - È l'unico sconto «affidabile» sopra il 70% nei dati di oggi, e il sito pubblicato potrebbe sceglierlo stasera. L'ho messo nella ROADMAP tra le cose da fare: oggi non cambio regole, con la #6 ancora da unire.
+- **Nessun lavoro nuovo e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6: finché non lo fai, il sito pubblicato può scegliere altri casi come il capannone;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
+## 18/12/2026 – Controllo dei dati: tra gli affari pubblicati c'era una trappola; regola corretta, vale sul sito dopo il Merge
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 71 del 17/12 è partita alle 11:01 UTC ed è riuscita alle 11:56 UTC:
+  - Portale 20.817 aste future, Demanio 9;
+  - 605 aste del giorno già iniziate tolte, 20.221 aste scritte;
+  - 1.000 dettagli letti senza blocchi, pubblicazione al primo tentativo;
+  - Cacciatore 7 affari.
+  - Alle 08:00 UTC di oggi la raccolta del 18/12 non era ancora partita.
+- **Numero di aste del Portale:** come previsto ieri. Stamattina sono 20.199 (ieri 20.678): il 17/12 erano fissate 928 aste e ne sono state pubblicate 437 nuove. Oggi sono fissate 752 aste; dal 19/12 al 23/12 sono 19, 6, 267, 638 e 168.
+- **Controllo dei dati (venerdì, fatto dal capo squadra)** sui dati locali di stamattina: 20.208 aste da 2 fonti, 300 dettagli letti senza blocchi.
+  - Nessun id doppio, nessuna asta già passata, senza data o oltre il 2029, nessun punteggio fuori scala, nessun link all'avviso mancante.
+  - 228 prezzi base a zero nella fonte.
+  - 99 offerte minime sopra il prezzo base, segnalate dal sito:
+    - 73 sono vendite «prezzo base + rilancio» (62 del Tribunale di Vicenza, soprattutto beni e veicoli): è la formula di vendita, non un errore. 2 di queste hanno il prezzo base simbolico di 1 €;
+    - altre 11 hanno l'offerta minima più di 5 volte il prezzo base: uno dei due importi della fonte è sbagliato;
+    - 15 sono poco sopra il prezzo base, fino al 13% in più.
+  - 329 aste hanno il costo totale più del doppio del valore: tutte con un valore fino a 5.550 €, dove imposte e spese fisse pesano più del prezzo. È corretto.
+- **Trappola tra gli affari pubblicati:** il n. 2 dei 7 affari di ieri era un capannone a San Giuliano Milanese (Tribunale di Lodi, prima asta). Prezzo base 95.000 €, stima del perito 354.000 €, sconto 70%, punteggio 80.
+  - L'avviso pubblico (letto con una sola richiesta al sito dei documenti del Portale) dice che il perito stima circa 290.000 € di bonifica e dismissione a carico di chi compra. Il giudice ha fissato il prezzo base tenendone conto, con un solo tentativo. Lo sconto vero è molto più piccolo.
+  - Di norma alla prima asta il prezzo base è la stima: 27 dei 30 immobili alla prima asta con la stima sono tra il 90% e il 101%.
+- **Regola nuova** (`js/punteggio.js`, nella pull request #6: vale sul sito dopo il Merge):
+  - immobile con il prezzo della prima asta alla metà della stima o meno: affidabilità bassa, punteggio al massimo 54, il Cacciatore lo scarta. Scheda e assistente dicono di leggere avviso e ordinanza (bonifica o demolizione a carico di chi compra, una quota della proprietà, una procedura vecchia). Vale anche alle aste successive, confrontando la stima con il prezzo della prima asta che risulta nello storico;
+  - offerta minima più di 5 volte il prezzo base. Se è l'offerta minima a essere sbagliata (75 o 100 volte il prezzo base, cioè senza la virgola dei centesimi, oppure il prezzo base torna con quello della prima asta), il valore resta, con un avviso. Se il prezzo base è simbolico o non si sa quale importo sia sbagliato, niente valore, con il motivo scritto. Prima la scheda poteva mostrare «valore 912 €» e «costo totale 614% sopra il valore»;
+  - effetto sui dati di stamattina: cambiano 6 aste su 20.208. Tre passano ad affidabilità bassa e a punteggio 54: il capannone (prima 80), un immobile di un fallimento del 2015 a Vicenza (prima 73) e un terreno al 2° tentativo (prima 58). Erano proprio i 3 sconti «affidabili» sopra il 70%. Tre perdono un valore che non aveva senso. Il Cacciatore locale oggi trova 1 affare (a Mercato Saraceno) invece di 2.
+- **Revisore indipendente (1 agente):** nella prima versione della regola ha trovato un errore serio. Davo per sbagliato il prezzo base, ma in 6 casi su 13 è l'offerta minima ad aver perso la virgola, e lo storico conferma il prezzo base. Ha trovato anche testi della scheda e dell'assistente che davano un motivo falso, e un caso non coperto (lo stesso capannone al 2° tentativo sarebbe risultato «Ottimo affare»). Tutto corretto.
+  - **Ricontrollo dello stesso Revisore:** numeri giusti e nessuna regressione. Ha trovato altri due testi che dicevano più di quanto sappiamo, ora corretti:
+    - tentativo e prezzo della prima asta vengono dallo storico del Portale degli ultimi 3 anni, quindi il testo ora dice «la prima asta che risulta nello storico» e non «già alla prima asta». Per il terreno di una procedura del 2015 la frase vecchia era con ogni probabilità falsa;
+    - gli importi vengono dai dati del Portale, non dall'avviso: l'assistente ora dice «nella fonte».
+  - **Corretti anche altri tre punti del ricontrollo.** I primi due il sito pubblicato li mostra già oggi:
+    - con l'offerta minima sbagliata (per esempio 7.673.625 € invece di 76.736 €) la scheda diceva «È sotto l'offerta minima ammessa: a queste condizioni l'asta non conviene» e il simulatore partiva da 7.673.625 €. Ora scheda e assistente usano il 75% del prezzo base e lo dicono;
+    - per il capannone la scheda mostrava ancora «Al prezzo base: affare · 70%» e un'offerta massima consigliata di 232.300 € «costi compresi», bonifica esclusa. Ora c'è «sconto 70% da verificare», con l'avvertenza;
+    - un errore delle migliaia ripetuto anche nello storico poteva essere preso per un'offerta minima sbagliata: la seconda strada della regola ora vale solo sotto le 50 volte.
+  - Restano nella ROADMAP, tra le cose da fare: il calcolo completo usa ancora l'offerta minima sbagliata; costo e simulatore si calcolano sul prezzo base dubbio quando non si sa quale importo sia giusto; un caso limite da 1 € senza rilancio, che oggi non c'è.
+- **Test:** 553, tutti verdi, anche con l'orologio avanti di 90 giorni. Controllo delle pagine (6 pagine su telefono e computer, più le schede e i report da stampare dei casi veri): nessun errore.
+- **Aspetta te:**
+  - il Merge della pull request #6. Finché non lo fai, il sito pubblicato usa la regola vecchia e un caso come il capannone può ancora comparire tra gli affari;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
+## 17/12/2026 – Controllo della raccolta: tutto regolare; il calo delle aste continua come previsto
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 70 del 16/12 è partita alle 15:27 UTC ed è riuscita alle 16:20 UTC.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 68 (14/12): Portale 22.823 aste future, Demanio 7, 22.467 aste scritte, Cacciatore 3 affari;
+  - n. 69 (quella del 15/12, partita il 16/12 alle 00:28 UTC): Portale 21.502, Demanio 7, 21.509 aste scritte, Cacciatore 3 affari;
+  - n. 70 (16/12): Portale 21.896, Demanio 8, 20.681 aste scritte, Cacciatore 5 affari. Le aste scritte sono meno di quelle trovate perché alle 16:27, ora di Roma, 1.223 aste del giorno erano già iniziate e vengono tolte;
+  - in tutte e tre: 1.000 dettagli letti senza blocchi, circa 1.050 richieste al Portale, pubblicazione al primo tentativo;
+  - la n. 69 è durata 68 minuti invece dei soliti 53–54. Le richieste erano le stesse, ma ogni dettaglio ha richiesto 3,6 secondi invece di 3,1: di notte il Portale ha risposto più lentamente;
+  - l'avviso di GitHub sulle azioni scritte per Node 20 compare in tutte le raccolte almeno dalla n. 50. Le azioni funzionano lo stesso con Node 24. La voce è già nella ROADMAP tra le cose da fare;
+  - prova settimanale con l'orologio spostato avanti di 90 giorni (`npm run test:futuro`): 545 test, tutti verdi.
+- **Numero di aste del Portale:** il calo continua come previsto ieri.
+  - Stamattina sono 20.678 (ieri 21.510): il 16/12 erano fissate 1.307 aste e ne sono state pubblicate 497 nuove.
+  - Oggi sono fissate 928 aste e venerdì 755. Nei giorni feriali se ne pubblicano circa 500 al giorno (499, 501 e 497 da lunedì a mercoledì). Il numero scenderà quindi ancora fino a sabato, verso le 20.000.
+  - Dal 19/12 al 25/12 sono fissate poche aste (19, 6, 267, 639, 168, 4, 1).
+- **Controllo breve dei dati** (dati locali di stamattina: 20.686 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata o senza data, nessun punteggio fuori scala;
+  - 230 prezzi base a zero nella fonte;
+  - 88 offerte minime sopra il prezzo base (73 ieri, tra 76 e 80 nei giorni prima), segnalate dal sito;
+  - il Cacciatore locale ha scelto 1 affare su 499 aste.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11. Non ci sono commenti nuovi.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
+## 16/12/2026 – Il calo delle aste del Portale viene dalle molte aste prima di Natale; pagine controllate senza difetti
+
+- **Sito pubblicato:** aggiornato. GitHub ha avviato la raccolta del 15/12 (n. 69) solo stanotte alle 00:28 UTC, ed è riuscita alle 01:36 UTC. Per circa 28 ore il sito ha mostrato i dati di lunedì sera.
+  - Portale: 21.502 aste future;
+  - Demanio: 7;
+  - 1.000 dettagli letti senza blocchi;
+  - il Cacciatore ha scelto 3 affari.
+- **Numero di aste del Portale:** 21.502, il valore più basso finora (22.823 lunedì). La raccolta locale di stamattina lo conferma: 21.510. Non è un guasto della fonte, è il calendario delle aste:
+  - martedì 15/12 erano fissate 1.456 aste, e nello stesso giorno ne sono state pubblicate 502;
+  - questa settimana sono fissate molte aste prima della pausa di Natale: 1.307 oggi, 933 giovedì, 755 venerdì;
+  - dal 19/12 al 3/1 ne sono fissate poche: 19 sabato, 6 domenica, 268, 639 e 168 da lunedì 21 a mercoledì 23, poi al massimo 125 al giorno;
+  - quindi il numero scenderà ancora fino a venerdì. Se le nuove pubblicazioni continuano a questo ritmo, dal 19/12 risalirà. Lo ricontrollo lunedì 21/12 con il controllo della raccolta.
+- **Controllo breve dei dati** (dati locali di stamattina: 21.517 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata o senza data, nessun punteggio fuori scala;
+  - 241 prezzi base a zero nella fonte e 73 offerte minime sopra il prezzo base, come nei giorni scorsi;
+  - il Cacciatore locale ha scelto 1 affare su 513 aste.
+- **Controllo delle pagine (mercoledì, versione breve del capo squadra):** ho provato le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta), sul telefono e sul computer, con i dati di oggi:
+  - nessun errore, nessun file mancante, nessun link rotto, niente che esca dallo schermo;
+  - tutte pronte in meno di 0,6 secondi sul computer di lavoro;
+  - home, elenco e mappa danno lo stesso numero di aste in corso: 21.517;
+  - alla domanda «quante aste di case ci sono a Milano?» l'assistente risponde: 29 aste in corso, prezzo base mediano 246.000 €. Ho rifatto il conto sui dati e torna.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11. Non ci sono commenti nuovi.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
+## 15/12/2026 – Il calo del 12/12 era il fine settimana; controllo dei dati senza anomalie
+
+- **Giri del 13 e del 14/12:** non sono arrivati a questa sessione. Non ho ricevuto l'avvio programmato, quindi in quei due giorni la squadra non ha lavorato. Le raccolte su GitHub sono andate avanti da sole.
+- **Sito pubblicato:** aggiornato. Le raccolte n. 66 (12/12), 67 (13/12) e 68 (14/12, 21:02–21:56 UTC) sono riuscite.
+- **Numero di aste del Portale** (controllo promesso il 12/12):
+  - n. 65 (11/12): 23.264;
+  - n. 66 (sabato 12/12): 22.309;
+  - n. 67 (domenica 13/12): 22.339;
+  - n. 68 (lunedì 14/12): 22.823.
+
+  Il calo del fine settimana è rientrato: non era un problema della fonte. Demanio 7, 1.000 dettagli letti ogni volta senza blocchi.
+- **Controllo dei dati (martedì, versione breve del capo squadra)**, sui dati locali di stamattina (22.472 aste da 2 fonti, 300 dettagli letti senza blocchi):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data, nessun punteggio fuori scala;
+  - 249 prezzi base a zero nella fonte (trattati come mancanti) e 76 offerte minime sopra il prezzo base (segnalate);
+  - sconto affidabile per 62 aste in locale, in risalita dopo il cambio di computer dell'11/12;
+  - il Cacciatore locale ha scelto 1 affare su 506 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 12/12/2026 – Raccolta regolare; nessun controllo delle pagine perché il sito non è cambiato
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 65 dell'11/12 è partita alle 20:59 UTC ed è riuscita alle 21:52 UTC.
+- **Dati locali:** aggiornati stamattina, 22.247 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 5 affari su 441 aste nuove o ribassate.
+- **Numero di aste:** il Portale ha 22.240 aste future, 611 in meno di ieri (−2,7%). Nelle ultime settimane il numero è oscillato tra 22.766 e 23.762, secondo il giorno e l'ora: venerdì si chiudono molte aste e nel fine settimana se ne pubblicano poche. Non è un calo improvviso della fonte; lo ricontrollo lunedì con il controllo della raccolta.
+- **Controllo delle pagine (sabato):** saltato. Dal controllo di mercoledì 9/12, senza difetti nuovi, sono cambiati solo il diario e la ROADMAP, non il sito.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 11/12/2026 – Nuovo computer di lavoro; controllo dei dati senza anomalie
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 64 del 10/12 è partita alle 19:48 UTC ed è riuscita alle 20:42 UTC.
+- **Nuovo computer di lavoro:** stanotte la sessione è passata su un computer nuovo.
+  - Il codice è intatto: il branch coincide con GitHub e i 545 test passano.
+  - Sono andati persi solo i file che non stavano su GitHub: dati e log locali, script di prova, le perizie tenute in locale (contenevano dati personali, quindi meglio così) e la cache dei dettagli già letti.
+  - Il sito pubblicato e la raccolta su GitHub non ne risentono: hanno la loro cache.
+  - Ho rifatto la raccolta locale da zero, con 470 richieste al Portale invece delle solite 350, per ricostruire lo storico. Non ci sono stati blocchi.
+- **Controllo dei dati (venerdì, versione breve del capo squadra)**, sui dati locali di stamattina (22.856 aste da 2 fonti):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data, nessun punteggio fuori scala;
+  - 260 prezzi base a zero nella fonte (trattati come mancanti) e 80 offerte minime sopra il prezzo base (segnalate);
+  - in locale solo 12 aste hanno uno sconto affidabile, perché la cache dei dettagli con la stima del perito è ripartita da zero. Tornerà a crescere con 300 dettagli al giorno. Sul sito pubblicato non cambia niente;
+  - il Cacciatore locale ha scelto 2 affari su 660 aste nuove o ribassate, tutti e due al secondo tentativo e con data futura.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 10/12/2026 – Controllo della raccolta: tutto regolare
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 63 del 9/12 è partita alle 17:58 UTC ed è riuscita alle 18:53 UTC.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 61 (7/12): Portale 23.082 aste future, Demanio 7, 22.948 aste scritte, Cacciatore 6 affari;
+  - n. 62 (8/12): Portale 22.979, Demanio 7, 22.962 aste scritte, Cacciatore 9 affari;
+  - n. 63 (9/12): Portale 23.551, Demanio 8, 23.149 aste scritte, Cacciatore 10 affari. Le aste scritte sono meno di quelle trovate perché alle 19 le aste del giorno sono già iniziate e si tolgono;
+  - ogni volta 1.000 dettagli letti senza blocchi, raccolta di circa 53 minuti, pubblicazione al primo tentativo. Nessuna fonte è calata di colpo.
+- **Dati locali:** aggiornati stamattina, 23.177 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 631 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 09/12/2026 – Controllo breve delle pagine principali, nessun difetto nuovo
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 62 dell'8/12 è partita alle 15:37 UTC ed è riuscita alle 16:31 UTC.
+- **Dati locali:** aggiornati stamattina, 23.035 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 81 aste nuove o ribassate.
+- **Controllo delle pagine (mercoledì, versione breve del capo squadra):** le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta) su telefono e computer. Nessun errore, nessuna richiesta fallita, nessun link rotto, niente che esca dallo schermo, tutte pronte in meno di 1,5 secondi sul computer di lavoro. Resta la piccola sovrapposizione già nota sulla mappa del telefono, tra il titolo e il pulsante «Filtri».
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 08/12/2026 – Controllo dei dati: nessuna anomalia
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 61 del 7/12 è partita alle 15:35 UTC ed è riuscita alle 16:29 UTC.
+- **Dati locali:** aggiornati stamattina, 22.981 aste da 2 fonti (Portale 22.974, Demanio 7), 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 10 affari su 194 aste nuove o ribassate.
+- **Controllo dei dati (martedì, versione breve del capo squadra):**
+  - nessun id doppio, nessuna asta già passata, nessuna senza data; 289 prezzi base a zero nella fonte (trattati come mancanti) e 90 offerte minime sopra il prezzo base (segnalate);
+  - sconto con valore affidabile per 241 aste, il doppio di una settimana fa. Il valore viene sempre dalla stima del perito, letta nel dettaglio dell'asta: in locale si leggono 300 nuovi dettagli al giorno, quindi le aste con la stima crescono;
+  - gli affari di oggi sono quasi tutti al secondo, terzo o quarto tentativo conosciuto, con il prezzo già sceso rispetto alla stima. In alcuni anche il prezzo della prima asta conosciuta è molto sotto la stima: per esempio un terreno edificabile a Casamassima ha stima 817.610 €, prima asta conosciuta 258.697 € e oggi 194.023 €. Per questo l'affidabilità del valore resta «media» e il punteggio lo tiene in conto; prima di offrire va letta la perizia.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte; cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 07/12/2026 – Controllo della raccolta: tutto regolare
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 60 del 6/12 è partita alle 13:37 UTC ed è riuscita alle 14:31 UTC; quella di oggi non era ancora partita alle 07:14 UTC (GitHub avvia le raccolte programmate con ritardi variabili).
+- **Controllo della raccolta (lunedì, versione breve del capo squadra)**, ultime tre raccolte pubblicate:
+  - n. 58 (4/12): Portale 22.766 aste future, Demanio 8, 22.774 aste scritte, Cacciatore 10 affari;
+  - n. 59 (5/12): Portale 22.919, Demanio 8, 22.923 aste scritte, Cacciatore 10 affari;
+  - n. 60 (6/12): Portale 22.934, Demanio 7, 22.923 aste scritte, Cacciatore 2 affari (domenica: solo 37 aste nuove o ribassate da analizzare);
+  - ogni volta 1.000 dettagli letti senza blocchi, raccolta di 53 minuti, pubblicazione al primo tentativo. Nessuna fonte è calata di colpo.
+  - `npm run test:futuro` (orologio avanti di 90 giorni, una volta a settimana): 545 test, tutti verdi.
+- **Dati locali:** aggiornati stamattina, 22.950 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 2 affari su 30 aste nuove o ribassate.
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge dal 28/11 e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12; se ridurre o fermare i giri del mattino finché non torni.
+
+## 06/12/2026 – Domenica: nessun controllo, nessun lavoro nuovo
+
+- **Sito pubblicato:** alle aste del 5/12. La raccolta n. 59 del 5/12 è partita alle 13:27 UTC ed è riuscita alle 14:20 UTC. Quella di oggi non era ancora partita alle 07:14 UTC: alle 17:30 controllo che sia andata bene.
+- **Dati locali:** aggiornati stamattina, 22.939 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 3 affari su 35 aste nuove o ribassate.
+- **Squadra:** la domenica non ci sono controlli a rotazione. Non ci sono lavori rimasti a metà, e le prossime voci della ROADMAP aspettano le tue decisioni: nessun agente.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6 (dal 28/11); le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
+## 05/12/2026 – Controllo breve delle pagine principali, nessun difetto
+
+- **Sito pubblicato:** alle aste del 4/12. La raccolta n. 58 del 4/12 è riuscita; quella di oggi alle 07:33 UTC non era ancora partita, perché GitHub avvia quelle programmate con ritardi variabili. Alle 17 controllo che sia andata bene.
+- **Dati locali:** aggiornati stamattina, 22.917 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 2 affari su 684 aste nuove o ribassate.
+- **Controllo delle pagine (sabato, versione breve del capo squadra):**
+  - il Collaudatore ha provato tutte le pagine mercoledì e da allora sono cambiati solo diario e ROADMAP. Oggi ho riprovato le sei pagine più usate (home, elenco, mappa, assistente, affari, scheda di un'asta) su telefono e computer;
+  - nessun errore, nessuna richiesta fallita, nessun link rotto, niente che esca dallo schermo; tutte pronte in meno di 1,3 secondi sul computer di lavoro;
+  - resta solo una piccola sovrapposizione già vista mercoledì sulla mappa del telefono, tra il titolo «Mappa delle aste» e il pulsante «Filtri».
+- **Nessun lavoro nuovo e nessun agente:** la pull request #6 aspetta il tuo Merge e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
+## 04/12/2026 – Raccolta regolare; controllo dei dati senza anomalie
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 58 è partita alle 05:19 UTC ed è riuscita alle 06:12 UTC, pubblicazione al primo tentativo. Portale 22.766 aste future, Demanio 8, 1.000 dettagli letti senza blocchi, 22.774 aste scritte, Cacciatore 10 affari.
+- **Controllo dei dati (venerdì, versione breve del capo squadra)**, sui dati locali di stamattina (22.785 aste da 2 fonti, 300 dettagli letti senza blocchi, 9 affari scelti dal Cacciatore locale):
+  - nessun id doppio, nessuna asta già passata, nessuna senza data;
+  - 289 aste hanno il prezzo base a zero nella fonte (trattato come mancante) e 145 l'offerta minima sopra il prezzo base (segnalate), come nei giorni scorsi;
+  - sconto con valore affidabile per 130 aste. Le 6 sopra il 70% si spiegano con molte aste andate deserte. Due sono tra gli affari di oggi:
+    - Ozieri: stima del perito 100.530 €, prezzo della prima asta conosciuta 33.929 €, oggi 19.085 € al terzo tentativo conosciuto. È il calo atteso con ribassi del 25%;
+    - alloggio con autorimessa: stima 36.830 €, oggi 7.900 €. Il testo dell'avviso segnala un immobile degradato, e la scheda lo mostra tra i rischi;
+  - 69 gruppi di aste con stessa procedura, lotto, data e prezzo: come il 1/12, quasi sempre beni diversi della stessa procedura.
+- **Nessun lavoro nuovo e nessun agente:** come ieri, la pull request #6 aspetta il tuo Merge e le prossime voci della ROADMAP aspettano le tue decisioni.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:** il Merge della pull request #6; le decisioni aperte (intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa); cosa intendevi con «Riprova» il 2/12.
+
+## 03/12/2026 – Raccolta regolare; giro leggero in attesa del Merge e delle tue decisioni
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 57 è partita alle 03:56 UTC ed è riuscita alle 04:49 UTC, in tutti i passi (raccolta 53 minuti, pubblicazione al primo tentativo). Il 2/12 GitHub non aveva avviato nessuna raccolta all'ora normale: la n. 57 è probabilmente quella del 2/12 partita con un giorno di ritardo. Se oggi ne parte un'altra, non fa danni.
+- **Controllo della raccolta (giovedì, versione breve del capo squadra)**, ultime tre raccolte:
+  - **n. 54 (29/11):** Portale 22.816 aste future, Demanio 7, 1.000 dettagli letti senza blocchi, 22.821 aste scritte, Cacciatore 5 affari.
+  - **n. 56 (1/12):** Portale 23.762, Demanio 6, 1.000 dettagli, 23.163 aste scritte (circa 600 in meno perché alle 23:45 le aste del giorno erano già iniziate e si tolgono), Cacciatore 10 affari.
+  - **n. 57 (3/12):** Portale 23.024, Demanio 7, 1.000 dettagli, 23.031 aste scritte, Cacciatore 8 affari.
+
+  Nessuna fonte è calata di colpo e nessuna è stata bloccata. Ogni raccolta dura 53 minuti, sotto il limite di 110. Telegram non è configurato (aspetta il tuo bot). Il controllo con l'orologio avanti di 90 giorni è stato fatto lunedì 30/11.
+- **Dati locali:** aggiornati stamattina, 23.031 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore locale ha scelto 4 affari su 639 aste nuove o ribassate (quello del sito ne ha scelti 8: legge più dettagli, 1.000 invece di 300).
+- **Nessun lavoro nuovo oggi:** la pull request #6 è già grande e aspetta il tuo Merge; le prossime voci della ROADMAP aspettano le tue decisioni. Così la squadra consuma poco del tuo limite settimanale. Nessun agente, quindi nessun Revisore.
+- **Test:** 545, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6;
+  - le decisioni aperte: intelligenza artificiale per l'assistente, peso dei dati, importi da 4 cifre, tasto indietro della mappa;
+  - il 2/12 mi hai scritto «Riprova». Non è chiaro a cosa ti riferivi e la mia domanda è stata interrotta da un riavvio: te l'ho richiesto nel resoconto.
+
+## 02/12/2026 – Sito di nuovo aggiornato; collaudo di tutte le pagine
+
+- **Sito pubblicato:** aggiornato. GitHub ha fatto partire la raccolta programmata dell'1/12 (n. 56) solo alle 22:45 UTC: è riuscita in tutti i passi, pubblicazione compresa (23:39 UTC). Ieri alle 21 (ora italiana) non era ancora partita e te l'avevo scritto: si è risolta da sola.
+- **Dati locali:** aggiornati stamattina, 23.183 aste da 2 fonti, 300 dettagli letti senza blocchi; il Cacciatore ha analizzato 687 aste nuove o ribassate e ne ha scelte 2.
+- **Collaudatore del sito (mercoledì, 1 agente):**
+  - ha provato tutte le 28 pagine su iPhone, iPad e computer, in chiaro e scuro: 336 caricamenti, senza errori JavaScript o della sicurezza, senza link rotti, senza pagine lente oltre i 5 secondi;
+  - ha provato i percorsi principali: cerca, elenco, scheda, segui l'asta, «Chiedi» con 28 domande, mappa, strumenti, lettore della perizia con un PDF vero (79 pagine in 1,4 secondi, niente inviato fuori dal sito);
+  - ha corretto 7 difetti:
+    - sul telefono il riquadro «In numeri» dell'assistente tagliava le cifre;
+    - sulla mappa, da vicino, dei 24 garage nello stesso punto di Rivarolo Canavese se ne apriva solo uno: ora si apre l'elenco «24 aste in questo punto»;
+    - 188 pulsanti e link troppo piccoli da toccare sul telefono;
+    - il fuoco dopo la chiusura dell'anteprima della mappa;
+    - due frasi di Stratega e Combinazioni.
+- **Capo squadra, dai punti segnalati dal Collaudatore:**
+  - la ricerca istantanea contava anche le aste già passate: «Napoli 95» apriva un elenco di 88. Ora conta come l'elenco;
+  - lo Stratega con una sola asta diceva «tra il 02/02/2027 e il 02/02/2027»;
+  - l'assistente ora risponde a «serve un avvocato?».
+- **Revisore indipendente (1 agente):** ha corretto 4 problemi, due nati dalle correzioni di oggi:
+  - «chi è l'avvocato delegato?» finiva su «Chi può partecipare»: ora va di nuovo su «Delegato e custode»;
+  - lo Stratega poteva scrivere «3 aste il 15/01» con un'asta del 20/01 in mezzo, o un intervallo rovesciato: ora usa la prima e l'ultima data d'asta;
+  - sulla mappa i lotti a pochi metri l'uno dall'altro (fino a 5 m: nei dati di oggi 75 coppie) restavano nascosti uno sotto l'altro;
+  - i gruppi della mappa a zoom medio aprivano «N aste in questo punto, hanno le stesse coordinate» anche con aste a 200 m: ora la mappa si avvicina.
+- **Test:** 545, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Da decidere** (aggiunti alla ROADMAP):
+  - `data/aste.js` pesa 7,4 MB (2,2 MB compresso). Su un telefono medio in 4G elenco, mappa e assistente sono pronti in 3,3–4,0 secondi (stima del Collaudatore): è il momento di dividerlo o alleggerirlo, prima che superino i 5 secondi;
+  - il punto delle migliaia anche negli importi da 4 cifre («4.857 €» invece di «4857 €»);
+  - se il tasto indietro sulla mappa debba chiudere l'anteprima invece di uscire dalla pagina.
+- **Aspetta te:** il Merge della pull request #6; la scelta sull'intelligenza artificiale a pagamento per l'assistente.
+
+## 01/12/2026 – Pubblicazione del 30/11 non riuscita per un problema di GitHub; il lettore della perizia sbaglia meno
+
+- **Sito pubblicato:** funziona, ma è ancora alle aste del 29/11. La raccolta n. 55 del 30/11 (15:38–16:32 UTC) ha raccolto le aste e caricato il pacchetto del sito. Un attimo dopo GitHub non l'ha trovato («Found 0 artifact(s)») e la pubblicazione è fallita. È un problema di GitHub, non del sito: le raccolte n. 52, 53 e 54, con lo stesso codice, erano riuscite. Non l'ho fatta ripartire a mano: la raccolta programmata di oggi dovrebbe ripubblicare tutto. Alle 17:45 controllo che la raccolta di oggi abbia pubblicato.
+- **Fatto:**
+  - **la pubblicazione si riprova da sola:** se GitHub non trova il pacchetto, il workflow aspetta un minuto e riprova una volta. Se fallisce anche il secondo tentativo, la raccolta risulta fallita come prima. Vale dopo il Merge;
+  - **lettore della perizia** (lavoro rimasto a metà dal 28/11): tolti i falsi allarmi visti in 8 perizie vere. Erano domande del giudice, ipotesi («in caso di…», «eventuali…»), moduli lasciati vuoti, indici e titoli, «Servitù NO», formalità che si cancellano, la storia dei passaggi di proprietà, quote «per ½ e per ½» che insieme fanno l'intero. Sulle 16 perizie vere scaricate finora le segnalazioni passano da 193 a 165: 31 falsi allarmi tolti. Due problemi veri che restavano fuori dall'elenco, che ne mostra al massimo 6 per tema, ora compaiono: un'unità «non conforme» e la bonifica dell'eternit. Restano i problemi veri controllati uno per uno: muffa e umidità, quota di ½ in vendita, impianti «apparentemente non conformi».
+- **Controllo dei dati (martedì, versione breve del capo squadra):** dati locali di stamattina, 23.131 aste da 2 fonti (Portale 23.125, Demanio 6), 300 dettagli letti senza blocchi; il Cacciatore ha analizzato 564 aste nuove o ribassate e ne ha scelte 2.
+  - Nessun id doppio, nessuna asta già passata, nessuna senza data. 301 aste hanno il prezzo base a zero nella fonte e sono trattate come «prezzo mancante»; 140 hanno l'offerta minima sopra il prezzo base e sono segnalate.
+  - Sconto con valore affidabile per 116 aste. Le 4 sopra il 70% si spiegano con più aste andate deserte: per esempio due immobili a Carbonia hanno una stima del perito di 56.396 € e 52.368 € e oggi un prezzo base di 14.000 € e 12.700 €. Alcune auto da poche centinaia di euro hanno uno «sconto» negativo, perché imposte e spese superano il loro valore: il conto è giusto.
+  - 57 gruppi di aste hanno la stessa procedura, lotto, data e prezzo. Sono quasi sempre beni diversi della stessa procedura; 14 gruppi, tutti beni mobili, hanno anche lo stesso titolo e potrebbero essere doppioni pubblicati dal Portale. Da verificare negli avvisi: non ho cambiato nulla.
+  - Il sito degli IVG risponde con un errore del server (502): quella fonte resta ferma, come scritto nella pagina Fonti.
+- **Revisore indipendente (1 agente):**
+  - **workflow:** il secondo tentativo è corretto e non lascia pubblicazioni a metà;
+  - **lettore della perizia:** ha scritto 55 frasi pensate per ingannare le regole e ha trovato un problema serio. Con le regole nuove 33 problemi veri sparivano, per esempio una servitù scritta nell'atto di provenienza, un usufrutto ancora in vita, «non è cancellabile», una quota di ½ in vendita, «Eventuali spese condominiali insolute: € 1.200,00» e righe in maiuscolo come «GLI IMPIANTI NON SONO A NORMA». Ha ristretto ogni regola: ora quei 33 casi sono di nuovo segnalati e sulle 16 perizie vere il risultato non cambia. Ha riletto una per una le 31 segnalazioni tolte: nessuna era un problema vero.
+- **Test:** 533, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Aspetta te:** il Merge della pull request #6, con l'assistente che capisce di più, il pulsante «Chiedi» e il secondo tentativo di pubblicazione; la scelta sull'intelligenza artificiale a pagamento per l'assistente (ROADMAP, «Da decidere», punto 4).
+
+## 30/11/2026 – L'assistente capisce molte più domande; pulsante «Chiedi» su ogni pagina
+
+- **Sito pubblicato:** si aggiorna. La raccolta n. 54 del 29/11 (13:28–14:22 UTC) è riuscita, compresa la pubblicazione. Quella di oggi non è ancora partita: GitHub avvia le raccolte programmate verso le 13–14 UTC.
+- **Controllo della raccolta (lunedì, versione breve del capo squadra):** dati locali aggiornati stamattina, 22.828 aste da 2 fonti (Portale 22.821 aste future, come ieri; Demanio 7 vendite), 300 dettagli letti senza blocchi, Cacciatore 4 affari. `npm run test:futuro` (orologio avanti di 90 giorni): tutto verde.
+- **Fatto su tua richiesta del 29/11** («voglio anche un assistente intelligente che ci posso scrivere quello che voglio e deve capire»), nella pull request #6:
+  - il Consulente d'asta corregge gli errori di battitura e lo dice («Ho letto «milanno» come «Milano (MI)»»). Per un nome incompleto («a Montecchio») propone i comuni con quel nome;
+  - capisce le caratteristiche: giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare. La raccolta le legge nel testo dell'avviso: sui dati di oggi le hanno 6.745 immobili su 17.427 con descrizione. Anche elenco e mappa le trovano;
+  - dice quante aste ci sono e che prezzi hanno («quanto costano in media gli appartamenti a Milano?»), con fonte e data;
+  - consiglia con tre domande (budget, zona, scopo) e spiega i criteri usati;
+  - risponde a domande generali con la norma accanto: cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode, il punteggio;
+  - è onesto su quello che non sa fare: case in affitto, numero di camere, domande che non capisce (dice cosa ha riconosciuto e propone domande vicine);
+  - pulsante «Chiedi» in alto su ogni pagina. Per fargli spazio, le voci del menu in alto non hanno più l'icona;
+  - su telefono e iPad la risposta compare subito in vista;
+  - ogni elenco di aste si apre anche sulla mappa;
+  - corrette tre regole vecchie: «negozi a Roma» non trovava niente (anche «ufficio» e «posto auto» al singolare).
+- **Prove:** circa 100 domande scritte come le scriverebbe una persona, sui dati reali. Nel browser su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro, senza errori. Corretto anche un difetto trovato nelle prove: con il nuovo pulsante «Le mie aste» andava a capo nell'intestazione.
+- **Revisore indipendente (1 agente):** ha provato 230 frasi e 10.220 parole vere delle descrizioni. Ha corretto due problemi gravi e diversi medi:
+  - parole giuste corrette per sbaglio: «sono Mario» diventava «marzo», «ristrutturato» diventava «da ristrutturare», «a Cortina» diventava Cortona. Ora i nomi con la maiuscola e le forme della stessa parola non si correggono, e un luogo di una parola si corregge solo verso province, regioni e comuni con almeno 10 aste;
+  - «con terrazzo» leggeva il comune di Terrazzo (VR), «in campagna» il comune di Campagna (SA);
+  - statistiche che partivano anche da «quanto costano le spese?»;
+  - seguiti dopo un consiglio («e per affittarlo?»);
+  - «libere 3 su 95» fuorviante, perché 82 avevano lo stato non indicato: ora «3 libere, 10 occupate, 82 non indicato»;
+  - nome accessibile del pulsante «Chiedi» su telefono;
+  - negazioni e comuni «al Mare» nelle caratteristiche;
+  - testi di diritto precisati.
+- **Test:** 520, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Da decidere:** l'assistente resta a regole fisse, gratis e senza mandare dati a nessuno. Per capire davvero qualsiasi frase serve un'intelligenza artificiale a pagamento: vedi «Da decidere», punto 4, e `CONSULENTE.md`.
+
+## 29/11/2026 – Sito di nuovo aggiornato; nella mappa ogni asta è una scheda con foto e descrizione
+
+- **Sito pubblicato:** si aggiorna di nuovo. Il 28/11 hai unito la pull request #4. La raccolta n. 52, partita con il Merge alle 07:43, e la n. 53 del pomeriggio sono riuscite, compresa la pubblicazione. La raccolta di oggi non è ancora partita: GitHub avvia quelle programmate con ore di ritardo.
+- **Dati locali:** aggiornati stamattina, 22.819 aste da 2 fonti (Portale Vendite Pubbliche e Agenzia del Demanio), 300 dettagli letti; il Portale ha risposto senza blocchi. Il server di prova sulla porta 8099 non è stato acceso (permesso negato): le prove sono fatte sul server con le intestazioni del sito (8098).
+- **Fatto su tua richiesta del 28/11** («Metti la foto e sotto la descrizione e tutto quello che ti pare»), nella pull request #6:
+  - nella mappa, in «In questa zona» e «Stesso punto», ogni asta è una scheda: foto in alto se l'annuncio ce l'ha, poi punteggio, titolo, luogo, prezzo base e data, ed etichette (sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, tentativo, punti da controllare);
+  - l'anteprima mostra la descrizione completa con «Leggi tutto», i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
+  - corretto un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
+- **Prove:** nel browser su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro, senza errori. Le foto del Portale non si aprono dal browser automatico (firewall del Portale, non aggirato): per vedere l'impaginazione si è usata un'immagine di prova solo in locale.
+- **Revisore indipendente (1 agente):** ha controllato tutto e corretto 7 punti, nessuno grave:
+  - colore dello sconto diverso dall'elenco;
+  - titolo ripetuto con le descrizioni tutte in maiuscolo (1.635 aste);
+  - frase sulla fonte del valore poco chiara;
+  - contrasto basso di «affidabilità media» e «letta dal testo»;
+  - piano vuoto, termine del Demanio, nome del link alla perizia.
+- **Dopo la revisione:**
+  - la superficie è tolta dalle schede della zona, perché l'elenco non dice da dove viene; nell'anteprima compare con la sua fonte;
+  - le foto delle schede sono alte al massimo 220 px;
+  - il salto ai punti critici della perizia è immediato.
+- **Test:** 501, tutti verdi, anche con l'orologio avanti di 90 giorni.
+
 ## 28/11/2026 – URGENTE: raccolta ferma da 26 giorni; mappa più interattiva e lettore della perizia
 
 - **Sito pubblicato:** fermo alle aste del 2/11. La raccolta n. 51 del 27/11 è fallita per lo stesso test su `main`. Serve il Merge della pull request #4.
 - **Fatto su tua richiesta del 27/11** (sul branch, nella pull request #4):
   - **lettore della perizia**: nella scheda di ogni immobile e in una pagina negli Strumenti. Trova 10 temi di punti critici con la frase e la pagina. È stato provato su 8 perizie vere: affitto registrato fino al 2029, muffa e umidità, legnaia non accatastata, quote di 1/2 e 3/9, servitù di passaggio e di elettrodotto, infiltrazioni. I falsi allarmi visti nelle prove sono stati corretti: "occupato da beni mobili", millesimi delle parti comuni, "Creppi" letto come crepe, cantine al rustico;
   - **mappa**: prezzi sui puntini, colori per sconto o data, ricerca dei luoghi, "Vicino a me" con il cerchio, filtri per data e sconto, elenco della zona ordinabile, link della vista, schermo intero.
-- **Prove:** tutte nel browser con la CSP del sito, su telefono e computer, in chiaro e scuro, senza errori. I test passano da 470 a 486, tutti verdi, anche con l'orologio avanti di 90 giorni.
+- **Prove:** tutte nel browser con la CSP del sito, su telefono e computer, in chiaro e scuro, senza errori. Prove nel browser ripetute anche alla misura dell'iPad, in verticale e in orizzontale.
 - **Ambiente:** per scaricare le perizie del Portale hai approvato un ambiente "radaraste" con resource-pvp.giustizia.it.
-- **Agenti:** 1, il Revisore indipendente, su tutte le modifiche.
+- **Revisore indipendente (1 agente):** ha controllato tutte le modifiche e corretto quello che ha trovato:
+  - frasi negative lette come rassicuranti («non è conforme», «non è libero», «gli impianti non sono a norma», «non è recintato e presenta infiltrazioni»);
+  - la posizione nel link della vista anche dopo «Togli»;
+  - «Azzera i filtri» che non toglieva il cerchio;
+  - il valore di stima scambiato per un costo; date e repertori letti come quote.
+- **Dopo la revisione:** con «Vicino a me» i pulsanti verso l'elenco mettevano nell'indirizzo una zona centrata sulla persona, precisa a 10 metri. Ora la zona passa solo dentro il browser, allargata a circa 10 km (provato: nessuna richiesta con la posizione).
+- **Test:** 494, tutti verdi, anche con l'orologio avanti di 90 giorni.
 
 ## 27/11/2026 – URGENTE: raccolta ferma da 25 giorni
 

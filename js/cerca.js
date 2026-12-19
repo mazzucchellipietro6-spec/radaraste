@@ -30,16 +30,20 @@
     return caricando;
   }
 
-  function costruisciIndice(lista) {
+  // i numeri accanto a luoghi, tribunali e tipi contano solo le aste in corso, come l'elenco che si apre (aste.html nasconde
+  // quelle già passate): con i dati di ieri "Napoli 95 aste" apriva un elenco di 88 (collaudo del 2/12/2026)
+  function inCorso(a, oggi) { return !a.dataAsta || !oggi || a.dataAsta >= oggi; }
+  function costruisciIndice(lista, oggi) {
     var comuni = {}, tribunali = {}, tipi = {};
     lista.forEach(function (a) {
+      if (a._n === undefined) a._n = norm([a.titolo, a.comune, a.tribunale, a.tipo, a.rge].join(' '));
+      if (!inCorso(a, oggi)) return;
       if (a.comune) { var k = a.comune + '|' + (a.provincia || ''); comuni[k] = (comuni[k] || 0) + 1; }
       if (a.tribunale) tribunali[a.tribunale] = (tribunali[a.tribunale] || 0) + 1;
       if (a.tipo) tipi[a.tipo] = (tipi[a.tipo] || 0) + 1;
-      if (a._n === undefined) a._n = norm([a.titolo, a.comune, a.tribunale, a.tipo, a.rge].join(' '));
     });
     var perProv = {}, perReg = {};
-    lista.forEach(function (a) { if (a.provincia) perProv[a.provincia] = (perProv[a.provincia] || 0) + 1; if (a.regione) perReg[a.regione] = (perReg[a.regione] || 0) + 1; });
+    lista.forEach(function (a) { if (!inCorso(a, oggi)) return; if (a.provincia) perProv[a.provincia] = (perProv[a.provincia] || 0) + 1; if (a.regione) perReg[a.regione] = (perReg[a.regione] || 0) + 1; });
     // il comune filtra per comune esatto (non per testo libero: "Genova" troverebbe anche "Via Genova")
     return {
       luoghi: root.GEO.regioni.map(function (r) { return { tipo: 'Regione', nome: r, n: perReg[r] || 0, filtri: { regione: r } }; })
@@ -143,7 +147,7 @@
     p.setAttribute('data-aperta', '');
     U.apriFinestra(p, $('#paletteCampo'));
     disegna($('#paletteCampo').value);
-    carica().then(function (l) { if (!indice) indice = costruisciIndice(l); disegna($('#paletteCampo').value); });
+    carica().then(function (l) { if (!indice) indice = costruisciIndice(l, U.oggi()); disegna($('#paletteCampo').value); });
   }
   function chiudi() { var p = $('#palette'); if (!p || !p.hasAttribute('data-aperta')) return; p.removeAttribute('data-aperta'); U.chiudiFinestra(p); }
   // precarica in background quando il browser è libero, così la prima ricerca è immediata

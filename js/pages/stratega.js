@@ -99,7 +99,8 @@
       tile('Cassa se le vinci tutte', U.eur(pi.sintesi.cassaSeVinciTutte), 'su ' + U.eur(r.profilo.capitale) + ' di capitale') +
       tile('Ne vinci almeno una', U.pct(sim.almenoUna, 0), sim.forchetta ? 'tra ' + U.pct(sim.forchetta.almenoUna[0], 0) + ' e ' + U.pct(sim.forchetta.almenoUna[1], 0) : '') +
       // una cifra sola per il guadagno: la media delle simulazioni (regola di cassa e "una sola casa" comprese)
-      tile('Margine medio nelle simulazioni', U.eur(sim.guadagno.media), 'sul valore minimo: dal ' + U.eur(sim.guadagno.p10) + ' (caso basso) al ' + U.eur(sim.guadagno.p90) + ' (caso alto)') +
+      // "da … a …" senza articolo: con le cifre "dal" dava "dal 0 €", "dal 8.000 €" (collaudo del 2/12)
+      tile('Margine medio nelle simulazioni', U.eur(sim.guadagno.media), 'sul valore minimo: da ' + U.eur(sim.guadagno.p10) + ' (caso basso) a ' + U.eur(sim.guadagno.p90) + ' (caso alto)') +
       '</div><p class="note">' + U.esc(pi.sintesi.regola || '') + ' Simulazioni con offerte superiori alla cassa: ' + U.pct(sim.sforamento || 0, 0) + '.</p></section>';
     var scelte = '<section class="stack" style="gap:12px" aria-labelledby="h-scelte"><h2 id="h-scelte">Le aste, in ordine di data</h2>' + pi.scelte.map(function (c) { return rigaScelta(c, sim); }).join('') + '</section>';
     var simul = '<section class="panel stack" style="gap:10px" aria-labelledby="h-sim"><h2 id="h-sim">Quante ne vinci: ' + n(sim.n) + ' simulazioni</h2>' +

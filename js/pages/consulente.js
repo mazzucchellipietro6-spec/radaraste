@@ -50,14 +50,18 @@
       (a.sconto != null && a.affidabilita !== 'bassa' ? '<small>sconto ' + U.pct(a.sconto, 0) + '</small>' : '<small class="no">' + (a.affidabilita === 'bassa' ? 'valore incerto' : 'valore non stimato') + '</small>') + '</span></a>';
   }
   function linkElenco(f) { var j = JSON.stringify(f || {}); return 'aste.html?filtri=' + encodeURIComponent(j); }
+  // gli stessi filtri aperti sulla mappa (js/pages/mappa.js li legge come quelli dell'elenco)
+  function linkMappa(f) { var j = JSON.stringify(f || {}); return 'mappa.html?filtri=' + encodeURIComponent(j); }
   function blocco(b) {
     switch (b.tipo) {
       case 'testo': return '<p>' + U.esc(b.testo) + '</p>';
       case 'avviso': return '<p class="cs-avviso">' + U.esc(b.testo) + '</p>';
       case 'aste': {
         var righe = (b.ids || []).map(perId).filter(Boolean).map(rigaAsta).join('');
-        return '<div class="cs-aste">' + (b.titolo ? '<p class="cs-aste-tit">' + U.esc(b.titolo) + '</p>' : '') + righe +
-          (b.totale > (b.ids || []).length ? '<a class="link-sez" href="' + U.esc(linkElenco(b.filtri)) + '">Apri tutte le ' + Number(b.totale).toLocaleString('it-IT') + ' aste nell\'elenco ' + U.icona('freccia') + '</a>' : '') +
+        var elenco = b.totale > (b.ids || []).length ? '<a class="link-sez" href="' + U.esc(linkElenco(b.filtri)) + '">Apri tutte le ' + Number(b.totale).toLocaleString('it-IT') + ' aste nell\'elenco ' + U.icona('freccia') + '</a>' : '';
+        var mappa = b.mappa && b.totale > 0 ? '<a class="link-sez" href="' + U.esc(linkMappa(b.filtri)) + '">' + U.icona('mappa') + ' Vedi sulla mappa</a>' : '';
+        var link = elenco || mappa ? '<div class="cs-link">' + (b.mappaPrima ? mappa + elenco : elenco + mappa) + '</div>' : '';
+        return '<div class="cs-aste">' + (b.titolo ? '<p class="cs-aste-tit">' + U.esc(b.titolo) + '</p>' : '') + (b.mappaPrima ? link + righe : righe + link) +
           (b.nota ? '<p class="note">' + U.esc(b.nota) + '</p>' : '') + '</div>';
       }
       case 'conti': {
@@ -86,6 +90,21 @@
     if (scorri !== false) box.scrollTop = box.scrollHeight;
   }
   function salva() { try { sessionStorage.setItem(K_CONV, JSON.stringify({ c: conversazione.slice(-40), m: memoria })); } catch (e) {} }
+  // La risposta nuova si legge dall'inizio, con la domanda subito sopra.
+  // Su telefono e tablet in verticale la chat non ha uno scorrimento suo (scorre la pagina): senza questo la risposta
+  // restava sotto lo schermo e sembrava che il consulente non avesse risposto. Su computer scorre il riquadro: disegna lo
+  // porta in fondo, ma una risposta più alta del riquadro si vedeva dalla fine (fonti) invece che dall'inizio.
+  function mostraRisposta() {
+    var box = $('#csMessaggi'), msg = box.querySelectorAll('.cs-msg'), ultima = msg[msg.length - 1];
+    if (!ultima || !ultima.classList.contains('lui')) return;
+    var domanda = msg.length > 1 && msg[msg.length - 2].classList.contains('io') ? msg[msg.length - 2] : ultima;
+    if (box.scrollHeight > box.clientHeight + 1) {
+      if (ultima.offsetHeight > box.clientHeight * 0.8) box.scrollTop += domanda.getBoundingClientRect().top - box.getBoundingClientRect().top - 8;
+      return;
+    }
+    var r = ultima.getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) domanda.scrollIntoView({ block: 'start' });
+  }
 
   /* ---------- domanda e risposta ---------- */
   function chiedi(testo) {
@@ -99,7 +118,7 @@
         conversazione.push({ chi: 'lui', blocchi: blocchi.concat([{ tipo: 'avviso', testo: 'Risposta scritta da un servizio di intelligenza artificiale con i dati del sito: controlla i numeri nei riquadri e nelle schede.' }]) });
       }, function (e) {
         conversazione.push({ chi: 'lui', blocchi: [{ tipo: 'avviso', testo: 'Modalità AI non disponibile (' + (e && e.message || 'errore') + '): rispondo con le regole del sito.' }].concat(K.rispondi(testo, contesto(), memoria).blocchi) });
-      }).then(function () { occupato = false; disegna(); salva(); });
+      }).then(function () { occupato = false; disegna(); salva(); mostraRisposta(); });
       return;
     }
     caricaAste().then(function () {
@@ -108,7 +127,7 @@
       catch (e) { r = { blocchi: [{ tipo: 'avviso', testo: 'Non sono riuscito a rispondere: ' + (e && e.message || 'errore') + '. Prova a riformulare la domanda.' }] }; }
       memoria = r.memoria || memoria;
       conversazione.push({ chi: 'lui', blocchi: r.blocchi || [] });
-      occupato = false; disegna(); salva();
+      occupato = false; disegna(); salva(); mostraRisposta();
     });
   }
   /* ---------- modalità AI (solo con un ponte configurato in config/consulente.js) ----------
@@ -153,7 +172,7 @@
   function benvenuto() {
     return { chi: 'lui', blocchi: [
       { tipo: 'testo', testo: 'Ciao, sono il consulente d\'asta di Radar Aste. Rispondo con i dati delle aste in corso e con i calcoli del sito: per ogni numero ti dico da dove viene e quanto è affidabile.' },
-      { tipo: 'testo', testo: 'Puoi chiedermi di cercare aste, spiegarne una, fare i conti di un acquisto o del mutuo, oppure come funziona un\'asta.' },
+      { tipo: 'testo', testo: 'Scrivimi con parole tue, anche con qualche errore: posso cercare aste (zona, tipo, prezzo, giardino, box, vista mare…), dirti quante sono e che prezzi hanno, spiegarne una, fare i conti di un acquisto o del mutuo, consigliarti con qualche domanda o spiegarti come funziona un\'asta.' },
       { tipo: 'suggerimenti', voci: (K && K.ESEMPI || []).slice(0, 4) }
     ] };
   }
