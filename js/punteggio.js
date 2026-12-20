@@ -91,6 +91,19 @@
     var t = num(a.tentativo), prima = t === 1 ? num(a.prezzoBase) : t >= 2 ? num(a.primoPrezzo) : 0, s = num(a.stima);
     return a.categoria === 'immobile' && s > 0 && prima > 0 && s >= prima * 2;
   }
+  // veicolo (auto o moto) con la stima dell'avviso e almeno 3 aste andate deserte nello storico: numero delle aste deserte,
+  // altrimenti 0. Solo il campo deserte: il tentativo conta anche le aste aggiudicate (revisione del 20/12/2026).
+  // Vedi il commento in valore(); serve anche al consulente per dire il motivo dell'affidabilità bassa.
+  function asteDeserteVeicolo(a) {
+    if (!(a.categoria === 'auto' || a.categoria === 'moto') || !(num(a.stima) > 0)) return 0;
+    var d = num(a.deserte);
+    return d >= 3 ? d : 0;
+  }
+  // per auto e moto la «stima» dell'avviso non sempre è di un perito (per esempio una ricerca su un sito di annunci)
+  var STIMA_VEICOLO = 'Stima indicata nell\'avviso (PVP)';
+  function etichettaValore(fonte, categoria) {
+    return fonte === 'perizia' && (categoria === 'auto' || categoria === 'moto') ? STIMA_VEICOLO : ETICHETTE[fonte];
+  }
   var SENZA_VALORE = {
     simbolico: 'valore di mercato (prezzo base simbolico: l\'offerta minima è il prezzo base più un rilancio, il prezzo si forma con le offerte e uno sconto non si può calcolare)',
     incerto: 'valore di mercato (nella fonte l\'offerta minima è più di 5 volte il prezzo base: uno dei due importi è sbagliato, controllali nell\'avviso)'
@@ -188,8 +201,22 @@
         ', senza una seconda fonte che lo confermi, e rivendendo merci, arredi o attrezzature ' +
         'si ricava spesso molto meno. Per prudenza il punteggio resta al massimo ' + TETTO_INCERTO + ' ("Da valutare").');
     }
+    // Veicoli con almeno 3 aste andate deserte: il mercato non ha confermato la stima dell'avviso, che per i veicoli non sempre
+    // è una perizia (per esempio una ricerca su un sito di annunci) e invecchia in fretta. Dopo 3 ribassi del 25% il prezzo è
+    // circa il 42% del primo. Dati locali del 20/12/2026: dei 49 veicoli con la sola stima ad affidabilità media, 48 avevano uno
+    // sconto fino al 14%; l'unico con 5 aste deserte era al 77%. Nessun veicolo con la stima aveva 3 o 4 aste deserte, quindi
+    // una soglia da 3 a 5 dava lo stesso risultato: 3 è la scelta prudente. Caso reale pvp-4677790 (Olbia): tre veicoli del
+    // 1997 e del 2005 in lotti separati, stima di 8.700 € da una ricerca di mercato del 2024, n. 5 tra gli affari pubblicati
+    // il 19/12 con punteggio 87.
+    var vuote = fonte === 'perizia' ? asteDeserteVeicolo(a) : 0;
+    if (vuote) {
+      aff = 'bassa';
+      controlli.push(vuote + ' aste andate deserte: il mercato non ha confermato la stima indicata nell\'avviso (' + eu(stima) +
+        '), che per auto e moto non sempre è una perizia (per esempio una ricerca su un sito di annunci) e invecchia in fretta. Per prudenza il punteggio resta al massimo ' +
+        TETTO_INCERTO + ' ("Da valutare").');
+    }
     return { centrale: Math.round(centrale), min: Math.round(min != null ? min : centrale * (1 - f)), max: Math.round(max != null ? max : centrale * (1 + f)),
-      fonte: fonte, etichetta: ETICHETTE[fonte], affidabilita: aff, controlli: controlli, zona: zona };
+      fonte: fonte, etichetta: etichettaValore(fonte, a.categoria), affidabilita: aff, controlli: controlli, zona: zona };
   }
 
   /* Tentativo minimo dedotto dai prezzi, come stima dichiarata: quando nell'indice del Portale mancano aste intermedie il
@@ -307,7 +334,7 @@
   }
 
   var Punteggio = { PESI: PESI, PENALITA: PENALITA, IPOTESI: IPOTESI, TETTO_INCERTO: TETTO_INCERTO, indiceZone: indiceZone, valore: valore, valuta: valuta, compatto: compatto, fascia: fascia,
-    tentativoMinimo: tentativoMinimo, importiIncoerenti: importiIncoerenti, scartoPrimaAsta: scartoPrimaAsta, SENZA_VALORE: SENZA_VALORE };
+    tentativoMinimo: tentativoMinimo, importiIncoerenti: importiIncoerenti, scartoPrimaAsta: scartoPrimaAsta, asteDeserteVeicolo: asteDeserteVeicolo, etichettaValore: etichettaValore, SENZA_VALORE: SENZA_VALORE };
   if (NODE) module.exports = Punteggio;
   else root.Punteggio = Punteggio;
 })(typeof window !== 'undefined' ? window : globalThis);

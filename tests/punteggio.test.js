@@ -398,3 +398,37 @@ test('prezzo base di pochi centesimi alla prima asta: nessun «valore 0 €»', 
   assert.equal(r.valore, null);
   assert.equal(r.punteggio, null);
 });
+
+test('veicoli con almeno 3 aste andate deserte: la stima dell\'avviso non basta, affidabilità bassa e punteggio al tetto (caso del 19/12/2026)', () => {
+  // come pvp-4677790 (Olbia): tre veicoli vecchi, stima da una ricerca di mercato di due anni prima, 5 aste deserte (importi di prova)
+  const auto = { categoria: 'auto', tipo: 'Autoveicoli e cicli', provincia: 'SS', stato: 'nd', rischi: [], prezzoBase: 1500, offertaMinima: 1125, stima: 9000, tentativo: 6, deserte: 5, primoPrezzo: 5000 };
+  assert.equal(P.asteDeserteVeicolo(auto), 5);
+  const r = P.valuta(auto, { T });
+  assert.equal(r.valore.centrale, 9000);
+  assert.equal(r.valore.affidabilita, 'bassa');
+  assert.ok(r.punteggio <= P.TETTO_INCERTO);
+  assert.match(r.valore.controlli.join(' '), /^5 aste andate deserte: il mercato non ha confermato la stima indicata nell'avviso \(9\.?000 €\), che per auto e moto non sempre è una perizia \(per esempio una ricerca su un sito di annunci\)/);
+  assert.doesNotMatch(r.valore.controlli.join(' '), /spesso/);
+  // per auto e moto la fonte si chiama «stima indicata nell'avviso», non «stima del perito»
+  assert.equal(r.valore.etichetta, 'Stima indicata nell\'avviso (PVP)');
+  assert.equal(P.valore({ ...base, prezzoBase: 100000, stima: 150000, superficieMq: 80, tentativo: 2 }).etichetta, 'Stima del perito indicata nell\'avviso (PVP)');
+  // conta solo il campo deserte: il tentativo conta anche le aste aggiudicate
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: 0, tentativo: 6 }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: undefined, tentativo: 6 }), 0);
+  // vale anche per le moto
+  assert.equal(P.valuta({ ...auto, categoria: 'moto', deserte: 3, tentativo: 4 }, { T }).valore.affidabilita, 'bassa');
+  // già bassa per un altro motivo (prezzo base sopra la stima): i due controlli restano tutti e due
+  const sopra = P.valuta({ ...auto, prezzoBase: 12000, offertaMinima: 9000 }, { T });
+  assert.equal(sopra.valore.affidabilita, 'bassa');
+  assert.equal(sopra.valore.controlli.length, 2);
+  assert.match(sopra.valore.controlli[1], /^5 aste andate deserte/);
+  // fino a 2 aste deserte resta tutto com'era (dati locali del 20/12: 48 veicoli su 49 con sconti fino al 14%)
+  const due = P.valuta({ ...auto, deserte: 2, tentativo: 3 }, { T });
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: 2, tentativo: 3 }), 0);
+  assert.notEqual(due.valore.affidabilita, 'bassa');
+  assert.doesNotMatch(due.valore.controlli.join(' '), /aste andate deserte/);
+  // niente regola per immobili e beni mobili (hanno le loro) né senza stima
+  assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'immobile' }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'beni' }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, stima: undefined }), 0);
+});

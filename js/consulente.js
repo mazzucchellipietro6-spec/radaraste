@@ -238,7 +238,7 @@
       testo: function (ctx) {
         var P = modulo('Punteggio'), W = P ? P.PESI : null, ob = ctx && ctx.T && ctx.T.giudizio ? ctx.T.giudizio.scontoObiettivo : null;
         return 'Sono stime del sito, fatte con regole fisse sui dati dell\'avviso. Il valore di mercato viene dalla stima del perito, dal prezzo della prima asta o dalle quotazioni OMI dell\'Agenzia delle Entrate; ' +
-          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta, bassa con una stima indiretta o con fonti molto diverse. ' +
+          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta, bassa con una stima indiretta, con fonti molto diverse o con una sola fonte non confermata. ' +
           'Lo sconto reale confronta il valore di mercato con il costo totale al prezzo base, imposte e spese comprese' +
             (ob != null ? '; l\'offerta massima consigliata è la più alta con cui il costo totale resta almeno il ' + pct(ob) + ' sotto il valore di mercato più prudente. ' : '. ') +
           (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per l\'affitto della zona (quotazioni OMI), ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi; ' +
@@ -296,6 +296,10 @@
     omi: 'Quotazioni OMI della zona (Agenzia delle Entrate – OMI) per la superficie indicata',
     'omi-comune': 'Quotazioni OMI usate con cautela (zona non riconosciuta dall\'indirizzo, o dati della zona incerti: vedi la scheda dell\'asta) per la superficie indicata'
   };
+  // per auto e moto la «stima» dell'avviso non sempre è di un perito: stessa etichetta di js/punteggio.js (etichettaValore, 20/12/2026)
+  function etichettaFonte(chiave, categoria) {
+    return chiave === 'perizia' && (categoria === 'auto' || categoria === 'moto') ? 'Stima indicata nell\'avviso (PVP)' : ETICHETTE_VALORE[chiave];
+  }
   var RISCHI_RISERVA = { abusi: 'Abusi o difformità edilizie', quota: 'Si vende solo una quota o un diritto parziale', superficie: 'Diritto di superficie',
     condominio: 'Spese condominiali arretrate', vincoli: 'Vincoli, servitù o edilizia convenzionata', degrado: 'Immobile al grezzo, inagibile o degradato',
     occupazione: 'Occupato o locato', agricolo: 'Terreno agricolo o fabbricato rurale', chiavi: 'Veicolo senza chiavi', documenti: 'Veicolo senza documenti',
@@ -1353,17 +1357,18 @@
     Object.keys(fonti).forEach(function (k) { if (k !== 'Portale Vendite Pubbliche' && k !== 'Agenzia del Demanio') f.push({ nome: k + ' (avviso indicato nella scheda)' }); });
     return f;
   }
-  function fonteValore(chiave, ctx) {
+  function fonteValore(chiave, ctx, categoria) {
     var r = raccoltaDi(ctx), sem = r && r.punteggio && r.punteggio.omi && r.punteggio.omi.semestre;
     if (chiave === 'omi' || chiave === 'omi-comune') {
       return { nome: 'Agenzia delle Entrate – Osservatorio del Mercato Immobiliare (OMI)' + (sem ? ', semestre ' + sem : '') + ', licenza CC BY 4.0' + (chiave === 'omi-comune' ? ' (valori tipici del comune)' : ''), url: URL_OMI };
     }
-    if (ETICHETTE_VALORE[chiave]) return { nome: 'Valore di mercato: ' + ETICHETTE_VALORE[chiave] };
+    var et = etichettaFonte(chiave, categoria);
+    if (et) return { nome: 'Valore di mercato: ' + et };
     return null;
   }
   function fontiValori(lista, ctx) {
     var f = [];
-    lista.forEach(function (a) { if (a.fonteValore) f.push(fonteValore(a.fonteValore, ctx)); });
+    lista.forEach(function (a) { if (a.fonteValore) f.push(fonteValore(a.fonteValore, ctx, a.categoria)); });
     return f;
   }
   function regimeT(id, T) { return (T.immobili.regimi || []).filter(function (r) { return r.id === id; })[0] || null; }
@@ -1576,9 +1581,11 @@
     var ipotesi = ['Offerta pari al prezzo base', 'Imposte da seconda casa da privato (nessuna agevolazione)', 'Spese di procedura ' + eur(I.speseProcedura) + ' (ipotesi del sito)'];
     if (a.stato === 'occupato') ipotesi.push('Costi di liberazione ' + eur(I.liberazioneOccupato) + ' perché risulta occupato (ipotesi del sito)');
     if (a.categoria !== 'immobile') ipotesi = ['Offerta pari al prezzo base', 'Diritti d\'asta, IVA e passaggio di proprietà con le ipotesi del calcolatore (' + I.kw + ' kW per i veicoli)'];
-    var perche = haValore ? (ETICHETTE_VALORE[a.fonteValore] || 'Valore stimato dal sito') + '.' : '';
+    var etichetta = etichettaFonte(a.fonteValore, a.categoria);
+    var perche = haValore ? (etichetta || 'Valore stimato dal sito') + '.' : '';
     if (haValore && a.affidabilita === 'bassa') perche += ' Affidabilità bassa: ' + (a.categoria === 'beni' ? 'per un bene mobile c\'è solo ' + ({ 'primo-prezzo': 'il prezzo della prima asta, senza una seconda fonte che lo confermi', 'prima-asta': 'il prezzo base della prima asta, senza una seconda fonte che lo confermi' }[a.fonteValore] || 'la stima del perito, senza una seconda fonte che la confermi') : P.scartoPrimaAsta && P.scartoPrimaAsta(a) ?
       (num(a.tentativo) === 1 ? 'nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà' : 'la prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base pari alla metà') + ' della stima del perito o meno. Di solito l\'avviso o l\'ordinanza del giudice spiegano perché (costi di bonifica o di demolizione a carico di chi compra, solo una quota della proprietà, una procedura vecchia): leggili prima di fidarti dello sconto' :
+      P.asteDeserteVeicolo && P.asteDeserteVeicolo(a) ? 'ci sono state ' + P.asteDeserteVeicolo(a) + ' aste andate deserte, quindi il mercato non ha confermato la stima indicata nell\'avviso, che per auto e moto non sempre è una perizia e invecchia in fretta' :
       'fonte indiretta o fonti in disaccordo') + ', per prudenza il punteggio resta al massimo ' + P.TETTO_INCERTO + '.';
     else if (haValore && a.affidabilita === 'media') perche += ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
     else if (haValore && a.affidabilita === 'alta') perche += ' Affidabilità alta: due fonti indipendenti concordano.';
@@ -1590,7 +1597,7 @@
       if (a.punteggio != null) frasi.push('punteggio ' + a.punteggio + '/100 (' + P.fascia(a.punteggio).etichetta + ')');
       if (a.rendimento != null && num(a.omiAffMin) > 0) frasi.push('con l\'affitto tipico della zona (' + eur(a.omiAffMin) + '–' + eur(a.omiAffMax) + ' al mese, OMI) il rendimento lordo sul costo totale è circa ' + pct(a.rendimento));
       if (frasi.length) b.push(testo(maiuscola(frasi.join('; ')) + '.'));
-      fonti = fonti.concat([fonteValore(a.fonteValore, ctx)]);
+      fonti = fonti.concat([fonteValore(a.fonteValore, ctx, a.categoria)]);
       if (a.categoria === 'immobile') fonti.push(fonteRegime(I.regime, T, 'Costo totale, imposte'));
       else fonti.push(fTariffa(T.veicoli.dirittiAsta, 'Diritti d\'asta: ' + T.veicoli.dirittiAsta.fonte));
     } else {
@@ -1603,7 +1610,7 @@
     if (Array.isArray(a.rischi)) {
       b.push(testo(a.rischi.length ? 'Segnali di rischio trovati nel testo dell\'avviso: ' + unici(a.rischi).map(etichettaRischio).join('; ') + '.' : 'Nel testo dell\'avviso non ho trovato segnali di rischio (abusi, quote, vincoli...): leggi comunque la perizia.'));
     } else b.push(testo('Il testo dell\'avviso non è stato controllato per i rischi: leggi avviso e perizia.'));
-    if (haValore && a.affidabilita === 'bassa') b.push(avviso('Valore poco affidabile: ' + (ETICHETTE_VALORE[a.fonteValore] || 'fonte indiretta') + '. Prima di offrire controlla la stima nella perizia.'));
+    if (haValore && a.affidabilita === 'bassa') b.push(avviso('Valore poco affidabile: ' + (etichetta || 'fonte indiretta') + '. Prima di offrire controlla la stima nell\'avviso e nella perizia.'));
     if (a.anomalia === 'offerta-minima-sopra-base') b.push(avviso('Nei dati l\'offerta minima risulta più alta del prezzo base: verifica l\'avviso.'));
     b.push(blocco('aste', { titolo: 'Apri la scheda dell\'asta', totale: 1, ids: [a.id], filtri: {}, nota: 'Nella scheda trovi avviso, perizia, mappa e calcolo dei costi.', link: 'scheda.html?id=' + encodeURIComponent(a.id) }));
     b.push(avviso('Stima indicativa: verifica sempre avviso di vendita e perizia prima di offrire.'));

@@ -12,7 +12,7 @@
     'prima-asta': 'è la prima asta: il prezzo base di norma coincide con la stima del perito', omi: 'quotazioni OMI della zona (Agenzia delle Entrate) per la superficie indicata',
     'omi-comune': 'quotazioni OMI usate con cautela (zona non riconosciuta o dati della zona incerti)', manuale: 'valore inserito da te'
   };
-  var AFFIDABILITA = { alta: 'alta (due fonti indipendenti concordano)', media: 'media (una sola fonte diretta)', bassa: 'bassa (stima indiretta o fonti molto diverse: solo orientativo)' };
+  var AFFIDABILITA = { alta: 'alta (due fonti indipendenti concordano)', media: 'media (una sola fonte diretta)', bassa: 'bassa (stima indiretta, fonti molto diverse o non confermate: solo orientativo)' };
 
   function n(id) { var v = parseFloat($('#' + id).value); return isFinite(v) ? v : 0; }
   function riga(etichetta, valore, cls) { return '<div class="line' + (cls ? ' ' + cls : '') + '"><span>' + etichetta + '</span><b>' + valore + '</b></div>'; }

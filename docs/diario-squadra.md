@@ -4,6 +4,30 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 20/12/2026 – Domenica: i tre veicoli di Olbia tra gli affari pubblicati; regola per i veicoli invenduti, vale sul sito dopo il Merge
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 73 del 19/12 è partita alle 10:07 UTC ed è riuscita verso le 11:00 UTC:
+  - Portale 20.653 aste future, Demanio 9;
+  - 4 aste del giorno già iniziate tolte, 20.658 aste scritte;
+  - 1.000 dettagli letti senza blocchi, pubblicazione riuscita;
+  - Cacciatore: 10 affari. Il capannone di San Giuliano Milanese non c'è più. Al n. 5 c'è invece l'annuncio di Olbia con tre veicoli (punteggio 87, sconto 77%), quello che ieri avevo messo tra le cose da guardare.
+  - Alle 07:36 UTC di oggi la raccolta del 20/12 non era ancora partita.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Il 19/12 hai scritto «Ho fatto il Merge», ma su GitHub non è arrivato: probabilmente manca il clic su «Confirm merge». Ti ho chiesto se devo farlo io e aspetto la tua risposta. Senza il tuo sì non lo faccio.
+- **Dati locali di stamattina:** 20.690 aste da 2 fonti (Portale 20.681, Demanio 9), 300 dettagli letti senza blocchi, 351 richieste al Portale e 21 al Demanio. Cacciatore locale: 4 affari su 75 aste nuove o ribassate, tutti immobili.
+- **Lavoro della domenica (capo squadra):** regola per i veicoli, punto 12 della ROADMAP.
+  - Per auto e moto con il valore preso dalla «stima» dell'avviso e almeno 3 aste andate deserte, l'affidabilità del valore diventa bassa. Il punteggio resta al massimo 54 («Da valutare») e il Cacciatore non le sceglie più tra gli affari.
+  - Il motivo: dopo tante aste senza offerte il mercato non ha confermato quella stima. Per i veicoli non sempre è una perizia (a Olbia è una ricerca su AutoScout del 2024) e invecchia in fretta.
+  - Sui dati di stamattina: 1.056 veicoli, 50 con il valore dalla sola stima, e la regola cambia solo l'annuncio di Olbia (da 87 a 54). Degli altri, 48 su 49 hanno uno sconto fino al 14% o negativo, e nessuno ha più di 2 aste deserte.
+  - La scheda (nei «Controlli di coerenza» e nel report da stampare) e l'assistente danno il motivo vero. Per auto e moto la fonte del valore ora si chiama «Stima indicata nell'avviso», non più «Stima del perito».
+  - Revisore (secondo agente del giorno), due giri. Il primo ha trovato un errore bloccante: avevo scritto che per i veicoli la stima «spesso» non è una perizia, ma l'ho verificato su un solo caso su 50. Ora il testo dice «non sempre». Corretti anche: il conto delle aste deserte ricavato dal tentativo, che conta anche le aste aggiudicate; l'etichetta «stima del perito» accanto al motivo; i numeri nel commento; i testi che spiegano l'affidabilità bassa nel calcolatore e nell'assistente. Nel secondo giro ha approvato.
+  - Difetti che c'erano già, messi nella ROADMAP (punto 13). Il più visibile: con un valore poco affidabile, la scheda e il report da stampare dicono ancora «Giudizio al prezzo base: Affare», con un'offerta massima consigliata.
+  - 555 test, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6 (o il tuo sì perché lo faccia io): finché non c'è, il sito pubblicato usa le regole del 28/11 e può scegliere casi come il capannone e i veicoli di Olbia;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 19/12/2026 – Collaudo del sito: tutte le pagine senza errori; tra gli affari pubblicati c'è ancora il capannone
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 72 del 18/12 è partita alle 10:37 UTC ed è riuscita alle 11:31 UTC:

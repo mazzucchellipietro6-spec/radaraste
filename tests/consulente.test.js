@@ -156,6 +156,21 @@ test('spiega un bene mobile con la sola stima del perito: affidabilità bassa sp
   assert.match(blocco(K.rispondi('spiegami l\'asta pvp-4595365', { ...ctx, aste: [senzaStima] }), 'conti').perche, /c'è solo il prezzo della prima asta, senza una seconda fonte che lo confermi/);
 });
 
+test('spiega un veicolo con 5 aste andate deserte: affidabilità bassa con il motivo vero (come pvp-4677790, importi di prova)', () => {
+  const P = require('../js/punteggio.js');
+  const auto = { ...base, categoria: 'auto', tipo: 'Autoveicoli e cicli', id: 'pvp-4600090', titolo: 'Autovettura', comune: 'Olbia', provincia: 'SS', regione: 'Sardegna',
+    tribunale: 'Tempio Pausania', rge: '7', prezzoBase: 1500, offertaMinima: 1125, dataAsta: '2026-12-30', stato: 'nd', rischi: [], tentativo: 6, deserte: 5, primoPrezzo: 5000, stima: 9000 };
+  Object.assign(auto, P.compatto(P.valuta(auto, { T })));
+  const c = blocco(K.rispondi('spiegami l\'asta pvp-4600090', { ...ctx, aste: [auto] }), 'conti');
+  assert.equal(c.affidabilita, 'bassa');
+  assert.match(c.perche, /^Stima indicata nell'avviso \(PVP\)\. Affidabilità bassa: ci sono state 5 aste andate deserte, quindi il mercato non ha confermato la stima indicata nell'avviso, che per auto e moto non sempre è una perizia e invecchia in fretta, per prudenza il punteggio resta al massimo 54/);
+  assert.doesNotMatch(c.perche, /fonte indiretta|perito|spesso/);
+  // stessa etichetta della scheda (js/punteggio.js)
+  assert.match(c.perche, new RegExp('^' + P.etichettaValore('perizia', 'auto').replace(/[()]/g, '\\$&')));
+  // anche le fonti in fondo alla risposta
+  assert.doesNotMatch(JSON.stringify(K.rispondi('spiegami l\'asta pvp-4600090', { ...ctx, aste: [auto] })), /Stima del perito/);
+});
+
 test('affari di oggi: frasi al singolare con un\'asta analizzata e nessuna scelta (data/affari.js del 22/10/2026)', () => {
   const affari = { aggiornato: '2026-10-22T06:20:28.041Z', oggi: '2026-10-22', analizzate: 1, scartate: { 'prezzo base non indicato': 1 },
     criteri: { scontoMinimo: 0.15, punteggioMinimo: 50, minimi: 5 }, nota: 'Oggi solo 0 aste superano tutti i criteri: non ne aggiungiamo altre per arrivare a 5.', migliori: [] };

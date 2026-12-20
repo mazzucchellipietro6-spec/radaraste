@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 19/12/2026 (raccolta n. 72 riuscita, ma tra i 10 affari pubblicati c'è ancora il capannone: la regola nuova è nella #6 e vale dopo il Merge; collaudo di tutte le pagine senza errori).
+Ultimo aggiornamento: 20/12/2026 (raccolta n. 73 riuscita; tra i 10 affari pubblicati c'è l'annuncio di Olbia con tre veicoli e 5 aste deserte: la regola nuova per i veicoli è nella #6 e vale dopo il Merge, come quella del capannone).
 
 ---
 
@@ -157,7 +157,7 @@ Ultimo aggiornamento: 19/12/2026 (raccolta n. 72 riuscita, ma tra i 10 affari pu
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più e dal 18/12 la regola contro gli sconti falsi (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più dal 18/12 la regola contro gli sconti falsi e dal 20/12 quella per i veicoli rimasti invenduti dopo molte aste (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -224,7 +224,12 @@ Ultimo aggiornamento: 19/12/2026 (raccolta n. 72 riuscita, ma tra i 10 affari pu
     - il calcolo completo (calcolatore) usa ancora l'offerta minima sbagliata della fonte (per esempio 7.673.625 € invece di 76.736 €). Scheda e assistente dal 18/12 usano il 75% del prezzo base e lo dicono;
     - un prezzo base di 1 € con offerta minima di 100 € e nessun rilancio risulterebbe «offerta minima sbagliata», con un valore di 1 € alla prima asta. Oggi non ci sono casi così.
 11. ⬜ Prezzo base e offerta minima sbagliati tutti e due: per esempio pvp-4650735, prima asta con prezzo base 109 € e offerta minima 81,75 €. La scheda mostra un costo totale del 5.138% sopra il valore (affidabilità bassa, fuori dagli affari). Serve un controllo diverso, per esempio con lo storico.
-12. ⬜ Veicoli e beni con una «stima» dell'avviso che non è di un perito, oppure dopo molte aste deserte: oggi l'affidabilità resta media. Caso del 19/12 (pvp-4677790): tre veicoli del 1997 e del 2005 in lotti separati, 6° tentativo dopo 5 aste deserte, «valore stimato da ricerca di mercato su AutoScout» del 2024, sconto 77% e punteggio 87. Da studiare sui dati: affidabilità bassa quando l'avviso dice che il valore non viene da una perizia, o dopo un certo numero di aste deserte.
+12. ⬜ Veicoli e beni con una «stima» dell'avviso che non è di un perito, alla prima o seconda asta: oggi l'affidabilità resta media. Dal 20/12 i veicoli con almeno 3 aste deserte hanno affidabilità bassa (vedi il registro). Resta da studiare se leggere nell'avviso frasi come «ricerca di mercato» o «AutoScout»: il 20/12 i veicoli con la sola stima erano 50, quasi tutti con sconti piccoli o negativi. Idea del Revisore: nei veicoli al 2° e 3° tentativo la stima è uguale al prezzo della prima asta, mentre a Olbia era 1,75 volte la prima asta dello storico. Un controllo «stima di almeno 1,5 volte il primo prezzo» l'avrebbe preso subito.
+13. ⬜ Testi che non tornano per veicoli e valori poco affidabili, difetti di prima trovati il 20/12:
+    - con affidabilità bassa, la scheda e il report da stampare dicono ancora «Al prezzo base: affare» e «Giudizio al prezzo base: Affare», con un'offerta massima consigliata (per esempio 5.200 € per l'annuncio di Olbia). Solo per il capannone del 18/12 c'è «da verificare». Va deciso per tutti i valori poco affidabili;
+    - fuori da valore() e dal consulente, i veicoli hanno ancora l'etichetta «Stima del perito» (js/asta.js e il calcolatore quando manca l'etichetta, le card dell'elenco in js/schede.js);
+    - nella scheda la frase sulla forchetta («Il valore reale dipende dallo stato dell'immobile») compare anche per auto, moto e beni;
+    - il sito chiama «andate deserte» anche le vendite senza esito registrato seguite da un nuovo tentativo (scheda, confronta, mappa, Cacciatore).
 
 ---
 
@@ -358,6 +363,7 @@ Ultimo aggiornamento: 19/12/2026 (raccolta n. 72 riuscita, ma tra i 10 affari pu
 - ✅ 3/11: test con date fisse che scadevano da soli. Su `main` uno ha bloccato la raccolta del 3/11 (la correzione è nella #4); sul branch ne è stato trovato e corretto un altro che sarebbe scaduto tra un anno. Nuovo comando `npm run test:futuro` (orologio avanti di 90 giorni); il Guardiano lo lancia ogni settimana.
 - ⬜ Azioni di GitHub su Node 20 (avviso di deprecazione).
 - ✅ 26/10: sigle di provincia diverse tra aste e indice OMI corrette: 252 immobili in più con il valore OMI nei dati locali. Restano 606 "comune non trovato": 326 senza nome del comune; 280 con nomi scritti in modo diverso nell'indice ("S MARIA CAPUA VETERE", "MERANO .MERAN."), da fare.
+- ✅ 20/12, lavoro della domenica (in attesa del Merge): tra i 10 affari pubblicati il 19/12, il n. 5 (punteggio 87, sconto 77%) era un annuncio di Olbia con tre veicoli del 1997 e del 2005 in lotti separati, al 6° tentativo dopo 5 aste deserte. La «stima» di 8.700 € era una ricerca di mercato su AutoScout del 2024. Ora auto e moto con il valore dalla sola stima e almeno 3 aste deserte hanno affidabilità bassa: punteggio al massimo 54 e fuori dagli affari. Sui dati del 20/12 cambia solo quell'annuncio (1.056 veicoli, 50 con la sola stima). Per auto e moto la fonte del valore ora si chiama «Stima indicata nell'avviso», non «Stima del perito», in scheda e assistente. Il Revisore ha tolto un «spesso non è una perizia» non dimostrato (verificato su un solo caso) e il conteggio delle aste deserte ricavato dal tentativo, che conta anche le aste aggiudicate.
 - ✅ 18/12, trovato dal Controllore dei dati e corretto (in attesa del Merge):
   - tra i 7 affari pubblicati il 17/12, il n. 2 era una trappola: capannone alla prima asta con il prezzo base a poco più di un quarto della stima, perché circa 290.000 € di bonifica restano a chi compra (lo dice solo l'avviso). Ora un immobile con il prezzo della prima asta alla metà della stima o meno ha affidabilità bassa, il punteggio resta al massimo 54 e il Cacciatore lo scarta. Sui dati del 18/12 erano tali proprio i 3 sconti «affidabili» sopra il 70%;
   - offerta minima più di 5 volte il prezzo base: la scheda poteva mostrare «valore 912 €» e «costo totale 614% sopra il valore». Ora, se è l'offerta minima a essere sbagliata (di solito manca la virgola dei centesimi), il valore resta con un avviso e scheda e assistente usano il 75% del prezzo base (prima la scheda diceva «È sotto l'offerta minima ammessa: a queste condizioni l'asta non conviene»). Se il prezzo base è simbolico o non si sa quale importo sia sbagliato, niente valore, con il motivo scritto;
