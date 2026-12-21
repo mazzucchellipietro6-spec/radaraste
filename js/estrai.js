@@ -327,10 +327,15 @@
   ];
   // Quota parziale: frazione minore dell'intero (1/2, 500/1000...) o diritto parziale da solo.
   // "1/1", "1000/1000", "pari all'intero" e "1/1 di usufrutto e 1/1 di nuda proprietà" sono proprietà piena.
+  // frazioni scritte con un carattere solo («quota di ½»): sui dati del 21/12/2026 erano 94 aste, 63 senza il rischio «quota»
+  var FRAZIONI = { '\u00bc': [1, 4], '\u00bd': [1, 2], '\u00be': [3, 4], '\u2150': [1, 7], '\u2151': [1, 9], '\u2152': [1, 10], '\u2153': [1, 3],
+    '\u2154': [2, 3], '\u2155': [1, 5], '\u2156': [2, 5], '\u2157': [3, 5], '\u2158': [4, 5], '\u2159': [1, 6], '\u215a': [5, 6], '\u215b': [1, 8],
+    '\u215c': [3, 8], '\u215d': [5, 8], '\u215e': [7, 8] };
   function quotaParziale(t) {
-    var re = /(\d{1,4})\s*\/\s*(\d{1,4})/g, m;
+    var re = /(\d{1,4})\s*\/\s*(\d{1,4})|([\u00bc-\u00be\u2150-\u215e])/g, m;
     while ((m = re.exec(t))) {
-      var a = +m[1], b = +m[2];
+      var fr = m[3] ? FRAZIONI[m[3]] : null, a = fr ? fr[0] : +m[1], b = fr ? fr[1] : +m[2];
+      if (fr && /\d\s?$/.test(t.slice(Math.max(0, m.index - 2), m.index))) continue;  // «1½» è un numero (1,5), non una quota
       var intorno = t.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
       if (b > 0 && a > 0 && a < b && b <= 10000 && /quota|propriet|diritt|usufrutt|indivis/i.test(intorno) && !/foglio|particella|mappale|sub\b|p\.f\.|p\.ed|civ|n\.\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index)))
         return m;

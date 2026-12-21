@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 20/12/2026 (raccolta n. 73 riuscita; tra i 10 affari pubblicati c'è l'annuncio di Olbia con tre veicoli e 5 aste deserte: la regola nuova per i veicoli è nella #6 e vale dopo il Merge, come quella del capannone).
+Ultimo aggiornamento: 21/12/2026 (raccolta n. 74 riuscita, 3 affari pubblicati; le quote scritte «½» o «¼» ora sono riconosciute come quote: nella #6, vale dopo il Merge).
 
 ---
 
@@ -157,7 +157,7 @@ Ultimo aggiornamento: 20/12/2026 (raccolta n. 73 riuscita; tra i 10 affari pubbl
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più dal 18/12 la regola contro gli sconti falsi e dal 20/12 quella per i veicoli rimasti invenduti dopo molte aste (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
+- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più dal 18/12 la regola contro gli sconti falsi dal 20/12 quella per i veicoli rimasti invenduti dopo molte aste e dal 21/12 le quote scritte «½» o «¼» (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -230,6 +230,12 @@ Ultimo aggiornamento: 20/12/2026 (raccolta n. 73 riuscita; tra i 10 affari pubbl
     - fuori da valore() e dal consulente, i veicoli hanno ancora l'etichetta «Stima del perito» (js/asta.js e il calcolatore quando manca l'etichetta, le card dell'elenco in js/schede.js);
     - nella scheda la frase sulla forchetta («Il valore reale dipende dallo stato dell'immobile») compare anche per auto, moto e beni;
     - il sito chiama «andate deserte» anche le vendite senza esito registrato seguite da un nuovo tentativo (scheda, confronta, mappa, Cacciatore).
+14. ⬜ Rischio «quota» più preciso, difetti di prima trovati dal Revisore il 21/12 (valgono per «1/2» come per «½»):
+    - proprietà piena divisa tra più persone («per ½ ciascuno degli esecutati», «1/1 … ½ + ½»): oggi toglie 20 punti come una quota. Il lettore della perizia (js/perizia.js) somma già le quote fino all'intero: va fatto anche qui, distinguendo «½ ciascuno» da «1/6 di ciascuno dei due terreni», che è una quota vera;
+    - lotti con la quota solo su un bene secondario o su una pertinenza (corte, locale caldaia, strada d'accesso): oggi tolgono 20 punti come se l'intero lotto fosse una quota;
+    - millesimi con i decimali («6,01/1000») letti come 1/1000: 13 aste;
+    - quote vere senza parole come «quota» o «proprietà» vicino («½ di villino»): non trovate;
+    - una sola tabella delle frazioni per js/estrai.js e js/perizia.js.
 
 ---
 
@@ -363,6 +369,7 @@ Ultimo aggiornamento: 20/12/2026 (raccolta n. 73 riuscita; tra i 10 affari pubbl
 - ✅ 3/11: test con date fisse che scadevano da soli. Su `main` uno ha bloccato la raccolta del 3/11 (la correzione è nella #4); sul branch ne è stato trovato e corretto un altro che sarebbe scaduto tra un anno. Nuovo comando `npm run test:futuro` (orologio avanti di 90 giorni); il Guardiano lo lancia ogni settimana.
 - ⬜ Azioni di GitHub su Node 20 (avviso di deprecazione).
 - ✅ 26/10: sigle di provincia diverse tra aste e indice OMI corrette: 252 immobili in più con il valore OMI nei dati locali. Restano 606 "comune non trovato": 326 senza nome del comune; 280 con nomi scritti in modo diverso nell'indice ("S MARIA CAPUA VETERE", "MERANO .MERAN."), da fare.
+- ✅ 21/12, trovato dal Guardiano della raccolta e corretto (in attesa del Merge): il primo affare scelto sui dati locali (punteggio 67) era la «Quota di ½ pro-indiviso» di un terreno, senza il rischio «quota». Il sito riconosceva le quote scritte con le cifre («1/2»), non quelle scritte con un carattere solo («½», «¼»). Ora le legge allo stesso modo: sui dati del 21/12 prendono il rischio 57 aste (da 94 con questi caratteri), nessuna lo perde, e quel terreno scende a 49, fuori dagli affari. Il Revisore le ha guardate tutte e 57: 29 quote vere, 12 lotti con la quota solo su un bene secondario, 6 quote di sole pertinenze e 10 proprietà piene divise tra più persone. Sono gli stessi errori che le cifre fanno già (vedi «Da fare», punto 14). La scheda mostra il rischio appena il sito è pubblicato; punteggio e Cacciatore cambiano dalla raccolta successiva.
 - ✅ 20/12, lavoro della domenica (in attesa del Merge): tra i 10 affari pubblicati il 19/12, il n. 5 (punteggio 87, sconto 77%) era un annuncio di Olbia con tre veicoli del 1997 e del 2005 in lotti separati, al 6° tentativo dopo 5 aste deserte. La «stima» di 8.700 € era una ricerca di mercato su AutoScout del 2024. Ora auto e moto con il valore dalla sola stima e almeno 3 aste deserte hanno affidabilità bassa: punteggio al massimo 54 e fuori dagli affari. Sui dati del 20/12 cambia solo quell'annuncio (1.056 veicoli, 50 con la sola stima). Per auto e moto la fonte del valore ora si chiama «Stima indicata nell'avviso», non «Stima del perito», in scheda e assistente. Il Revisore ha tolto un «spesso non è una perizia» non dimostrato (verificato su un solo caso) e il conteggio delle aste deserte ricavato dal tentativo, che conta anche le aste aggiudicate.
 - ✅ 18/12, trovato dal Controllore dei dati e corretto (in attesa del Merge):
   - tra i 7 affari pubblicati il 17/12, il n. 2 era una trappola: capannone alla prima asta con il prezzo base a poco più di un quarto della stima, perché circa 290.000 € di bonifica restano a chi compra (lo dice solo l'avviso). Ora un immobile con il prezzo della prima asta alla metà della stima o meno ha affidabilità bassa, il punteggio resta al massimo 54 e il Cacciatore lo scarta. Sui dati del 18/12 erano tali proprio i 3 sconti «affidabili» sopra il 70%;

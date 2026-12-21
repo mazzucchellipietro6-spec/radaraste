@@ -4,6 +4,32 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 21/12/2026 – Controllo della raccolta: tutto regolare; le quote scritte «½» non erano riconosciute
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 74 del 20/12 è partita alle 10:13 UTC ed è riuscita alle 11:06 UTC:
+  - Portale 20.706 aste future, Demanio 9;
+  - nessuna asta del giorno già iniziata, 20.715 aste scritte;
+  - 1.000 dettagli letti. Il Portale ne ha rifiutato uno (HTTP 403): saltato, non aggirato, sostituito da un altro;
+  - Cacciatore: 3 affari su 100 aste nuove o ribassate, tutti immobili. L'annuncio di Olbia con i tre veicoli non c'è più, perché non è né nuovo né ribassato.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Controllo della raccolta (lunedì, fatto dal capo squadra):**
+  - le raccolte del 18, 19 e 20/12 sono tutte riuscite, ognuna in 53-54 minuti;
+  - aste del Portale: 20.595, 20.653, 20.706. Demanio fermo a 9. Dettagli letti: 1.000 ogni giorno;
+  - aste analizzate dal Cacciatore: 861, 1.239 e 100. Il calo del 20/12 è il fine settimana, come il 6 e 7/12 (35 e 30 sui dati locali);
+  - Telegram non manda messaggi perché il token non c'è: aspetta te, come sempre;
+  - `npm run test:futuro` (orologio avanti di 90 giorni): 555 su 555.
+- **Dati locali di stamattina:** 20.788 aste da 2 fonti (Portale 20.779, Demanio 9), 300 dettagli letti senza blocchi, 351 richieste al Portale e 21 al Demanio. Cacciatore locale: 2 affari su 107 aste.
+- **Trovato e corretto:** il primo affare locale (punteggio 67, sconto 36%) era la «Quota di ½ pro-indiviso» di un terreno a Barrafranca, senza il rischio «quota» (20 punti in meno).
+  - Il sito riconosceva le quote scritte con le cifre («1/2»), non quelle scritte con un carattere solo («½», «¼»). Ora le legge allo stesso modo.
+  - Sui dati di oggi prendono il rischio 57 aste e nessuna lo perde. Quel terreno scende a 49 e resta fuori dagli affari.
+  - Dopo il Merge la scheda mostra subito il rischio. Punteggio e Cacciatore cambiano dalla raccolta successiva.
+- **Revisore** (unico agente del giorno): approvato. Ha guardato tutte le 57 aste: 29 quote vere, 12 lotti con la quota solo su un bene secondario, 6 quote di sole pertinenze, 10 proprietà piene divise tra più persone («½ ciascuno»). Sono gli stessi errori che le cifre fanno già: li ho messi nella ROADMAP (punto 14). Ho aggiunto i due ritocchi che ha chiesto: «1½» è un numero, non una quota, e due test in più. 555 test, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 20/12/2026 – Domenica: i tre veicoli di Olbia tra gli affari pubblicati; regola per i veicoli invenduti, vale sul sito dopo il Merge
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 73 del 19/12 è partita alle 10:07 UTC ed è riuscita verso le 11:00 UTC:

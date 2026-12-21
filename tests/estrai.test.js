@@ -42,6 +42,20 @@ test('rischi: quota parziale sì, piena proprietà no', () => {
   const chiavi = (t) => E.rischi(t).map((r) => r.chiave);
   assert.ok(chiavi('Quota 1/12 di appartamento a Primaluna').includes('quota'));
   assert.ok(chiavi('Diritti pari a ½ della nuda proprietà su un fabbricato').includes('quota'));
+  // frazioni scritte con un carattere solo, come le cifre (caso del 21/12/2026: «Quota di ½ pro-indiviso di Terreno», primo tra gli affari locali)
+  assert.ok(chiavi('Quota di ½ pro-indiviso di terreno agricolo, seminativo').includes('quota'));
+  assert.ok(chiavi('Diritto di proprietà per la quota di ¼ su un appezzamento di terreno').includes('quota'));
+  assert.ok(chiavi('Quota indistinta di ⅔ di un fabbricato').includes('quota'));
+  assert.equal(E.rischi('Quota di ½ pro-indiviso di terreno').find((r) => r.chiave === 'quota').prova.includes('½'), true);
+  // la prova è ritagliata intorno alla frazione giusta anche lontano dall'inizio del testo
+  const lungo = 'Fabbricato rurale su due piani con corte esclusiva e accesso dalla strada provinciale, per la quota di ¼ della piena proprietà';
+  assert.match(E.rischi(lungo).find((r) => r.chiave === 'quota').prova, /quota di ¼ della piena/);
+  // senza parole come quota, proprietà o diritti vicino non è una quota
+  assert.ok(!chiavi('Appartamento di ½ piano rialzato con giardino').includes('quota'));
+  // dati catastali e numeri misti («1½» è 1,5) non sono quote
+  assert.ok(!chiavi('Terreno in piena proprietà, foglio 7 particella ½ seminativo').includes('quota'));
+  assert.ok(!chiavi('Quota di 1½ ettari di terreno in piena proprietà').includes('quota'));
+  assert.ok(!chiavi('Quota di 1 ½ ettari di terreno in piena proprietà').includes('quota'));
   assert.ok(!chiavi('Piena proprietà per la quota di 1000/1000 di una unità immobiliare').includes('quota'));
   assert.ok(!chiavi('Per la quota 1/1 di usufrutto e 1/1 di nuda proprietà: appartamento').includes('quota'));
   assert.ok(chiavi('Sono presenti difformità edilizie sanabili').includes('abusi'));
