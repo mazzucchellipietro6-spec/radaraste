@@ -4,6 +4,27 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 22/12/2026 – Portale lento per i dati locali; tra gli affari pubblicati altri due casi che la #6 fermerebbe
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 75 del 21/12 è partita tardi, alle 11:56 UTC, ed è riuscita alle 12:50 UTC:
+  - Portale 21.169 aste future (463 più del giorno prima), Demanio 9;
+  - 156 aste del giorno già iniziate tolte, perché la raccolta è partita a mezzogiorno. 21.022 aste scritte;
+  - 1.000 dettagli letti. Il Portale ha rifiutato lo stesso dettaglio di ieri (HTTP 403): saltato, non aggirato;
+  - Cacciatore: 10 affari su 512 aste nuove o ribassate.
+- **Due affari pubblicati che le regole della pull request #6 fermerebbero:**
+  - il n. 6 (punteggio 67) è la «Quota di ½» del terreno di Barrafranca trovata ieri. Con la #6 avrebbe il rischio «quota» e scenderebbe a 49;
+  - il n. 4 (punteggio 78, sconto 65%) è un negozio a Napoli. La prima asta del 13/10/2026 aveva un prezzo base del 42% della stima indicata sul Portale. Con la regola del 18/12 avrebbe affidabilità bassa e sarebbe fuori dagli affari. Ho letto l'avviso, con una sola richiesta: piena proprietà, occupato senza titolo, costi per sanare le difformità già tolti dal perito nella stima. Non spiega perché il prezzo della prima asta fosse così basso. La perizia non si è scaricata per intero (Portale lento) e non ho insistito;
+  - gli altri 8 non li ho potuti confrontare: nei dati locali manca il loro dettaglio.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali:** stamattina il Portale non ha risposto: due tentativi scaduti per tempo, il primo dopo la prima pagina e il secondo subito. Non è un blocco: il sito risponde, ma la ricerca è lenta. Le aste del Portale restano quelle del 21/12; il Demanio è aggiornato (10 vendite, una in più).
+- **Controllo dei dati (martedì):** saltato, come dice la regola quando i dati locali non sono di oggi. Al suo posto ho guardato gli affari pubblicati (sopra).
+- **Nessun cambiamento al codice e nessun agente.** Test: 555, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 21/12/2026 – Controllo della raccolta: tutto regolare; le quote scritte «½» non erano riconosciute
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 74 del 20/12 è partita alle 10:13 UTC ed è riuscita alle 11:06 UTC:
