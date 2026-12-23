@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 22/12/2026 (raccolta n. 75 riuscita, 10 affari pubblicati: il n. 4, un negozio a Napoli con sconto 65%, e il n. 6, la metà di un terreno, sarebbero «da valutare» con le regole della #6; stamattina il Portale non rispondeva ai dati locali).
+Ultimo aggiornamento: 23/12/2026 (raccolta n. 76 riuscita a metà: elenco aggiornato, ma nessun dettaglio nuovo per 5 errori di fila del Portale (HTTP 503); collaudo di tutte le pagine senza errori; la #6 aspetta il Merge).
 
 ---
 

@@ -4,6 +4,27 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 23/12/2026 – Collaudo del sito: tutte le pagine senza errori; ieri il Portale non dava i dettagli
+
+- **Sito pubblicato:** aggiornato, ma a metà. La raccolta n. 76 del 22/12 è partita alle 11:43 UTC ed è finita alle 11:50 UTC, in 7 minuti invece dei soliti 53:
+  - Portale 21.780 aste future, Demanio 10;
+  - 414 aste del giorno già iniziate tolte, perché la raccolta è partita a mezzogiorno. 21.376 aste scritte;
+  - **dettagli: nessuno letto.** Il Portale ha risposto 5 volte di fila «errore del sito» (HTTP 503) e la raccolta si è fermata da sola, com'è previsto. Restano i 19.344 dettagli delle raccolte precedenti; le aste nuove di ieri non hanno stima né descrizione completa;
+  - Cacciatore: 8 affari su 1.305 aste. 1.072 aste scartate per «valore poco affidabile», molte perché senza dettaglio.
+  - Il negozio di Napoli e la metà del terreno di Barrafranca non sono più tra gli affari pubblicati.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** il Portale risponde di nuovo, anche per i dettagli. 21.576 aste da 2 fonti (Portale 21.566, Demanio 10), 300 dettagli letti senza errori, 352 richieste al Portale e 22 al Demanio. Cacciatore locale: 4 affari su 817 aste (due immobili e due auto).
+- **Collaudo del sito (mercoledì, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, nessuna pagina oltre i 3 secondi;
+  - percorsi principali su computer (chiaro) e telefono (scuro): cerca «Milano» (545 aste), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - test automatici: 555, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 22/12/2026 – Portale lento per i dati locali; tra gli affari pubblicati altri due casi che la #6 fermerebbe
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 75 del 21/12 è partita tardi, alle 11:56 UTC, ed è riuscita alle 12:50 UTC:
