@@ -4,6 +4,28 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 24/12/2026 – Controllo della raccolta: tornata regolare dopo il 503 del 22/12; parte sempre con ore di ritardo
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 77 del 23/12 è partita alle 11:35 UTC ed è riuscita alle 12:28 UTC:
+  - Portale 21.918 aste future, Demanio 10;
+  - 120 aste del giorno già iniziate tolte, 21.808 aste scritte;
+  - 1.000 dettagli letti senza errori: il Portale ha ripreso a darli dopo i 503 del 22/12;
+  - Cacciatore: 10 affari su 1.172 aste nuove o ribassate.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Controllo della raccolta (giovedì, fatto dal capo squadra):**
+  - raccolte dal 20 al 23/12: tutte riuscite. Tempi: 53, 54, 7 e 54 minuti. I 7 minuti del 22/12 sono la lettura dei dettagli interrotta dal Portale (5 errori HTTP 503 di fila): un problema del Portale, non nostro;
+  - aste del Portale: 20.706, 21.169, 21.780, 21.918, quindi 1.212 in più in tre giorni. Demanio da 9 a 10. Prima di Natale il Portale pubblica molte aste nuove;
+  - **orario:** la raccolta è programmata alle 04:17 UTC, ma GitHub la fa partire con molte ore di ritardo. Dal 5 al 16/12 è partita tra le 13:27 e le 21:02 UTC, dal 17 al 23/12 tra le 10:07 e le 11:56 UTC. Il 2/12 e il 15/12 è partita solo dopo la mezzanotte del giorno dopo. Il sito si aggiorna quindi verso mezzogiorno o nel pomeriggio, e le aste del giorno già iniziate escono dall'elenco. Ho messo due rimedi nella ROADMAP (punto 15): valgono solo dopo il Merge della #6;
+  - GitHub avvisa che le azioni del workflow sono ancora per Node 20 e le fa girare su Node 24. Per ora funzionano (è già nella ROADMAP);
+  - Telegram non manda messaggi perché il token non c'è: aspetta te.
+- **Dati locali di stamattina:** 22.073 aste da 2 fonti (Portale 22.062, Demanio 11), 300 dettagli letti senza errori, 351 richieste al Portale e 23 al Demanio. Cacciatore locale: 2 affari su 693 aste.
+- **Nessun cambiamento al codice e nessun agente.** Test: 555, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 23/12/2026 – Collaudo del sito: tutte le pagine senza errori; ieri il Portale non dava i dettagli
 
 - **Sito pubblicato:** aggiornato, ma a metà. La raccolta n. 76 del 22/12 è partita alle 11:43 UTC ed è finita alle 11:50 UTC, in 7 minuti invece dei soliti 53:

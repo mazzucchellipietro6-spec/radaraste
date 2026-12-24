@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 23/12/2026 (raccolta n. 76 riuscita a metà: elenco aggiornato, ma nessun dettaglio nuovo per 5 errori di fila del Portale (HTTP 503); collaudo di tutte le pagine senza errori; la #6 aspetta il Merge).
+Ultimo aggiornamento: 24/12/2026 (raccolta n. 77 riuscita con 1.000 dettagli; la raccolta del mattino parte da settimane con 6-17 ore di ritardo, vedi «Da fare», punto 15; la #6 aspetta il Merge).
 
 ---
 
@@ -236,6 +236,9 @@ Ultimo aggiornamento: 23/12/2026 (raccolta n. 76 riuscita a metà: elenco aggior
     - millesimi con i decimali («6,01/1000») letti come 1/1000: 13 aste;
     - quote vere senza parole come «quota» o «proprietà» vicino («½ di villino»): non trovate;
     - una sola tabella delle frazioni per js/estrai.js e js/perizia.js.
+15. ⬜ La raccolta «del mattino» parte con molte ore di ritardo. È programmata alle 04:17 UTC, ma GitHub la fa partire molto dopo: dal 5 al 16/12 tra le 13:27 e le 21:02 UTC, dal 17 al 23/12 tra le 10:07 e le 11:56 UTC. Il 2/12 e il 15/12 è partita solo dopo la mezzanotte del giorno dopo. Effetti: il sito si aggiorna nel pomeriggio, e le aste del giorno già iniziate escono dall'elenco (120 il 23/12, 414 il 22/12). Possibili rimedi, da provare dopo il Merge della #6 perché l'orario vale solo su `main`:
+    - aggiungere una seconda partenza programmata, con un primo passo che si ferma se i dati di oggi sono già pubblicati. Così il Portale non riceve le richieste due volte;
+    - oppure farla partire ogni mattina con il giro della squadra (avvio manuale del workflow): serve il tuo via, perché è un'azione su `main`.
 
 ---
 
