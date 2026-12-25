@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 24/12/2026 (raccolta n. 77 riuscita con 1.000 dettagli; la raccolta del mattino parte da settimane con 6-17 ore di ritardo, vedi «Da fare», punto 15; la #6 aspetta il Merge).
+Ultimo aggiornamento: 25/12/2026 (il 24/12 la raccolta non ha raggiunto il Portale e ha ripubblicato le sue aste del 23/12; stamattina il Portale risponde; controllo dei dati senza anomalie; la #6 aspetta il Merge).
 
 ---
 

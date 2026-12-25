@@ -4,6 +4,29 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 25/12/2026 – Il 24/12 il Portale non rispondeva alla raccolta; controllo dei dati senza anomalie
+
+- **Sito pubblicato:** aggiornato, ma senza aste nuove del Portale. La raccolta n. 78 del 24/12 è partita alle 11:38 UTC ed è finita alle 11:40 UTC:
+  - Portale: **non raggiungibile** (connessione scaduta). La raccolta ha tenuto le aste del Portale del 23/12, come previsto quando una fonte si ferma, e ha tolto quelle già passate. 21.759 aste scritte;
+  - Demanio 11 vendite (una in più);
+  - Cacciatore: 6 affari su 379 aste.
+  - Stamattina il Portale risponde di nuovo: è stato un problema del Portale, non nostro. La raccolta di oggi (n. 79), di solito verso mezzogiorno, dovrebbe riprendere le aste nuove.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.144 aste da 2 fonti (Portale 22.133, Demanio 11), 300 dettagli letti senza errori, 351 richieste al Portale e 23 al Demanio. Cacciatore locale: 2 affari su 84 aste (giorno di Natale: poche aste nuove).
+- **Controllo dei dati (venerdì, fatto dal capo squadra)** sui dati locali di stamattina:
+  - nessun id doppio, nessuna asta già passata, senza data o oltre il 2029, nessun punteggio fuori scala, nessun link all'avviso mancante;
+  - 241 prezzi base a zero nella fonte (228 il 18/12) e 112 offerte minime sopra il prezzo base, segnalate dal sito;
+  - 202 sconti con valore affidabile, 1 sopra il 70%: un rustico di 122 mq in provincia di Sondrio, prezzo base 6.407 € e stima 48.000 € (sconto 81%). Il prezzo base è la stima con 7 ribassi del 25%, quindi è all'8° tentativo circa; lo storico del Portale non lo collega alle aste precedenti. Non è un errore dei dati: il calcolo è giusto, ma vuol dire che nessuno l'ha voluto a prezzi più alti;
+  - i due affari locali (un appartamento a Campagnatico al 3° tentativo, sconto 63%; un locale interrato a Napoli, sconto 53%) hanno la prima asta sopra la metà della stima: nessuna trappola come quella del capannone;
+  - gli sconti sopra il 50% vengono dalle aste al 2°, 3° e 4° tentativo (15 su 17), mai dalla prima asta;
+  - 2.193 aste senza il nome del comune nella fonte (485 immobili): difetto già noto.
+- **Nessun cambiamento al codice e nessun agente.** Test: 555, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 24/12/2026 – Controllo della raccolta: tornata regolare dopo il 503 del 22/12; parte sempre con ore di ritardo
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 77 del 23/12 è partita alle 11:35 UTC ed è riuscita alle 12:28 UTC:
