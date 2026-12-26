@@ -4,6 +4,28 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 26/12/2026 – Collaudo del sito: tutte le pagine senza errori, anche nel giorno senza affari
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 79 del 25/12 è partita alle 11:36 UTC ed è riuscita alle 12:30 UTC:
+  - il Portale ha risposto di nuovo dopo il blocco del 24/12: 22.135 aste future. Demanio 11;
+  - 1.000 dettagli letti; uno (4653808) rifiutato dal sito con HTTP 403 e saltato, come già il 21/12;
+  - 22.145 aste scritte. Cacciatore: 2 affari su 85 aste nuove o ribassate (giorno di Natale);
+  - la raccolta continua a partire verso mezzogiorno invece che alle 04:17 UTC (ROADMAP, punto 15).
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.146 aste da 2 fonti (Portale 22.135, Demanio 11), 300 dettagli letti senza errori, 350 richieste al Portale e 23 al Demanio. Solo 4 aste nuove dal 25/12: il Cacciatore non ne ha scelta nessuna.
+- **Collaudo del sito (sabato, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, nessuna pagina oltre i 3 secondi;
+  - percorsi principali su computer (chiaro) e telefono (scuro): cerca «Milano» (557 aste), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - **giorno senza affari:** «Affari del giorno», la home e il consulente dicono chiaramente che oggi nessuna asta supera i criteri («meglio nessun consiglio che un consiglio incerto») e perché (4 aste scartate per valore poco affidabile). Nessuna lista vuota, nessun errore;
+  - **da migliorare:** il riquadro «Sconto medio sul valore» della home mostra -4% in verde. Il calcolo è giusto, ma lo tirano giù i lotti piccoli, dove le spese fisse superano il valore (un fondino da 2.100 € costa in tutto 7.700 €). Ho messo nella ROADMAP (punto 16) come renderlo più chiaro;
+  - test automatici: 555, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 25/12/2026 – Il 24/12 il Portale non rispondeva alla raccolta; controllo dei dati senza anomalie
 
 - **Sito pubblicato:** aggiornato, ma senza aste nuove del Portale. La raccolta n. 78 del 24/12 è partita alle 11:38 UTC ed è finita alle 11:40 UTC:
