@@ -302,3 +302,133 @@ test('tentativo minimo: conta anche i prezzi dei tentativi precedenti dello stor
   assert.deepEqual(P.valuta({ ...a, ...pr }, { T }).parti, P.valuta({ ...a, ...pr, storico: undefined }, { T }).parti);
   assert.equal(P.valuta({ ...a, ...pr }, { T }).parti.tentativo, 12);
 });
+
+// Controllo dei dati del 18/12/2026: valori e sconti che non dicono la verità (dati inventati, sullo schema dei casi reali)
+test('prima asta con prezzo base alla metà della stima o meno: affidabilità bassa, punteggio limitato, avviso e ordinanza da leggere', () => {
+  // come il capannone di Lodi: stima 354.000 €, prezzo base 95.000 € per una bonifica a carico di chi compra scritta solo
+  // nell'avviso; prima era tra gli affari del giorno con sconto 70% e punteggio 80
+  const a = { ...base, tipo: 'Immobile industriale', prezzoBase: 95000, offertaMinima: 71250, stima: 354000, superficieMq: 1080, tentativo: 1 };
+  const r = P.valuta(a, { T });
+  assert.equal(r.valore.fonte, 'perizia');
+  assert.equal(r.valore.affidabilita, 'bassa');
+  // tentativo e prima asta vengono dallo storico degli ultimi 3 anni: il testo dice questo, non "è la prima asta"
+  assert.match(r.valore.controlli.join(), /Nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà della stima del perito \(354.000 €\) o meno/);
+  assert.match(r.valore.controlli.join(), /avviso o l'ordinanza del giudice/);
+  assert.ok(r.punteggio <= P.TETTO_INCERTO, String(r.punteggio));
+  // prima asta normale (prezzo base vicino alla stima): nessun avviso, affidabilità di sempre
+  const n = P.valuta({ ...a, prezzoBase: 340000, offertaMinima: 255000 }, { T });
+  assert.doesNotMatch(n.valore.controlli.join(), /metà della stima/);
+  assert.equal(n.valore.affidabilita, 'media');
+  // esattamente la metà conta; un euro sopra la metà no
+  const casa = { ...base, prezzoBase: 100000, offertaMinima: 75000, stima: 200000, superficieMq: 100, tentativo: 1 };
+  assert.equal(P.valuta(casa, { T }).valore.affidabilita, 'bassa');
+  assert.equal(P.scartoPrimaAsta(casa), true);
+  assert.equal(P.scartoPrimaAsta({ ...casa, prezzoBase: 100001 }), false);
+});
+
+test('aste successive: conta il prezzo della prima asta, non quello di oggi', () => {
+  // lo stesso capannone al 2° tentativo (95.000 × 0,75 = 71.250 €): prima della revisione risultava "Ottimo affare"
+  const a = { ...base, tipo: 'Immobile industriale', prezzoBase: 71250, offertaMinima: 53437.5, stima: 354000, primoPrezzo: 95000, superficieMq: 1080, tentativo: 2 };
+  const r = P.valuta(a, { T });
+  assert.equal(r.valore.affidabilita, 'bassa');
+  assert.match(r.valore.controlli.join(), /La prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base di 95.000 €: la metà della stima del perito \(354.000 €\) o meno/);
+  assert.ok(r.punteggio <= P.TETTO_INCERTO, String(r.punteggio));
+  // terzo tentativo dopo due ribassi del 25% da una prima asta pari alla stima (200.000 × 0,75² = 112.500 €): tutto normale
+  const t = P.valuta({ ...base, prezzoBase: 112500, primoPrezzo: 200000, stima: 200000, superficieMq: 100, tentativo: 3 }, { T });
+  assert.doesNotMatch(t.valore.controlli.join(), /metà della stima/);
+  // prezzo della prima asta o tentativo sconosciuti: niente avviso (non si può sapere)
+  assert.doesNotMatch(P.valuta({ ...a, primoPrezzo: undefined }, { T }).valore.controlli.join(), /metà della stima/);
+  assert.doesNotMatch(P.valuta({ ...base, prezzoBase: 60000, stima: 200000, superficieMq: 100 }, { T }).valore.controlli.join(), /metà della stima/);
+  // vale solo per gli immobili: per veicoli e beni mobili il prezzo base sotto la stima è normale
+  const bene = P.valuta({ ...base, categoria: 'beni', tipo: 'Altra categoria', prezzoBase: 1000, offertaMinima: 750, stima: 5000, tentativo: 1 }, { T });
+  assert.doesNotMatch(bene.valore.controlli.join(), /metà della stima/);
+});
+
+test('offerta minima più di 5 volte il prezzo base: si capisce quale importo è sbagliato, oppure niente valore', () => {
+  // non si sa quale sia sbagliato: immobile con prezzo base 912 € e offerta minima 684.000 € (prima "costo totale 614% sopra il valore")
+  const r = P.valuta({ ...base, prezzoBase: 912, offertaMinima: 684000, superficieMq: 90, tentativo: 1 }, { T });
+  assert.equal(P.importiIncoerenti({ prezzoBase: 912, offertaMinima: 684000, tentativo: 1 }), 'incerto');
+  assert.equal(r.valore, null);
+  assert.equal(r.punteggio, null);
+  assert.deepEqual(r.mancanti, [P.SENZA_VALORE.incerto]);
+  assert.match(r.mancanti[0], /uno dei due importi è sbagliato/);
+  assert.equal(P.valore({ ...base, prezzoBase: 0.15, offertaMinima: 131103.79, stima: 175000, tentativo: 1 }), null);
+  // offerta minima 75 volte il prezzo base (il 75% senza la virgola dei centesimi): è l'offerta minima a essere sbagliata,
+  // il valore resta e costo e sconto si calcolano sul prezzo base
+  const m = P.valuta({ ...base, prezzoBase: 80000, offertaMinima: 6000000, stima: 110000, primoPrezzo: 106000, superficieMq: 90, tentativo: 2 }, { T });
+  assert.equal(m.valore.centrale, 110000);
+  assert.match(m.valore.controlli.join(), /offerta minima indicata nella fonte \(6.000.000 €\) è più di 5 volte il prezzo base: è quasi certamente l'offerta minima a essere sbagliata/);
+  assert.ok(m.costoTotale > 80000 && m.costoTotale < 100000, String(m.costoTotale));
+  assert.ok(m.punteggio != null);
+  // né 75 né 100 volte, ma il prezzo base torna con il prezzo della prima asta (120.000 × 0,75 = 90.000 €): offerta minima sbagliata
+  const c = { ...base, prezzoBase: 90000, offertaMinima: 900000, primoPrezzo: 120000, stima: 125000, superficieMq: 100, tentativo: 2 };
+  assert.equal(P.importiIncoerenti(c), 'minima');
+  assert.equal(P.valuta(c, { T }).valore.centrale, 125000);
+  // gli stessi importi senza la prima asta: non si sa quale sia sbagliato
+  assert.equal(P.importiIncoerenti({ ...c, tentativo: 1, primoPrezzo: undefined }), 'incerto');
+  // 750 volte con il prezzo base coerente con la prima asta: può essere un errore delle migliaia ripetuto anche nello storico
+  // (912 € e 1.216 € invece di 912.000 € e 1.216.000 €), quindi non si sa quale importo sia giusto (revisione del 18/12/2026)
+  const mille = { ...base, prezzoBase: 912, offertaMinima: 684000, primoPrezzo: 1216, superficieMq: 90, tentativo: 2 };
+  assert.equal(P.importiIncoerenti(mille), 'incerto');
+  assert.equal(P.valuta(mille, { T }).valore, null);
+  // esattamente 5 volte: nessun intervento
+  const cinque = P.valuta({ ...base, prezzoBase: 10000, offertaMinima: 50000, stima: 12000, superficieMq: 30, tentativo: 1 }, { T });
+  assert.equal(P.importiIncoerenti({ prezzoBase: 10000, offertaMinima: 50000 }), null);
+  assert.equal(cinque.valore.centrale, 12000);
+  assert.doesNotMatch(cinque.valore.controlli.join(), /offerta minima/);
+});
+
+test('prezzo base simbolico più un rilancio: niente sconto; le vendite "prezzo base + rilancio" normali restano', () => {
+  // 1 € + 50 € di rilancio = offerta minima 51 €: uno sconto calcolato su 1 € non vuol dire niente
+  const s = { ...base, prezzoBase: 1, offertaMinima: 51, rialzo: 50, stima: 80000, superficieMq: 70, tentativo: 1 };
+  assert.equal(P.importiIncoerenti(s), 'simbolico');
+  const r = P.valuta(s, { T });
+  assert.equal(r.valore, null);
+  assert.equal(r.punteggio, null);
+  assert.match(r.mancanti.join(), /prezzo base simbolico/);
+  // vendite "prezzo base + rilancio" (Vicenza): offerta minima poco sopra il prezzo base, valore calcolato come sempre
+  const v = P.valuta({ ...base, prezzoBase: 4000, offertaMinima: 4100, rialzo: 100, stima: 6000, superficieMq: 40, tentativo: 2 }, { T });
+  assert.equal(v.valore.centrale, 6000);
+  assert.ok(v.punteggio != null);
+});
+
+test('prezzo base di pochi centesimi alla prima asta: nessun «valore 0 €»', () => {
+  assert.equal(P.valore({ ...base, prezzoBase: 0.15, tentativo: 1 }), null);
+  const r = P.valuta({ ...base, prezzoBase: 0.15, tentativo: 1 }, { T });
+  assert.equal(r.valore, null);
+  assert.equal(r.punteggio, null);
+});
+
+test('veicoli con almeno 3 aste andate deserte: la stima dell\'avviso non basta, affidabilità bassa e punteggio al tetto (caso del 19/12/2026)', () => {
+  // come pvp-4677790 (Olbia): tre veicoli vecchi, stima da una ricerca di mercato di due anni prima, 5 aste deserte (importi di prova)
+  const auto = { categoria: 'auto', tipo: 'Autoveicoli e cicli', provincia: 'SS', stato: 'nd', rischi: [], prezzoBase: 1500, offertaMinima: 1125, stima: 9000, tentativo: 6, deserte: 5, primoPrezzo: 5000 };
+  assert.equal(P.asteDeserteVeicolo(auto), 5);
+  const r = P.valuta(auto, { T });
+  assert.equal(r.valore.centrale, 9000);
+  assert.equal(r.valore.affidabilita, 'bassa');
+  assert.ok(r.punteggio <= P.TETTO_INCERTO);
+  assert.match(r.valore.controlli.join(' '), /^5 aste andate deserte: il mercato non ha confermato la stima indicata nell'avviso \(9\.?000 €\), che per auto e moto non sempre è una perizia \(per esempio una ricerca su un sito di annunci\)/);
+  assert.doesNotMatch(r.valore.controlli.join(' '), /spesso/);
+  // per auto e moto la fonte si chiama «stima indicata nell'avviso», non «stima del perito»
+  assert.equal(r.valore.etichetta, 'Stima indicata nell\'avviso (PVP)');
+  assert.equal(P.valore({ ...base, prezzoBase: 100000, stima: 150000, superficieMq: 80, tentativo: 2 }).etichetta, 'Stima del perito indicata nell\'avviso (PVP)');
+  // conta solo il campo deserte: il tentativo conta anche le aste aggiudicate
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: 0, tentativo: 6 }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: undefined, tentativo: 6 }), 0);
+  // vale anche per le moto
+  assert.equal(P.valuta({ ...auto, categoria: 'moto', deserte: 3, tentativo: 4 }, { T }).valore.affidabilita, 'bassa');
+  // già bassa per un altro motivo (prezzo base sopra la stima): i due controlli restano tutti e due
+  const sopra = P.valuta({ ...auto, prezzoBase: 12000, offertaMinima: 9000 }, { T });
+  assert.equal(sopra.valore.affidabilita, 'bassa');
+  assert.equal(sopra.valore.controlli.length, 2);
+  assert.match(sopra.valore.controlli[1], /^5 aste andate deserte/);
+  // fino a 2 aste deserte resta tutto com'era (dati locali del 20/12: 48 veicoli su 49 con sconti fino al 14%)
+  const due = P.valuta({ ...auto, deserte: 2, tentativo: 3 }, { T });
+  assert.equal(P.asteDeserteVeicolo({ ...auto, deserte: 2, tentativo: 3 }), 0);
+  assert.notEqual(due.valore.affidabilita, 'bassa');
+  assert.doesNotMatch(due.valore.controlli.join(' '), /aste andate deserte/);
+  // niente regola per immobili e beni mobili (hanno le loro) né senza stima
+  assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'immobile' }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'beni' }), 0);
+  assert.equal(P.asteDeserteVeicolo({ ...auto, stima: undefined }), 0);
+});

@@ -64,7 +64,54 @@
   function eu(n) { return Math.round(n).toLocaleString('it-IT') + ' €'; }
   var NOME_PERITO = { perizia: 'la stima del perito', 'primo-prezzo': 'il prezzo della prima asta', 'prima-asta': 'il prezzo base della prima asta' };
 
+  /* Offerta minima più di 5 volte il prezzo base: uno dei due importi della fonte è sbagliato. Controllo dei dati del 18/12/2026
+   * (13 aste, offerta minima da 7,5 volte il prezzo base in su; le vendite "prezzo base + rilancio" di Vicenza arrivano a +31%):
+   * - 'simbolico': prezzo base simbolico più un rilancio, per esempio 1 € + 50 € = 51 €: il prezzo si forma con le offerte e uno
+   *   sconto calcolato su 1 € non vuol dire niente. Niente valore;
+   * - 'minima': l'offerta minima è esattamente 75 o 100 volte il prezzo base (il 75% o il 100% del prezzo base senza la virgola
+   *   dei centesimi), oppure il prezzo base torna con il prezzo della prima asta. È l'offerta minima a essere sbagliata: il valore
+   *   resta, con un controllo (costo e sconto si calcolano sul prezzo base). Caso reale pvp-4610780: prima asta 136.420 €, oggi
+   *   102.315 € (× 0,75), offerta minima 7.673.625 € = 100 × 76.736,25 €. Revisione del 18/12/2026;
+   * - 'incerto': non si sa quale dei due importi sia sbagliato (immobile con prezzo base 912 € e offerta minima 684.000 €; 0,15 € e
+   *   131.103,79 €). Niente valore né sconto: la scheda mostrava "valore 0 €" e "costo totale 614% sopra il valore". */
+  function importiIncoerenti(a) {
+    var b = num(a.prezzoBase), m = num(a.offertaMinima), r = num(a.rialzo), p = num(a.primoPrezzo), t = num(a.tentativo);
+    if (!(b > 0 && m > b * 5)) return null;
+    if (r > 0 && Math.abs(b + r - m) < 0.5) return 'simbolico';
+    var k = m / b;
+    if (Math.abs(k / 75 - 1) < 0.001 || Math.abs(k / 100 - 1) < 0.001) return 'minima';
+    // prezzo base coerente con il prezzo della prima asta: solo per scarti piccoli (sotto 50 volte). Con 750 volte potrebbe essere
+    // un errore delle migliaia ripetuto sia nel prezzo base sia nello storico (revisione del 18/12/2026)
+    if (k < 50 && t >= 2 && p > 0 && b <= p && b >= p * Math.pow(0.75, t - 1) * 0.99) return 'minima';
+    return 'incerto';
+  }
+  // immobile con il prezzo base della prima asta (oggi, se è la prima; altrimenti quello dello storico) alla metà della stima del
+  // perito o meno: vedi il commento in valore(). Serve anche al consulente per dire il motivo dell'affidabilità bassa.
+  function scartoPrimaAsta(a) {
+    var t = num(a.tentativo), prima = t === 1 ? num(a.prezzoBase) : t >= 2 ? num(a.primoPrezzo) : 0, s = num(a.stima);
+    return a.categoria === 'immobile' && s > 0 && prima > 0 && s >= prima * 2;
+  }
+  // veicolo (auto o moto) con la stima dell'avviso e almeno 3 aste andate deserte nello storico: numero delle aste deserte,
+  // altrimenti 0. Solo il campo deserte: il tentativo conta anche le aste aggiudicate (revisione del 20/12/2026).
+  // Vedi il commento in valore(); serve anche al consulente per dire il motivo dell'affidabilità bassa.
+  function asteDeserteVeicolo(a) {
+    if (!(a.categoria === 'auto' || a.categoria === 'moto') || !(num(a.stima) > 0)) return 0;
+    var d = num(a.deserte);
+    return d >= 3 ? d : 0;
+  }
+  // per auto e moto la «stima» dell'avviso non sempre è di un perito (per esempio una ricerca su un sito di annunci)
+  var STIMA_VEICOLO = 'Stima indicata nell\'avviso (PVP)';
+  function etichettaValore(fonte, categoria) {
+    return fonte === 'perizia' && (categoria === 'auto' || categoria === 'moto') ? STIMA_VEICOLO : ETICHETTE[fonte];
+  }
+  var SENZA_VALORE = {
+    simbolico: 'valore di mercato (prezzo base simbolico: l\'offerta minima è il prezzo base più un rilancio, il prezzo si forma con le offerte e uno sconto non si può calcolare)',
+    incerto: 'valore di mercato (nella fonte l\'offerta minima è più di 5 volte il prezzo base: uno dei due importi è sbagliato, controllali nell\'avviso)'
+  };
+
   function valore(a, zone) {
+    var incoerenti = importiIncoerenti(a);
+    if (SENZA_VALORE[incoerenti]) return null;
     var base = num(a.prezzoBase), omi = valoreOmi(a), stima = num(a.stima), primo = num(a.tentativo) >= 2 ? num(a.primoPrezzo) : 0;
     // riferimento del perito: la stima indicata nell'avviso, oppure il prezzo della prima asta (che di norma coincide con la
     // stima), oppure il prezzo base se questa è la prima asta
@@ -106,6 +153,30 @@
     var f = FORCHETTA[fonte] || 0;
     if (base > 0 && centrale < base * 0.95) { aff = 'bassa'; controlli.push('Il prezzo base è più alto del valore: dato incoerente, da verificare sull\'avviso.'); }
     if (base > 0 && centrale > base * 8) { aff = 'bassa'; controlli.push('Il valore è più di 8 volte il prezzo base: forse si riferisce a più lotti.'); }
+    // Immobile con il prezzo base della prima asta alla metà della stima del perito o meno: di norma alla prima asta il prezzo base
+    // è la stima (dati del 18/12/2026: immobili alla prima asta con stima tra 0,24 e 0,27 oppure da 0,61 in su, 27 su 30 tra il 90%
+    // e il 100%). Uno scarto così grande ha quasi sempre un motivo scritto nell'avviso o nell'ordinanza, che lo sconto non vede.
+    // Caso reale pvp-4663558 (capannone, Lodi): stima 354.000 €, prezzo base 95.000 € fissato dal giudice tenendo conto di circa
+    // 290.000 € di bonifica a carico di chi compra; era tra gli "affari" del 17/12 con sconto 70% e punteggio 80. Altri casi: un
+    // fallimento del 2015 con la stima di allora e aste precedenti più vecchie dello storico; una quota della metà con la stima
+    // dell'intero. Vale anche alle aste successive, confrontando la stima con il prezzo della prima asta: lo stesso capannone a un
+    // 2° tentativo (71.250 €) sarebbe risultato "Ottimo affare" (revisione del 18/12/2026). Caso reale al 2° tentativo: pvp-4673781,
+    // terreno di una procedura del 2015, stima 1.679.205 €, prima asta 351.307 €, sconto 83%.
+    if (scartoPrimaAsta(a)) {
+      aff = 'bassa';
+      // tentativo e prezzo della prima asta vengono dallo storico del Portale degli ultimi 3 anni (scripts/lib/storico.mjs): il
+      // testo dice questo, non "è la prima asta" (revisione del 18/12/2026)
+      controlli.push((num(a.tentativo) === 1 ? 'Nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è' :
+        'La prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base di ' + eu(num(a.primoPrezzo)) + ':') +
+        ' la metà della stima del perito (' + eu(stima) + ') o meno. Di solito l\'avviso o l\'ordinanza del giudice spiegano perché: per esempio ' +
+        'costi di bonifica o di demolizione a carico di chi compra, solo una quota della proprietà (per esempio la metà), oppure una ' +
+        'procedura vecchia, con aste prima di quelle dello storico. Leggili prima di fidarti dello sconto.');
+    }
+    if (incoerenti === 'minima') {
+      controlli.push('L\'offerta minima indicata nella fonte (' + eu(num(a.offertaMinima)) + ') è più di 5 volte il prezzo base: è quasi certamente ' +
+        'l\'offerta minima a essere sbagliata (di solito manca la virgola dei centesimi). Costo e sconto sono calcolati sul prezzo base; verifica l\'offerta minima nell\'avviso.');
+    }
+    if (!(Math.round(centrale) >= 1)) return null;   // prezzo base di pochi centesimi: nessun valore sensato (mai "valore 0 €")
     var zona = null;
     if (a.categoria === 'immobile') {
       var mq = num(a.superficieMq);
@@ -130,8 +201,22 @@
         ', senza una seconda fonte che lo confermi, e rivendendo merci, arredi o attrezzature ' +
         'si ricava spesso molto meno. Per prudenza il punteggio resta al massimo ' + TETTO_INCERTO + ' ("Da valutare").');
     }
+    // Veicoli con almeno 3 aste andate deserte: il mercato non ha confermato la stima dell'avviso, che per i veicoli non sempre
+    // è una perizia (per esempio una ricerca su un sito di annunci) e invecchia in fretta. Dopo 3 ribassi del 25% il prezzo è
+    // circa il 42% del primo. Dati locali del 20/12/2026: dei 49 veicoli con la sola stima ad affidabilità media, 48 avevano uno
+    // sconto fino al 14%; l'unico con 5 aste deserte era al 77%. Nessun veicolo con la stima aveva 3 o 4 aste deserte, quindi
+    // una soglia da 3 a 5 dava lo stesso risultato: 3 è la scelta prudente. Caso reale pvp-4677790 (Olbia): tre veicoli del
+    // 1997 e del 2005 in lotti separati, stima di 8.700 € da una ricerca di mercato del 2024, n. 5 tra gli affari pubblicati
+    // il 19/12 con punteggio 87.
+    var vuote = fonte === 'perizia' ? asteDeserteVeicolo(a) : 0;
+    if (vuote) {
+      aff = 'bassa';
+      controlli.push(vuote + ' aste andate deserte: il mercato non ha confermato la stima indicata nell\'avviso (' + eu(stima) +
+        '), che per auto e moto non sempre è una perizia (per esempio una ricerca su un sito di annunci) e invecchia in fretta. Per prudenza il punteggio resta al massimo ' +
+        TETTO_INCERTO + ' ("Da valutare").');
+    }
     return { centrale: Math.round(centrale), min: Math.round(min != null ? min : centrale * (1 - f)), max: Math.round(max != null ? max : centrale * (1 + f)),
-      fonte: fonte, etichetta: ETICHETTE[fonte], affidabilita: aff, controlli: controlli, zona: zona };
+      fonte: fonte, etichetta: etichettaValore(fonte, a.categoria), affidabilita: aff, controlli: controlli, zona: zona };
   }
 
   /* Tentativo minimo dedotto dai prezzi, come stima dichiarata: quando nell'indice del Portale mancano aste intermedie il
@@ -191,6 +276,8 @@
   function valuta(a, opz) {
     var T = opz.T, out = { valore: null, punteggio: null, mancanti: [] };
     if (!(num(a.prezzoBase) > 0)) { out.mancanti.push('prezzo base'); return out; }
+    var incoerenti = SENZA_VALORE[importiIncoerenti(a)];
+    if (incoerenti) { out.mancanti.push(incoerenti); return out; }
     var v = valore(a, opz.zone);
     if (!v) { out.mancanti.push('valore di mercato (manca la stima del perito)'); return out; }
     out.valore = v;
@@ -247,7 +334,7 @@
   }
 
   var Punteggio = { PESI: PESI, PENALITA: PENALITA, IPOTESI: IPOTESI, TETTO_INCERTO: TETTO_INCERTO, indiceZone: indiceZone, valore: valore, valuta: valuta, compatto: compatto, fascia: fascia,
-    tentativoMinimo: tentativoMinimo };
+    tentativoMinimo: tentativoMinimo, importiIncoerenti: importiIncoerenti, scartoPrimaAsta: scartoPrimaAsta, asteDeserteVeicolo: asteDeserteVeicolo, etichettaValore: etichettaValore, SENZA_VALORE: SENZA_VALORE };
   if (NODE) module.exports = Punteggio;
   else root.Punteggio = Punteggio;
 })(typeof window !== 'undefined' ? window : globalThis);

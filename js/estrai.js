@@ -142,6 +142,53 @@
     return null;
   }
 
+  /* ---------- Caratteristiche dell'immobile (ricerche come "con giardino", "vista mare", "da ristrutturare") ----------
+   * Solo quello che il testo dell'avviso scrive: niente parole negate subito prima ("privo di ascensore", "senza
+   * giardino", "non è dotato di box"; il "non" vale fino alla virgola: "sottotetto non abitabile, cantina, autorimessa" ha
+   * l'autorimessa) e niente nomi di vie o luoghi ("via dei Giardini", "Giardini Naxos").
+   * Restituisce le chiavi nell'ordine di CARATTERISTICHE ([] = testo controllato, nessuna trovata). */
+  var NEG_CAR = /(?:\b(?:senza|nessun[oa]?|n[ée]|priv[oaie]\s+d\S*|sprovvist\S*\s+d\S*|in\s+assenza\s+d\S*|assenza\s+d\S*|mancan\S*\s+d\S*|manca(?:no)?)\s+(?:(?:il|la|lo|l'|i|le|gli|di|del|della|dei|delle|un|una|uno)\s+)?|\bnon\s+(?:(?!(?:con|oltre)\s)[^\s,;.:()]+\s+){0,3})$/i;
+  var VIA_CAR = /\b(?:via|viale|vicolo|vico|piazza|piazzale|piazzetta|largo|corso|contrada|c\.da|localit\S*|loc\.|frazione|borgo|parco|traversa)\s+(?:(?:de|dei|degli|del|della|delle|dello|di|d')\s*)?$/i;
+  var CARATTERISTICHE = [
+    { chiave: 'giardino', re: /\bgiardin(?:o|i|etto|etti)\b(?!\s+naxos)/gi },
+    // "pavimenti in terrazzo (alla veneziana)" è un tipo di pavimento, non una terrazza
+    { chiave: 'terrazzo', re: /\bterrazz(?:o|a|i|e|ino|ini)\b(?!\s+(?:alla\s+)?venezian)/gi, no: /pavimen\S*[^.;:]{0,25}$/i },
+    { chiave: 'balcone', re: /\bbalcon(?:e|i|cino|cini)\b/gi },
+    // "box doccia" è il box del bagno
+    { chiave: 'box', re: /\b(?:box(?!\s+doccia)|garages?|autorimess[ae]|posto auto|posti auto)\b/gi },
+    { chiave: 'cantina', re: /\bcantin(?:a|e|ola|ole)\b/gi },
+    { chiave: 'ascensore', re: /\bascensor[ei]\b/gi },
+    { chiave: 'piscina', re: /\bpiscin[ae]\b/gi },
+    // non i nomi dei comuni ("Santo Stefano al Mare", "Francavilla al Mare", "Spinone al Lago") e non le distanze oltre 2 km
+    // ("a circa 16.600 m dal mare"): revisione del 30/11/2026 sulle descrizioni raccolte
+    { chiave: 'mare', re: /\b(?:vista|fronte|sul|dal|al|zona|riva al|a ridosso del|pochi passi dal|verso il|vicin\S* al)\s+mare\b|\blungomare\b/gi,
+      no: /\b(?:santo stefano|francavilla|monterosso|vietri)\s+$/i, distanza: true },
+    { chiave: 'lago', re: /\b(?:vista|fronte|sul|dal|al|riva al|sponda del|pochi passi dal|vicin\S* al)\s+lago\b/gi, no: /\bspinone\s+$/i, distanza: true }
+  ];
+  // distanza scritta subito prima ("a 3 km dal mare", "distante circa m-16600 dal lago") oltre 2 km
+  function lontano(prima) {
+    var m = prima.match(/(?:(\d+(?:[.,]\d+)*)\s*(km|chilometri|kilometri|metri|mt|ml|m)\b\.?|\b(km|mt|ml|m)[.\s-]*(\d+(?:[.,]\d+)*))[^.;\d]{0,20}$/i);
+    if (!m) return false;
+    var n = numero(m[1] || m[4]), km = /^k|^ch/i.test(m[2] || m[3]);
+    return n != null && (km ? n * 1000 : n) > 2000;
+  }
+  function caratteristiche(s) {
+    var t = testo(s), out = [];
+    CARATTERISTICHE.forEach(function (c) {
+      var re = new RegExp(c.re.source, 'gi'), m;
+      while ((m = re.exec(t))) {
+        // l'apostrofo attaccato alla parola ("privo dell’ascensore", "senza l'ascensore") vale come uno spazio
+        var prima = t.slice(Math.max(0, m.index - 60), m.index).replace(/['’]/g, '\' ');
+        if (NEG_CAR.test(prima) || VIA_CAR.test(prima) || (c.no && c.no.test(prima)) || (c.distanza && lontano(prima))) continue;
+        out.push(c.chiave);
+        break;
+      }
+    });
+    var st = conservazione(t);
+    if (st && (st.stato === 'rudere' || st.stato === 'grezzo' || st.stato === 'da ristrutturare')) out.push('ristrutturare');
+    return out;
+  }
+
   /* ---------- Veicoli ---------- */
   var MARCHE = ['Alfa Romeo', 'Aston Martin', 'Land Rover', 'Range Rover', 'Mercedes-Benz', 'Mercedes Benz', 'Mercedes', 'Rolls Royce',
     'Abarth', 'Aprilia', 'Audi', 'Benelli', 'BMW', 'BYD', 'Chevrolet', 'Chrysler', 'Citroen', 'Citroën', 'Cupra', 'Dacia', 'DAF', 'Daihatsu', 'Daimler',
@@ -280,10 +327,15 @@
   ];
   // Quota parziale: frazione minore dell'intero (1/2, 500/1000...) o diritto parziale da solo.
   // "1/1", "1000/1000", "pari all'intero" e "1/1 di usufrutto e 1/1 di nuda proprietà" sono proprietà piena.
+  // frazioni scritte con un carattere solo («quota di ½»): sui dati del 21/12/2026 erano 94 aste, 63 senza il rischio «quota»
+  var FRAZIONI = { '\u00bc': [1, 4], '\u00bd': [1, 2], '\u00be': [3, 4], '\u2150': [1, 7], '\u2151': [1, 9], '\u2152': [1, 10], '\u2153': [1, 3],
+    '\u2154': [2, 3], '\u2155': [1, 5], '\u2156': [2, 5], '\u2157': [3, 5], '\u2158': [4, 5], '\u2159': [1, 6], '\u215a': [5, 6], '\u215b': [1, 8],
+    '\u215c': [3, 8], '\u215d': [5, 8], '\u215e': [7, 8] };
   function quotaParziale(t) {
-    var re = /(\d{1,4})\s*\/\s*(\d{1,4})/g, m;
+    var re = /(\d{1,4})\s*\/\s*(\d{1,4})|([\u00bc-\u00be\u2150-\u215e])/g, m;
     while ((m = re.exec(t))) {
-      var a = +m[1], b = +m[2];
+      var fr = m[3] ? FRAZIONI[m[3]] : null, a = fr ? fr[0] : +m[1], b = fr ? fr[1] : +m[2];
+      if (fr && /\d\s?$/.test(t.slice(Math.max(0, m.index - 2), m.index))) continue;  // «1½» è un numero (1,5), non una quota
       var intorno = t.slice(Math.max(0, m.index - 40), m.index + m[0].length + 40);
       if (b > 0 && a > 0 && a < b && b <= 10000 && /quota|propriet|diritt|usufrutt|indivis/i.test(intorno) && !/foglio|particella|mappale|sub\b|p\.f\.|p\.ed|civ|n\.\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index)))
         return m;
@@ -306,7 +358,8 @@
     return out;
   }
 
-  var Estrai = { superficie: superficie, conservazione: conservazione, veicolo: veicolo, rischi: rischi, numero: numero, RISCHI: RISCHI.map(function (r) { return { chiave: r.chiave, etichetta: r.etichetta }; }) };
+  var Estrai = { superficie: superficie, conservazione: conservazione, caratteristiche: caratteristiche, veicolo: veicolo, rischi: rischi, numero: numero,
+    RISCHI: RISCHI.map(function (r) { return { chiave: r.chiave, etichetta: r.etichetta }; }), CARATTERISTICHE: CARATTERISTICHE.map(function (c) { return c.chiave; }).concat(['ristrutturare']) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Estrai;
   else root.Estrai = Estrai;
 })(typeof window !== 'undefined' ? window : globalThis);
