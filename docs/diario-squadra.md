@@ -4,6 +4,31 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 27/12/2026 – Lavoro della domenica: il riquadro «Sconto medio» della home non è più verde quando è sotto zero
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 80 del 26/12 è partita alle 11:02 UTC ed è riuscita alle 11:56 UTC:
+  - Portale 22.137 aste future, Demanio 11. 22.148 aste scritte;
+  - 1.000 dettagli letti. Uno (4653808) di nuovo rifiutato dal Portale con HTTP 403 e saltato: è la terza volta, sempre la stessa vendita, quindi è un rifiuto stabile del sito e la raccolta fa bene a saltarla;
+  - Cacciatore: nessun affare su 6 aste nuove o ribassate (Santo Stefano). Il sito lo dice chiaramente, come provato ieri.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.180 aste da 2 fonti (Portale 22.169, Demanio 11), 300 dettagli letti senza errori, 350 richieste al Portale e 23 al Demanio. Cacciatore locale: 1 affare su 34 aste, un locale commerciale a Magliano in Toscana (punteggio 73, sconto 35%).
+- **Lavoro della domenica (ROADMAP, punto 16), fatto dal capo squadra:**
+  - il riquadro «Sconto medio sul valore» della home mostrava -4% in verde, come se fosse una buona notizia. Il numero è giusto, perché lo sconto reale tiene conto di imposte e spese. Lo tirano giù le prime aste: lì il prezzo base è quasi sempre la stima, e con le spese si paga più del valore;
+  - dati di oggi: 257 aste con valore affidabile, media -4%. Alla prima asta -26% (136 aste); dal 2° tentativo in poi +25% (96 aste);
+  - ora il numero è verde solo se è positivo. La nota dice «spese comprese, su 257 aste con valore affidabile · dal 2° tentativo: +25%». Prima diceva «con il valore di mercato», ma il valore c'è in 18.834 aste su 22.180: nella media entrano solo quelle con valore affidabile;
+  - provato con il browser su computer e telefono, in tema chiaro e scuro: nessun errore;
+  - sul sito pubblicato si vedrà solo dopo il Merge della #6.
+- **Revisore (1 agente):**
+  - primo giro: due frasi da correggere. Nel commento del codice c'era «122 prime aste su 136 con il prezzo base uguale alla stima», ma uguali sono 116 (altre 6 differiscono di meno dell'1%). La nota diceva «con il valore di mercato», fuorviante. Entrambe corrette;
+  - ho applicato anche i suoi suggerimenti: «0%» invece di «-0%», «2° tentativo: +25%» che non va a capo a metà, e un test più severo (fallisce se si tolgono i filtri);
+  - secondo giro: approvato. Ha provato 6 versioni sbagliate del calcolo e il test le ferma tutte; i numeri del commento tornano sui dati di oggi.
+- **Test:** 556, tutti verdi (uno nuovo).
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 26/12/2026 – Collaudo del sito: tutte le pagine senza errori, anche nel giorno senza affari
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 79 del 25/12 è partita alle 11:36 UTC ed è riuscita alle 12:30 UTC:

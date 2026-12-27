@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 26/12/2026 (raccolta n. 79 riuscita; collaudo di tutte le pagine senza errori, anche con zero affari del giorno; nuovo punto 16 sul riquadro «Sconto medio» della home; la #6 aspetta il Merge).
+Ultimo aggiornamento: 27/12/2026 (raccolta n. 80 riuscita; lavoro della domenica: riquadro «Sconto medio» della home più chiaro, punto 16; la #6 aspetta il Merge).
 
 ---
 
@@ -239,7 +239,12 @@ Ultimo aggiornamento: 26/12/2026 (raccolta n. 79 riuscita; collaudo di tutte le 
 15. ⬜ La raccolta «del mattino» parte con molte ore di ritardo. È programmata alle 04:17 UTC, ma GitHub la fa partire molto dopo: dal 5 al 16/12 tra le 13:27 e le 21:02 UTC, dal 17 al 23/12 tra le 10:07 e le 11:56 UTC. Il 2/12 e il 15/12 è partita solo dopo la mezzanotte del giorno dopo. Effetti: il sito si aggiorna nel pomeriggio, e le aste del giorno già iniziate escono dall'elenco (120 il 23/12, 414 il 22/12). Possibili rimedi, da provare dopo il Merge della #6 perché l'orario vale solo su `main`:
     - aggiungere una seconda partenza programmata, con un primo passo che si ferma se i dati di oggi sono già pubblicati. Così il Portale non riceve le richieste due volte;
     - oppure farla partire ogni mattina con il giro della squadra (avvio manuale del workflow): serve il tuo via, perché è un'azione su `main`.
-16. ⬜ Home, riquadro «Sconto medio sul valore»: il 26/12 mostra **-4%** in verde, su 230 aste con valore affidabile. Il numero è giusto (lo sconto reale tiene conto di imposte e spese), ma si legge male. Contano soprattutto i lotti piccoli, dove le spese fisse superano il valore: un fondino da 2.100 € costa in tutto 7.700 €, due veicoli da 200 € costano 614 €. Alla prima asta la media è -26%, dal 2° tentativo +22%, dal 3° +34%. 132 sconti su 230 sono negativi, la mediana è -10%. Idee: mostrare la mediana, oppure lasciare fuori i lotti sotto una soglia (da decidere) e dirlo nel riquadro; colore verde solo se il numero è positivo.
+16. ✅ (27/12) Home, riquadro «Sconto medio sul valore». Il 26/12 mostrava **-4%** in verde. Il numero è giusto: lo sconto reale tiene conto di imposte e spese. Ma si leggeva come una buona notizia, e la nota «su 230 aste con il valore di mercato» faceva credere che il valore ci fosse solo in quelle (c'è in 18.834 aste su 22.180; nella media entrano solo quelle con valore affidabile). A tirare giù la media sono le prime aste: lì il prezzo base è quasi sempre la stima e, con imposte e spese, si paga più del valore. Dati del 27/12: 257 aste con valore affidabile, media -4%; prima asta -26% (136 aste, in 116 il prezzo base è uguale alla stima); dal 2° tentativo in poi +25% (96 aste). Fatto (js/riepilogo.js, js/pages/home.js, test in tests/riepilogo.test.js):
+    - il numero è verde solo se è positivo; un valore che arrotonda a zero si scrive «0%», non «-0%»;
+    - nuova nota: «spese comprese, su 257 aste con valore affidabile · dal 2° tentativo: +25%». La media dal 2° tentativo compare solo con almeno 3 aste, come per la mappa;
+    - resta la media, non la mediana: è la stessa misura della mappa. Nessuna soglia sui lotti piccoli: sarebbe una scelta arbitraria;
+    - si vedrà sul sito pubblicato solo dopo il Merge della #6;
+    - ⬜ da valutare: una breve spiegazione quando il numero è sotto zero (per esempio «sotto zero: con imposte e spese si paga più del valore»). Non fatta per non allungare la nota, che sul telefono prende già 4 righe.
 
 ---
 

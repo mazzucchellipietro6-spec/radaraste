@@ -34,6 +34,27 @@ test('sconto medio solo su affidabilità media o alta, con il campione', () => {
   assert.equal(R.calcola([a('x', {})], OGGI).sconto, null);
 });
 
+test('sconto medio dal 2° tentativo: stesse aste affidabili, solo con tentativo 2 o più', () => {
+  const r = R.calcola(aste, OGGI);
+  // p1 (3° tentativo, 45%) e p3 (2°, 25%); p5 è affidabile ma senza tentativo, p2 ha affidabilità bassa, p4 è passata, p6 non ha sconto
+  assert.deepEqual(r.scontoDalSecondo, { medio: 0.35, campione: 2 });
+  // fuori dalla media dal 2° tentativo anche con il tentativo giusto: affidabilità bassa, asta passata, sconto non numerico, tentativo 0
+  const filtri = R.calcola([
+    a('z1', { sconto: 0.2, affidabilita: 'media', tentativo: 2 }),
+    a('z2', { sconto: 0.4, affidabilita: 'media', tentativo: '3' }),            // tentativo scritto come testo: conta
+    a('z3', { sconto: 0.9, affidabilita: 'bassa', tentativo: 3 }),
+    a('z4', { sconto: 0.9, affidabilita: 'alta', tentativo: 2, dataAsta: '2026-10-01' }),
+    a('z5', { sconto: NaN, affidabilita: 'media', tentativo: 2 }),
+    a('z6', { sconto: 0.9, affidabilita: 'media', tentativo: 0 })
+  ], OGGI);
+  assert.deepEqual(filtri.scontoDalSecondo, { medio: 0.3, campione: 2 });
+  assert.deepEqual(filtri.sconto, { medio: Math.round((0.2 + 0.4 + 0.9) / 3 * 1000) / 1000, campione: 3 }); // z1, z2, z6
+  // solo prime aste (o tentativo sconosciuto): nessuna media dal 2° tentativo, la media generale resta
+  const prime = R.calcola([a('y1', { sconto: -0.3, affidabilita: 'media', tentativo: 1 }), a('y2', { sconto: 0.1, affidabilita: 'alta' })], OGGI);
+  assert.equal(prime.scontoDalSecondo, null);
+  assert.deepEqual(prime.sconto, { medio: -0.1, campione: 2 });
+});
+
 test('per regione: numero di aste, sconto medio, campione e migliore', () => {
   const r = R.calcola(aste, OGGI);
   assert.deepEqual(r.perRegione.Liguria, { n: 3, scontoMedio: 0.45, campione: 1, migliore: { id: 'p1', titolo: 'Asta p1', punteggio: 80 } });

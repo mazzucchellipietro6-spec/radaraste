@@ -5,6 +5,7 @@
  *   nuove, inScadenza, migliori, ribassi: { totale, lista } con le aste in forma compatta (CAMPI; copertina = indirizzo
  *   completo della prima foto dell'avviso, che le card mostrano solo se è di resource-pvp.giustizia.it: js/formato.js)
  *   sconto: { medio, campione } solo sulle aste con valore ad affidabilità media o alta
+ *   scontoDalSecondo: { medio, campione } le stesse, ma solo dal 2° tentativo in poi (null se non ce n'è nessuna)
  *   perRegione: { regione: { n, scontoMedio, campione, migliore: { id, titolo, punteggio } } } */
 (function (root) {
   'use strict';
@@ -43,6 +44,7 @@
       return sy - sx || (y.ribasso || 0) - (x.ribasso || 0) || (x.dataAsta || '').localeCompare(y.dataAsta || '');
     });
     var sconti = attive.filter(affidabile).map(function (a) { return a.sconto; });
+    var scontiDal2 = attive.filter(function (a) { return affidabile(a) && a.tentativo >= 2; }).map(function (a) { return a.sconto; });
     var perCategoria = {}, perRegione = {}, valoreTotale = 0;
     attive.forEach(function (a) {
       perCategoria[a.categoria] = (perCategoria[a.categoria] || 0) + 1;
@@ -68,6 +70,7 @@
       migliori: { totale: migliori.length, lista: migliori.slice(0, opz.quanteMigliori || 10).map(compatta) },
       ribassi: { totale: ribassi.length, dal: due, lista: ribassi.slice(0, opz.quantiRibassi || 12).map(compatta) },
       sconto: sconti.length ? { medio: tonda(media(sconti)), campione: sconti.length } : null,
+      scontoDalSecondo: scontiDal2.length ? { medio: tonda(media(scontiDal2)), campione: scontiDal2.length } : null,
       perRegione: perRegione
     };
   }
