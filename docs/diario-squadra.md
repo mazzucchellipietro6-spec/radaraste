@@ -4,6 +4,32 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 28/12/2026 – Controllo della raccolta: tutto regolare; il primo affare pubblicato ieri è una trappola che la #6 fermerebbe
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 81 del 27/12 è partita alle 11:13 UTC ed è riuscita alle 11:28 UTC:
+  - Portale 22.177 aste future, Demanio 11. 22.188 aste scritte;
+  - è durata 16 minuti invece dei soliti 53 perché **i dettagli da leggere erano quasi finiti**: 239 letti, 21.937 già in archivio. Ora quasi ogni asta pubblicata ha stima e descrizione. Una sola vendita (4653808) è rifiutata ogni giorno dal Portale (HTTP 403) e viene saltata;
+  - Cacciatore: 2 affari su 42 aste nuove o ribassate.
+- **Attenzione, il primo affare pubblicato ieri è una trappola.** È una casa di 282 mq a Montegranaro, punteggio 76, sconto 74%:
+  - la stima del perito è 208.299 €, ma la prima asta nello storico del Portale partiva già da 70.233 €, un terzo della stima. Di solito un motivo c'è ed è scritto nell'avviso: costi a carico di chi compra, una quota, aste più vecchie. In più la casa è occupata;
+  - la regola del 18/12 (prima asta a metà della stima o meno: affidabilità bassa, punteggio al massimo 54, fuori dagli affari) la ferma già. Ma è solo nella pull request #6: il sito pubblicato usa ancora le regole del 28/11;
+  - sui dati locali, con le regole della #6, la stessa casa ha punteggio 54 e non è tra gli affari.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Il caso di Montegranaro è un buon motivo per unirla presto. Aspetto la tua risposta: faccio io il Merge?
+- **Controllo della raccolta (lunedì, fatto dal capo squadra):**
+  - raccolte dal 24 al 27/12: tutte riuscite. Il 24/12 il Portale non rispondeva e sono rimaste le aste del giorno prima; dal 25/12 tutto regolare;
+  - aste del Portale: 21.918 il 23/12, 22.135 il 25/12, 22.137 il 26/12, 22.177 il 27/12. Durante le feste ne arrivano poche nuove;
+  - la raccolta parte ancora verso le 11 UTC invece che alle 04:17 (ROADMAP, punto 15);
+  - GitHub avvisa ancora che le azioni del workflow sono per Node 20. Per ora funzionano;
+  - Telegram non manda messaggi perché il token non c'è: aspetta te;
+  - test con l'orologio spostato di 90 giorni avanti (`npm run test:futuro`): 556, tutti verdi.
+- **Dati locali di stamattina:** 22.221 aste da 2 fonti (Portale 22.212, Demanio 11), 300 dettagli letti senza errori, 350 richieste al Portale e 23 al Demanio. Cacciatore locale: nessun affare su 49 aste.
+- **Nessun cambiamento al codice e nessun agente.** Test: 556, tutti verdi.
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 27/12/2026 – Lavoro della domenica: il riquadro «Sconto medio» della home non è più verde quando è sotto zero
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 80 del 26/12 è partita alle 11:02 UTC ed è riuscita alle 11:56 UTC:

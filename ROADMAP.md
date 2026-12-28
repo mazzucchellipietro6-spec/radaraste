@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 27/12/2026 (raccolta n. 80 riuscita; lavoro della domenica: riquadro «Sconto medio» della home più chiaro, punto 16; la #6 aspetta il Merge).
+Ultimo aggiornamento: 28/12/2026 (raccolte dal 24 al 27/12 tutte riuscite; ora quasi ogni asta pubblicata ha il suo dettaglio; il primo affare pubblicato il 27/12 è una trappola che solo le regole della #6 fermano: la #6 aspetta il Merge).
 
 ---
 
