@@ -4,6 +4,26 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 29/12/2026 – Controllo dei dati: 3 dei 7 affari pubblicati ieri li fermerebbe la #6; una Yaris con la stima contraddetta dall'avviso
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 82 del 28/12 è partita alle 13:17 UTC ed è riuscita alle 13:34 UTC:
+  - Portale 22.427 aste future, Demanio 11. 27 aste del giorno già iniziate tolte, 22.411 aste scritte;
+  - 250 dettagli letti, 22.149 già in archivio; la solita vendita (4653808) rifiutata dal Portale e saltata;
+  - Cacciatore: 7 affari su 264 aste nuove o ribassate. Dopo le feste le aste nuove ricominciano ad arrivare.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.509 aste da 2 fonti (Portale 22.498, Demanio 11), 300 dettagli letti senza errori, 350 richieste al Portale e 23 al Demanio. Cacciatore locale: 4 affari su 361 aste.
+- **Controllo dei dati (martedì, fatto dal capo squadra)** sui dati locali di stamattina:
+  - nessun id doppio, nessuna asta già passata, senza data o oltre il 2029, nessun punteggio fuori scala, nessun link all'avviso mancante. 251 prezzi base a zero nella fonte e 114 offerte minime sopra il prezzo base, segnalate dal sito;
+  - **affari pubblicati ieri, confrontati con le regole della #6.** Su 7, tre li fermerebbe la regola del 18/12, perché la prima asta partiva da metà della stima o meno: la casa di Montegranaro (prima asta 34% della stima), la casa di Carsoli (36%) e l'albergo di Villacidro (23%, ed è occupato). Con le regole della #6 hanno affidabilità bassa e punteggio 54. Il negozio di Fluminimaggiore non si può confrontare: nei dati locali manca il suo dettaglio. Gli altri (capannone a Viterbo, appartamento a Catania) passano anche con le regole nuove;
+  - **caso nuovo: una Toyota Yaris del 2017** (terza tra gli affari pubblicati, prima nei dati locali, sconto 76%, punteggio 75). Nel Portale la stima è 8.500 €, ma la descrizione dell'avviso dice «valore € 1.500,00 … valore complessivo € 1.500,00», cioè il prezzo base. I due numeri non tornano e lo sconto si regge solo sulla stima. Per un'altra vendita dello stesso giorno con quattro veicoli, invece, i valori scritti sommano proprio alla stima. Ho messo nella ROADMAP (punto 17) una regola per questi casi. Non l'ho scritta oggi: va provata su più aste e rivista dal Revisore;
+  - test: 556, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io. Ogni giorno il sito pubblica affari che le regole nuove fermerebbero;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 28/12/2026 – Controllo della raccolta: tutto regolare; il primo affare pubblicato ieri è una trappola che la #6 fermerebbe
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 81 del 27/12 è partita alle 11:13 UTC ed è riuscita alle 11:28 UTC:

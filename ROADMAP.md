@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 28/12/2026 (raccolte dal 24 al 27/12 tutte riuscite; ora quasi ogni asta pubblicata ha il suo dettaglio; il primo affare pubblicato il 27/12 è una trappola che solo le regole della #6 fermano: la #6 aspetta il Merge).
+Ultimo aggiornamento: 29/12/2026 (controllo dei dati: 3 dei 7 affari pubblicati il 28/12 li fermano le regole della #6; una Yaris con la stima contraddetta dall'avviso, nuovo punto 17; la #6 aspetta il Merge).
 
 ---
 
@@ -245,6 +245,10 @@ Ultimo aggiornamento: 28/12/2026 (raccolte dal 24 al 27/12 tutte riuscite; ora q
     - resta la media, non la mediana: è la stessa misura della mappa. Nessuna soglia sui lotti piccoli: sarebbe una scelta arbitraria;
     - si vedrà sul sito pubblicato solo dopo il Merge della #6;
     - ⬜ da valutare: una breve spiegazione quando il numero è sotto zero (per esempio «sotto zero: con imposte e spese si paga più del valore»). Non fatta per non allungare la nota, che sul telefono prende già 4 righe.
+17. ⬜ Valore scritto nella descrizione dell'avviso diverso dalla stima del Portale (controllo dei dati del 29/12). Caso pvp-4680964, una Toyota Yaris del 2017: il campo «stima» del Portale dice 8.500 €, ma la descrizione dice «valore € 1.500,00 … valore complessivo € 1.500,00», uguale al prezzo base. Lo sconto del 76% (punteggio 75) si regge solo sulla stima. È tra gli affari pubblicati il 28/12 e nei dati locali del 29/12, anche con le regole della #6. Nello stesso giorno, per lo stesso venditore (pvp-4680945, quattro veicoli), i valori dei singoli mezzi scritti nella descrizione sommano proprio alla stima (8.000 + 13.500 + 300 + 200 = 22.000 €): lì i numeri tornano. Sui dati locali solo 8 aste su 558 con la stima hanno un «valore € …» scritto nel testo; le due con il valore uguale al prezzo base e la stima almeno 1,5 volte più alta sono questi due veicoli. Proposta:
+    - se la descrizione scrive un valore uguale al prezzo base (±2%), nessun valore scritto è uguale alla stima e i valori scritti non sommano alla stima, allora affidabilità bassa, punteggio al massimo 54 e un controllo che dice quali sono i due numeri;
+    - serve il testo dell'avviso nel calcolo del valore. Si può passare come già si fa per le quotazioni OMI (opzione `testi` di `valutaTutte`, in scripts/lib/arricchimento.mjs e scripts/ricalcola.mjs); poi va controllato che il Cacciatore e la scheda diano lo stesso risultato;
+    - da fare come lavoro di un giorno, con il Revisore, provando prima la regola su tutte le aste con dettaglio (sul sito pubblicato ce ne sono circa 22.000, nei dati locali solo 4.400).
 
 ---
 
