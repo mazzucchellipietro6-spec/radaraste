@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 29/12/2026 (controllo dei dati: 3 dei 7 affari pubblicati il 28/12 li fermano le regole della #6; una Yaris con la stima contraddetta dall'avviso, nuovo punto 17; la #6 aspetta il Merge).
+Ultimo aggiornamento: 30/12/2026 (raccolta n. 83 riuscita; collaudo di tutte le pagine senza errori; il riquadro «Sconto medio» funziona con i dati della raccolta; la #6 aspetta il Merge).
 
 ---
 

@@ -4,6 +4,26 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 30/12/2026 – Collaudo del sito: tutte le pagine senza errori
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 83 del 29/12 è partita alle 12:42 UTC ed è riuscita alle 13:01 UTC:
+  - Portale 22.667 aste future, Demanio 11. 84 aste del giorno già iniziate tolte, perché la raccolta è partita dopo mezzogiorno (ROADMAP, punto 15). 22.594 aste scritte;
+  - 288 dettagli letti, 22.294 già in archivio; la solita vendita (4653808) rifiutata dal Portale e saltata;
+  - Cacciatore: 10 affari su 534 aste nuove o ribassate. Ci sono ancora la Toyota Yaris con la stima contraddetta dall'avviso (ROADMAP, punto 17) e l'albergo di Villacidro, che le regole della #6 fermano. Per altri cinque affari nei dati locali manca il dettaglio, quindi non si possono confrontare.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.732 aste da 2 fonti (Portale 22.721, Demanio 11), 300 dettagli letti senza errori, 351 richieste al Portale e 23 al Demanio. Cacciatore locale: 5 affari su 366 aste.
+- **Collaudo del sito (mercoledì, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, nessuna pagina oltre i 3 secondi;
+  - percorsi principali su computer (chiaro) e telefono (scuro): cerca «Milano» (575 aste), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - il riquadro «Sconto medio sul valore» cambiato il 27/12 funziona anche con il riepilogo scritto dalla raccolta: «-3%», non verde, con la nota «spese comprese, su 306 aste con valore affidabile · dal 2° tentativo: +25%»;
+  - test automatici: 556, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 29/12/2026 – Controllo dei dati: 3 dei 7 affari pubblicati ieri li fermerebbe la #6; una Yaris con la stima contraddetta dall'avviso
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 82 del 28/12 è partita alle 13:17 UTC ed è riuscita alle 13:34 UTC:
