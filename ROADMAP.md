@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 30/12/2026 (raccolta n. 83 riuscita; collaudo di tutte le pagine senza errori; il riquadro «Sconto medio» funziona con i dati della raccolta; la #6 aspetta il Merge).
+Ultimo aggiornamento: 31/12/2026 (il 30/12 la raccolta non ha raggiunto il Portale per la seconda volta in una settimana; ora riprova per circa 11 minuti invece di 47 secondi, punto 18; la #6 aspetta il Merge).
 
 ---
 
@@ -249,6 +249,10 @@ Ultimo aggiornamento: 30/12/2026 (raccolta n. 83 riuscita; collaudo di tutte le 
     - se la descrizione scrive un valore uguale al prezzo base (±2%), nessun valore scritto è uguale alla stima e i valori scritti non sommano alla stima, allora affidabilità bassa, punteggio al massimo 54 e un controllo che dice quali sono i due numeri;
     - serve il testo dell'avviso nel calcolo del valore. Si può passare come già si fa per le quotazioni OMI (opzione `testi` di `valutaTutte`, in scripts/lib/arricchimento.mjs e scripts/ricalcola.mjs); poi va controllato che il Cacciatore e la scheda diano lo stesso risultato;
     - da fare come lavoro di un giorno, con il Revisore, provando prima la regola su tutte le aste con dettaglio (sul sito pubblicato ce ne sono circa 22.000, nei dati locali solo 4.400).
+18. ✅ (31/12) Portale che non risponde per qualche minuto: prima si perdeva tutto il giorno. Il 24/12 e il 30/12 la raccolta di GitHub non ha raggiunto il Portale (connessione scaduta). Ha fatto 3 tentativi in circa 47 secondi, poi ha tenuto le aste del giorno prima; le raccolte locali delle 07:14 UTC degli stessi giorni invece lo raggiungevano. Ora, solo per gli errori di rete sul primo contatto (robots.txt), i tentativi sono 6, con attese di 5 s, 10 s, 1, 3 e 6 minuti (circa 11 minuti in tutto; `scripts/lib/http.mjs`, test in `tests/raccolta.test.mjs`). 401 e 403 su robots.txt, 401, 403 e 429 sulle pagine, ed errori 5xx: come prima. Nel caso peggiore (Portale e Demanio sempre irraggiungibili) la raccolta dura circa 25 minuti, nei limiti del workflow. Vale solo dopo il Merge della #6. Restano da valutare:
+    - ⬜ ricordare il fallimento per tutta la raccolta, così un chiamante futuro non rifà gli 11 minuti (oggi nessuno richiama un sito dopo che la sua fonte si è fermata);
+    - ⬜ un 429 su robots.txt oggi vale come «nessuna restrizione» (come prima): decidere se deve fermare la fonte;
+    - ⬜ se il Portale continua a non rispondere solo dalla raccolta di GitHub, forse c'è un filtro sugli indirizzi: va annotato, non aggirato.
 
 ---
 

@@ -4,6 +4,33 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 31/12/2026 – Il 30/12 di nuovo il Portale non rispondeva alla raccolta; ora riprova per circa 11 minuti invece di 47 secondi
+
+- **Sito pubblicato:** aggiornato, ma senza aste nuove del Portale. La raccolta n. 84 del 30/12 è partita alle 11:57 UTC ed è finita alle 12:00 UTC:
+  - Portale **non raggiungibile** (connessione scaduta), come il 24/12. La raccolta ha tenuto le aste del Portale del 29/12 e ha tolto quelle già passate: 22.487 aste scritte. Demanio 11;
+  - Cacciatore: 5 affari su 186 aste, scelti tra le aste del giorno prima.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Controllo della raccolta (giovedì, fatto dal capo squadra):**
+  - il 24/12 e il 30/12 la raccolta ha provato a raggiungere il Portale 3 volte in circa 47 secondi, poi ha rinunciato per tutto il giorno. Le raccolte locali delle 07:14 UTC degli stessi giorni invece lo raggiungevano. Non sappiamo quanto sia durata l'interruzione;
+  - le altre raccolte della settimana sono riuscite; la raccolta parte ancora tra le 11 e le 13 UTC (ROADMAP, punto 15).
+- **Lavoro del giorno (ROADMAP, punto 18), fatto dal capo squadra:**
+  - quando il sito non risponde, il primo contatto (robots.txt) ora si riprova 6 volte, con attese di 5 s, 10 s, 1, 3 e 6 minuti: circa 11 minuti invece di 47 secondi. Se il Portale torna entro quel tempo, la raccolta lo legge normalmente;
+  - non cambia niente per i rifiuti espliciti: un 401 o 403 su robots.txt ferma subito la fonte; un 401, 403 o 429 su una pagina non si riprova mai. Riprovare dopo una connessione scaduta, con lo stesso nome e dallo stesso indirizzo, non aggira nessun blocco;
+  - nel caso peggiore (Portale e Demanio sempre irraggiungibili) la raccolta dura circa 25 minuti, nei limiti del workflow;
+  - vale solo dopo il Merge della #6.
+- **Revisore (1 agente), tre giri:**
+  - primo giro: il codice era giusto. Ha provato tutte le 255 combinazioni di errori e una raccolta intera con una rete finta. Ha trovato però due problemi: nel commento una frase falsa sul 429, e un test che non controllava le attese (togliendole, i test restavano verdi). Ha proposto un test che le controlla davvero: l'ho messo;
+  - secondo giro: restava una frase imprecisa («fermano la fonte» anche per le pagine, mentre un 403 su un dettaglio salta solo quella vendita). L'ho corretta con le sue parole;
+  - con il test nuovo, 12 versioni sbagliate del codice su 13 fanno fallire i test; la tredicesima si comporta come il codice giusto;
+  - restano nella ROADMAP: ricordare il fallimento per tutta la raccolta, decidere cosa fare con un 429 su robots.txt, e annotare (non aggirare) un eventuale filtro sugli indirizzi di GitHub.
+- **Dati locali di stamattina:** 22.936 aste da 2 fonti (Portale 22.925, Demanio 11), 300 dettagli letti senza errori, 350 richieste al Portale e 23 al Demanio. Cacciatore locale: 6 affari su 317 aste. Il primo, una casa a Troia, «costituisce porzione (pari al 75,90%)» di un edificio più grande: è la parte fisica dell'edificio, non una quota di proprietà.
+- **Test:** 557, tutti verdi (uno nuovo).
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 30/12/2026 – Collaudo del sito: tutte le pagine senza errori
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 83 del 29/12 è partita alle 12:42 UTC ed è riuscita alle 13:01 UTC:
