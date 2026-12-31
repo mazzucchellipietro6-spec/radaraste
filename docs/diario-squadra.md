@@ -18,7 +18,7 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
   - non cambia niente per i rifiuti espliciti: un 401 o 403 su robots.txt ferma subito la fonte; un 401, 403 o 429 su una pagina non si riprova mai. Riprovare dopo una connessione scaduta, con lo stesso nome e dallo stesso indirizzo, non aggira nessun blocco;
   - nel caso peggiore (Portale e Demanio sempre irraggiungibili) la raccolta dura circa 25 minuti, nei limiti del workflow;
   - vale solo dopo il Merge della #6.
-- **Revisore (1 agente), tre giri:**
+- **Revisore (1 agente), due giri:**
   - primo giro: il codice era giusto. Ha provato tutte le 255 combinazioni di errori e una raccolta intera con una rete finta. Ha trovato però due problemi: nel commento una frase falsa sul 429, e un test che non controllava le attese (togliendole, i test restavano verdi). Ha proposto un test che le controlla davvero: l'ho messo;
   - secondo giro: restava una frase imprecisa («fermano la fonte» anche per le pagine, mentre un 403 su un dettaglio salta solo quella vendita). L'ho corretta con le sue parole;
   - con il test nuovo, 12 versioni sbagliate del codice su 13 fanno fallire i test; la tredicesima si comporta come il codice giusto;
