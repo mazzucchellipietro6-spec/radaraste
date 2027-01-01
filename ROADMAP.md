@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 31/12/2026 (il 30/12 la raccolta non ha raggiunto il Portale per la seconda volta in una settimana; ora riprova per circa 11 minuti invece di 47 secondi, punto 18; la #6 aspetta il Merge).
+Ultimo aggiornamento: 01/01/2027 (raccolta n. 85 riuscita; controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%, che le regole della #6 fermano; la #6 aspetta il Merge).
 
 ---
 

@@ -4,6 +4,27 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 01/01/2027 – Controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 85 del 31/12 è partita alle 12:26 UTC ed è riuscita alle 12:55 UTC. Il Portale rispondeva di nuovo:
+  - Portale 22.960 aste future, Demanio 11. 22.967 aste scritte;
+  - 518 dettagli letti, 22.437 già in archivio; la solita vendita (4653808) rifiutata dal Portale e saltata;
+  - Cacciatore: 6 affari su 353 aste nuove o ribassate.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.976 aste da 2 fonti (Portale 22.965, Demanio 11), 300 dettagli letti senza errori, 348 richieste al Portale e 23 al Demanio. Cacciatore locale: 2 affari su 63 aste (Capodanno). Il primo è un ufficio di 100 mq a Umbertide, libero, al 2° tentativo: sconto 51%, punteggio 85. La prima asta partiva dal 56% della stima: nessun segnale di trappola.
+- **Controllo dei dati (venerdì, fatto dal capo squadra):**
+  - nessun id doppio, nessuna asta già passata o senza data, nessun punteggio fuori scala, nessun link all'avviso mancante. 260 prezzi base a zero nella fonte e 113 offerte minime sopra il prezzo base, segnalate dal sito;
+  - **affare pubblicato ieri con uno sconto falso:** «Piena proprietà, per la quota indivisa di ¼, di appartamento» a Rodi Garganico. Prezzo base 15.306 €, sconto 72%, punteggio 58. Si vende un quarto dell'appartamento, ma lo sconto è calcolato sulla stima di tutto l'appartamento (64.500 €). Un quarto della stima fa circa 16.100 €, quindi il prezzo è quasi quello. Con le regole della #6 l'asta ha il rischio «quota» (correzione del 21/12 per il carattere «¼») e affidabilità bassa, perché la prima asta partiva dal 32% della stima: punteggio 54, fuori dagli affari;
+  - dei due sconti affidabili sopra il 70%, uno è il rustico in provincia di Sondrio, già visto il 25/12; l'altro è la Toyota Yaris con la stima contraddetta dall'avviso (ROADMAP, punto 17);
+  - con il nuovo anno il limite delle date si è spostato al 1° gennaio 2030. Così è entrata un'asta del Portale fissata proprio al 1/1/2030: un autocarro con un numero d'annuncio molto vecchio e senza prezzo base. Una data di Capodanno è probabilmente un segnaposto, ma è una sola asta e senza prezzo non entra nei calcoli;
+  - test: 557, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io. Senza, il sito continua a pubblicare affari come la quota di Rodi Garganico;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 31/12/2026 – Il 30/12 di nuovo il Portale non rispondeva alla raccolta; ora riprova per circa 11 minuti invece di 47 secondi
 
 - **Sito pubblicato:** aggiornato, ma senza aste nuove del Portale. La raccolta n. 84 del 30/12 è partita alle 11:57 UTC ed è finita alle 12:00 UTC:
