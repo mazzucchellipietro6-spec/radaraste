@@ -645,7 +645,7 @@
       var rib = misura === 'ribasso', cl = c[misura], et = rib ? ['meno di 20%', '20–30%', '30–40%', '40–50%', '50% e oltre'] : ['meno di 10%', '10–20%', '20–30%', '30–40%', '40% e oltre'];
       return '<p class="r3-leg-t">Esagoni · ' + (rib ? 'ribasso medio' : 'sconto medio') + '</p><ul class="r3-leg-lista">' +
         et.map(function (t, i) { return '<li><i style="background:' + css(cl[i + 1]) + '"></i>' + t + '</li>'; }).join('') +
-        '<li><i style="background:' + css(cl[0], VELO / 255) + '"></i>meno di ' + R.MINIMO + (rib ? ' aste dal 2° tentativo' : ' aste affidabili') + '</li></ul><p class="r3-leg-n">' +
+        '<li><i class="r3-poche"></i>meno di ' + R.MINIMO + (rib ? ' aste dal 2° tentativo' : ' aste affidabili') + '</li></ul><p class="r3-leg-n">' +
         (rib ? 'Quanto il prezzo è sceso dalla prima asta che risulta al Portale: un ribasso alto non è per forza un affare. ' : '') + 'Altezza: numero di aste. Avvicina per le colonne.</p>';
     }
     var g = 'linear-gradient(90deg,' + css(c.s0) + ',' + css(c.s50) + ',' + css(c.s100) + ')';

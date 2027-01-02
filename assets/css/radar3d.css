@@ -63,6 +63,8 @@
 .r3-leg-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
 .r3-leg-lista li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
 .r3-leg-lista i { width: 12px; height: 12px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px color-mix(in srgb, var(--fg) 45%, transparent); }
+/* troppo poche aste: sulla mappa esagono trasparente, qui riquadro vuoto tratteggiato */
+.r3-leg-lista i.r3-poche { box-shadow: none; border: 1.5px dashed var(--muted); }
 .r3-leg-n { font-size: 12px; color: var(--muted); }
 
 /* ---------- scheda dell'asta ---------- */

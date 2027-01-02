@@ -145,6 +145,8 @@
       if (!a) return { blocchi: [{ tipo: 'testo', testo: 'Asta non trovata.' }], mostra: [] };
       var campi = {}; ['id', 'titolo', 'categoria', 'tipo', 'comune', 'provincia', 'tribunale', 'fonte', 'prezzoBase', 'offertaMinima', 'dataAsta', 'ora', 'termineOfferte', 'stato', 'tentativo', 'superficieMq',
         'valore', 'valoreMin', 'valoreMax', 'fonteValore', 'affidabilita', 'costoTotale', 'sconto', 'offertaMax', 'punteggio', 'rischi', 'rendimento', 'linkAvviso'].forEach(function (k) { if (a[k] != null) campi[k] = a[k]; });
+      // un termine che non può essere giusto (js/formato.js) non si passa come se fosse vero
+      if (window.Formato.date(a).termineDubbio) campi.termineOfferte = 'da verificare nell\'avviso: la data indicata non torna';
       return { blocchi: [{ tipo: 'dati', asta: campi }], mostra: [{ tipo: 'aste', ids: [a.id], totale: 1 }] };
     }
     return { blocchi: [{ tipo: 'testo', testo: 'Strumento sconosciuto: ' + nome }], mostra: [] };

@@ -34,6 +34,7 @@ Due richieste dell'utente: «Creami un widget che mi dà le aste più importanti
 - **Revisore indipendente (1 agente):** due errori seri, corretti.
   - In 30 avvisi su 5.713 il termine per le offerte non può essere giusto: di solito è sbagliato l'anno. Il sito avrebbe detto «offerte chiuse» su aste ancora aperte. Ora dice «da verificare nell'avviso». Le aste davvero chiuse sono 45, non 75.
   - Verso mezzogiorno la home poteva scrivere «Nessuna asta nei prossimi 7 giorni» con migliaia di aste in arrivo. Ora la lista ne tiene abbastanza fino a domani sera.
+  - Secondo passaggio: approvato con quattro ritocchi, fatti (legenda degli esagoni, lista delle scadenze, termine dubbio nel consulente con AI, un numero nella ROADMAP).
 - **Trovato rifacendo le prove:** su iPad in orizzontale l'avviso sullo sfondo della mappa copriva il pulsante del giro. Corretto e misurato su nove schermi.
 - **Prove:** 571 test verdi, anche con l'orologio avanti di 90 giorni; collaudo delle 28 pagine su computer e telefono, chiaro e scuro, senza errori; Radar provato su iPad, telefono e computer.
 

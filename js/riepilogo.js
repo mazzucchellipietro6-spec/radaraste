@@ -32,15 +32,15 @@
   // (restano nei conteggi e nell'elenco completo: l'asta c'è ancora, ma non si può più partecipare)
   function calcola(aste, oggi, opz) {
     opz = opz || {};
-    var adesso = opz.adesso || { data: oggi, ora: '' }, domani = { data: piu(oggi, 1), ora: '23:59' };
-    // le prime n, più quelle che servono per averne almeno «resti» con le offerte aperte fino a domani sera: il file si
-    // aggiorna una volta al giorno e le liste non devono svuotarsi man mano che i termini passano
+    var adesso = opz.adesso || { data: oggi, ora: '' }, limiti = [{ data: oggi, ora: '23:59' }, { data: piu(oggi, 1), ora: '23:59' }];
+    // le prime n, più quelle che servono per averne almeno «resti» con le offerte aperte fino a stasera e altrettante fino a
+    // domani sera: il file si aggiorna una volta al giorno e le liste non devono svuotarsi man mano che i termini passano
     function cheDura(lista, n, resti) {
-      var durano = 0;
+      var durano = limiti.map(function () { return 0; });
       return lista.filter(function (a, i) {
-        var dura = a.dataAsta > domani.data && !Formato.offerteChiuse(a, domani);
-        if (i >= n && (!dura || durano >= resti)) return false;
-        if (dura) durano++;
+        var dura = limiti.map(function (l) { return a.dataAsta > l.data && !Formato.offerteChiuse(a, l); });
+        if (i >= n && !dura.some(function (x, k) { return x && durano[k] < resti; })) return false;
+        dura.forEach(function (x, k) { if (x) durano[k]++; });
         return true;
       });
     }
