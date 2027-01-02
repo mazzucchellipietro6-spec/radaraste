@@ -156,7 +156,27 @@
     return !!(t.ora && adesso.ora && t.ora <= adesso.ora);
   }
 
-  var Formato = { codifica: codifica, decodifica: decodifica, date: date, adessoRoma: adessoRoma, offerteChiuse: offerteChiuse, copertina: copertina, percorsoCopertina: percorsoCopertina, RISORSE: RISORSE };
+  /* Titolo per elenchi e tabelle: toglie le formule legali all'inizio ("Diritto di piena proprietà per la quota di 1/1 di…") e il
+   * comune, che sta già scritto sotto. Una quota parziale, la nuda proprietà e i diritti diversi dalla proprietà piena restano
+   * scritti: cambiano il senso. Il titolo intero resta nella scheda. */
+  var TITOLO_LEGALE = /^(?:(?:dell['’]|sull['’]|l['’]\s?|un['’]|\((?=\s*(?:1\/1|100|1000|quota|piena|intera|per))|\)|,|:|1\/1|100\/100|1000\/1000|100\s*%|(?:diritt[oi]|quota|propriet(?:à|a['’]?)|pien[ao]|inter[ao]|perfetta|esclusiva|pari|all?a?|ad|a|per|della|dello|degli|dei|delle|del|di|in|ragione|relativamente|relativ[ao]|sugli|sulle|sui|sulla|sul|su|la|lo|il|ed|e|una|uno|un)(?=[\s,():]))\s*)+/i;
+  var TITOLO_ALTRI_DIRITTI = /^(?:superfici|nuda|indivis|compropr|usufrutt|enfiteu|uso\b|abitazione vitalizi)/i;
+  function titoloBreve(a) {
+    var t = String(a.titolo || '').trim(), m = t.match(TITOLO_LEGALE);
+    if (m && /propriet|quota/i.test(m[0])) {
+      var resto = t.slice(m[0].length).replace(/^[:\s]+/, ''), tutta = /(?:^|\s|\()(?:1\/1|100\/100|1000\/1000|100\s*%)|\binter[ao]\b/i.test(m[0]);
+      if (/^[a-zà-ù]{3}/i.test(resto) && !TITOLO_ALTRI_DIRITTI.test(resto) && (/quota/i.test(m[0]) ? tutta : tutta || /pien/i.test(m[0]) || !/diritt/i.test(m[0]))) t = resto;
+    }
+    if (a.comune) {
+      var c = String(a.comune).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var senza = t.replace(new RegExp(',?\\s+(?:sit[oaie]|ubicat[oaie]|post[oaie])\\s+(?:in|a|ad|nel|nel comune di|in comune di|nel territorio di)\\s+' + c + '(?:\\s+Capitale)?(?:\\s*\\([A-Z]{2}\\))?(?=[\\s,.;:…)–-]|$)', 'i'), ' ').replace(/\s+([,.;])/g, '$1').replace(/\s{2,}/g, ' ').replace(/[\s,;–-]+$/, '');
+      if (senza.length >= 5) t = senza;
+    }
+    t = t.replace(/^immobile\.\s+(?=[a-z]{5})/i, '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  var Formato = { titoloBreve: titoloBreve, codifica: codifica, decodifica: decodifica, date: date, adessoRoma: adessoRoma, offerteChiuse: offerteChiuse, copertina: copertina, percorsoCopertina: percorsoCopertina, RISORSE: RISORSE };
   if (typeof module !== 'undefined' && module.exports) module.exports = Formato;
   else root.Formato = Formato;
 })(typeof window !== 'undefined' ? window : globalThis);

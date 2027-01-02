@@ -93,6 +93,8 @@
       nuove: { totale: nuove.length, dal: ieri, lista: nuove.slice(0, opz.quanteNuove || 12).map(compatta) },
       inScadenza: { totale: scadenza.length, al: fra7, lista: cheDura(scadenza, opz.quanteScadenza || 12, 8).map(compatta) },
       migliori: { totale: migliori.length, lista: cheDura(diverse, opz.quanteMigliori || 14, 10).map(compatta) },
+      // punteggi da "Buon affare" (55) in su: sono sempre con un valore di mercato affidabile (js/punteggio.js)
+      buoni: { totale: migliori.filter(function (a) { return a.punteggio >= 55; }).length, ottimi: migliori.filter(function (a) { return a.punteggio >= 75; }).length },
       ribassi: { totale: ribassi.length, dal: due, lista: ribassi.slice(0, opz.quantiRibassi || 12).map(compatta) },
       sconto: sconti.length ? { medio: tonda(media(sconti)), campione: sconti.length } : null,
       scontoDalSecondo: scontiDal2.length ? { medio: tonda(media(scontiDal2)), campione: scontiDal2.length } : null,

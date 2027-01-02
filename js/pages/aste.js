@@ -4,9 +4,10 @@
   var T = window.TARIFFE, U = window.UI, S = window.Store, C = window.Calcoli, $ = U.$, $$ = U.$$;
   var K_FILTRI = 'radaraste.filtri';
   // comune: comune esatto (dalla ricerca istantanea); bbox: [sud, ovest, nord, est], zona scelta sulla mappa
-  var VUOTI = { cat: '', testo: '', regione: '', provincia: '', comune: '', tribunale: '', min: '', max: '', dal: '', al: '', stato: '', passate: false, nuove: false, bbox: null, ordina: 'data', voto: '', pulite: false };
+  var VUOTI = { cat: '', testo: '', regione: '', provincia: '', comune: '', tribunale: '', min: '', max: '', dal: '', al: '', stato: '', passate: false, nuove: false, bbox: null, ordina: 'data', voto: '', pulite: '',
+    mqMin: '', mqMax: '', euroMqMax: '', tentativo: '', scontoMin: '', senza: '', luoghi: '', vicino: '' };   // dal voto in poi: js/filtri.js
   var ORDINI = ['data', 'prezzo-asc', 'prezzo-desc', 'punteggio', 'sconto', 'euromq', 'mq', 'valore', 'tentativo', 'rischi'];
-  var K_VISTA = 'radaraste.vista', vista = 'schede', Tab = window.Tabella;
+  var K_VISTA = 'radaraste.vista', vista = 'schede', Tab = window.Tabella, X = window.Filtri;
   var filtri = vuoti();
   var adessoRoma = null, PASSO = 60, mostrate = PASSO, seguite = {}, nChiuse = 0, F = window.Formato;
   var R = window.Ricerche, nuoveDal = R.visitaPrecedente(), ricercaAperta = null;
@@ -37,7 +38,9 @@
     if (f.provincia && !f.regione) f.regione = G.province[f.provincia].regione;
     if (f.regione && G.regioni.indexOf(f.regione) < 0) { f.regione = ''; f.provincia = ''; }
     if (ORDINI.indexOf(f.ordina) < 0) f.ordina = 'data';
-    if (['', '35', '55', '75'].indexOf(f.voto) < 0) f.voto = '';
+    // filtri in più (js/filtri.js); punteggioMin è il nome che usano l'assistente e la mappa
+    if (!f.voto && fx.punteggioMin) f.voto = String(fx.punteggioMin);
+    var extra = X.pulisci(f); X.CHIAVI.forEach(function (k) { f[k] = extra[k]; });
     return f;
   }
   function caricaFiltri() {
@@ -52,7 +55,16 @@
     $('#fTribunale').value = filtri.tribunale; $('#fPrezzoMin').value = filtri.min; $('#fPrezzoMax').value = filtri.max;
     $('#fDal').value = filtri.dal; $('#fAl').value = filtri.al; $('#fStato').value = filtri.stato;
     $('#fPassate').checked = !!filtri.passate; $('#fNuove').checked = !!filtri.nuove; $('#ordina').value = filtri.ordina;
-    $('#fVoto').value = filtri.voto; $('#fPulite').checked = !!filtri.pulite;
+    scelta('#fVoto', filtri.voto, 'Almeno '); $('#fPulite').checked = !!filtri.pulite;
+    $('#fMqMin').value = filtri.mqMin; $('#fMqMax').value = filtri.mqMax;
+    scelta('#fSconto', filtri.scontoMin, 'Almeno ', '%'); scelta('#fTentativo', filtri.tentativo, 'Dalla ', 'ª asta');
+  }
+
+  // un valore arrivato dall'assistente ("voto almeno 60") che non è tra le scelte del menu diventa una scelta in più
+  function scelta(sel, v, prima, dopo) {
+    var e = $(sel);
+    if (v && !e.querySelector('option[value="' + v + '"]')) e.insertAdjacentHTML('beforeend', '<option value="' + U.esc(v) + '">' + prima + U.esc(v) + (dopo || '') + '</option>');
+    e.value = v;
   }
 
   function leggiControlli() {
@@ -60,15 +72,17 @@
     filtri.tribunale = $('#fTribunale').value.trim(); filtri.min = $('#fPrezzoMin').value; filtri.max = $('#fPrezzoMax').value;
     filtri.dal = $('#fDal').value; filtri.al = $('#fAl').value; filtri.stato = $('#fStato').value;
     filtri.passate = $('#fPassate').checked; filtri.nuove = $('#fNuove').checked; filtri.ordina = $('#ordina').value;
-    filtri.voto = $('#fVoto').value; filtri.pulite = $('#fPulite').checked;
+    filtri.voto = $('#fVoto').value; filtri.pulite = $('#fPulite').checked ? '1' : '';
+    filtri.mqMin = $('#fMqMin').value; filtri.mqMax = $('#fMqMax').value; filtri.scontoMin = $('#fSconto').value; filtri.tentativo = $('#fTentativo').value;
   }
 
   var oggi = U.oggi();   // data locale, come quella delle etichette (non UTC)
   function senzaAccenti(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   // filtro per un insieme di filtri qualsiasi (quelli correnti o quelli di una ricerca salvata)
-  function filtro(filtri, dal) {
+  function filtro(filtri, dal, aste) {
     var parole = senzaAccenti(filtri.testo).split(/\s+/).filter(Boolean);
-    return function (a) { return passa(a, filtri, parole, dal); };
+    var inPiu = X.prepara(filtri, aste);
+    return function (a) { return passa(a, filtri, parole, dal) && inPiu(a); };
   }
   function passa(a, filtri, parole, dal) {
     if (filtri.nuove && !R.nuovaDa(a, dal)) return false;
@@ -86,9 +100,6 @@
     if (filtri.dal && !(a.dataAsta >= filtri.dal)) return false;
     if (filtri.al && !(a.dataAsta <= filtri.al)) return false;
     if (filtri.stato && a.stato !== filtri.stato) return false;
-    // voto: solo punteggi con un valore affidabile dal "Buon affare" in su, come gli affari del giorno
-    if (filtri.voto && !(a.punteggio >= +filtri.voto && (filtri.voto === '35' || a.punteggioCompleto !== false))) return false;
-    if (filtri.pulite && !(Array.isArray(a.rischi) && !a.rischi.length)) return false;
     if (!filtri.passate && a.dataAsta && a.dataAsta < oggi) return false;
     if (parole.length) {
       // anche le caratteristiche lette nell'avviso (giardino, box, vista mare...: js/estrai.js), come nel consulente
@@ -139,8 +150,7 @@
     var n = 0;
     ['provincia', 'comune', 'tribunale', 'min', 'max', 'dal', 'al', 'stato'].forEach(function (k) { if (filtri[k]) n++; });
     if (filtri.regione && !filtri.provincia) n++;
-    if (filtri.voto) n++;
-    if (filtri.pulite) n++;
+    n += X.nomi(filtri).length;
     if (filtri.passate) n++;
     if (filtri.nuove) n++;
     if (filtri.bbox) n++;
@@ -158,13 +168,12 @@
     if (filtri.min || filtri.max) chip('Prezzo ' + (filtri.min ? 'da ' + U.eur(filtri.min) + ' ' : '') + (filtri.max ? 'fino a ' + U.eur(filtri.max) : ''), 'min,max');
     if (filtri.dal || filtri.al) chip('Asta ' + (filtri.dal ? 'dal ' + U.dataIt(filtri.dal) + ' ' : '') + (filtri.al ? 'al ' + U.dataIt(filtri.al) : ''), 'dal,al');
     if (filtri.stato) chip(U.STATI[filtri.stato] || filtri.stato, 'stato');
-    if (filtri.voto) chip('Voto almeno ' + filtri.voto, 'voto');
-    if (filtri.pulite) chip('Senza rischi nel testo', 'pulite');
+    X.nomi(filtri).forEach(function (x) { chip(x[0], x[1], /^(euroMqMax|senza|luoghi|vicino)$/.test(x[1])); });
     if (filtri.nuove) chip(R.primaVisita() && nuoveDal === R.visitaPrecedente() ? 'Solo nuove (ultime 24 ore)' : 'Solo nuove', 'nuove');
     if (filtri.passate) chip('Anche concluse', 'passate');
     $('#filtriAttivi').innerHTML = c.join('');
     var n = quantiFiltri(), nf = $('#nFiltri');
-    nf.hidden = !n; nf.textContent = n;
+    nf.hidden = !n; nf.textContent = n; $('#azzera').hidden = !n && !filtri.testo && !filtri.cat;
     $('#apriFiltri').setAttribute('aria-label', 'Filtri' + (n ? ' (' + n + ' attivi)' : ''));
   }
   function testoNuove() {
@@ -214,7 +223,7 @@
     if (!mantieni) mostrate = PASSO;
     seguite = S.idSeguite();
     var tutte = S.aste();
-    var lista = ordina(tutte.filter(filtro(filtri, nuoveDal)));
+    var lista = ordina(tutte.filter(filtro(filtri, nuoveDal, tutte)));
     renderRicerche(tutte);
     $('#conteggio').textContent = lista.length.toLocaleString('it-IT') + ' di ' + tutte.length.toLocaleString('it-IT') + (tutte.length === 1 ? ' asta' : ' aste') +
       (nChiuse ? ' · ' + nChiuse.toLocaleString('it-IT') + ' con offerte già chiuse, in fondo' : '');
@@ -297,7 +306,7 @@
     var l = R.tutte(), box = $('#ricercheSalvate');
     if (!l.length) { box.innerHTML = '<span class="note" style="margin:0">Salva i filtri che usi spesso: vedrai quante aste nuove ci sono ogni volta che torni.</span>'; return; }
     box.innerHTML = l.map(function (r) {
-      var n = tutte.filter(filtro(r.filtri, r.ultimaApertura)).filter(function (a) { return R.nuovaDa(a, r.ultimaApertura); }).length;
+      var n = tutte.filter(filtro(r.filtri, r.ultimaApertura, tutte)).filter(function (a) { return R.nuovaDa(a, r.ultimaApertura); }).length;
       return '<span class="ricerca' + (ricercaAperta === r.id ? ' attiva' : '') + '"><button class="chip" type="button" data-apri="' + r.id + '" aria-pressed="' + (ricercaAperta === r.id) + '">' + U.esc(r.nome) +
         (n ? ' <span class="pill p-good">' + n + ' nuove</span>' : '') + '</button><button class="x" type="button" data-togli="' + r.id + '" aria-label="Elimina la ricerca ' + U.esc(r.nome) + '">×</button></span>';
     }).join('');
@@ -492,7 +501,8 @@
       this.value = '';
     });
     $('#esportaCsv').addEventListener('click', function () {
-      var lista = ordina(S.aste().filter(filtro(filtri, nuoveDal)));
+      var tutte = S.aste();
+      var lista = ordina(tutte.filter(filtro(filtri, nuoveDal, tutte)));
       U.offriFile('radar-aste.csv', U.csvStringify(lista, S.campi.concat(['origine'])), 'text/csv;charset=utf-8');
     });
     $('#esportaJson').addEventListener('click', function () {

@@ -64,8 +64,9 @@
       if (num(a.tentativo) >= 2) r.ribassate++;
       if (a.categoria === 'immobile') { r.immobili++; if (a.stato === 'libero') r.liberi++; }
       if (/residenzial/i.test(a.tipo || '') && euroMq(a)) mq.push(euroMq(a));
-      if (buono(a)) r.buoni++;
-      if (a.dataAsta >= oggi && a.dataAsta <= fra7 && !F.offerteChiuse(a, adesso)) r.settimana++;
+      var aperta = !F.offerteChiuse(a, adesso);
+      if (buono(a) && aperta) r.buoni++;   // come nella home: dove non si può più partecipare non è un affare
+      if (a.dataAsta >= oggi && a.dataAsta <= fra7 && aperta) r.settimana++;
     });
     r.prezzo = mediana(prezzi); r.nPrezzi = prezzi.length;
     r.euroMq = mediana(mq); r.nEuroMq = mq.length;
@@ -100,7 +101,7 @@
     var sconto = a.sconto != null && isFinite(a.sconto);
     var giorni = g ? u.giorniA(g.data) : null;
     return '<tr' + (chiuse ? ' class="chiusa"' : '') + '><td class="c-voto">' + voto + '</td>' +
-      '<th scope="row" class="c-asta"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + id + '">' + u.esc(a.titolo || 'Asta senza titolo') + '</a>' +
+      '<th scope="row" class="c-asta"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + id + '">' + u.esc(F.titoloBreve(a) || 'Asta senza titolo') + '</a>' +
         '<small>' + (opz.nuova ? '<b class="t-nuova">Nuova</b> ' : '') + u.esc(opz.luogo || 'Luogo non indicato') + '</small>' + (breve ? '<small class="t-breve t-dati">' + u.esc(breve) + '</small>' : '') + '</th>' +
       '<td class="c-prezzo">' + (num(a.prezzoBase) > 0 ? u.eur(a.prezzoBase) : manca('Prezzo non indicato: vedi l\'avviso')) + (affidabile(a) && a.sconto >= 0.05 ? '<small class="t-breve">sconto ' + u.pct(a.sconto, 0) + '</small>' : '') + '</td>' +
       '<td class="c-valore' + (a.affidabilita === 'bassa' ? ' incerto' : '') + '">' + (num(a.valore) > 0 ? '<span title="' + (AFFIDABILITA[a.affidabilita] || 'affidabilità non indicata') + '">' + u.eur(a.valore) + '</span>' : manca('Valore di mercato non disponibile')) + '</td>' +

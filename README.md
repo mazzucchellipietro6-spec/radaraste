@@ -15,7 +15,7 @@ Il menu ha sei sezioni, uguali in tutte le pagine (su telefono: barra in basso c
 | Sezione | Pagine | Cosa fa |
 |---|---|---|
 | **Home** | `index.html` | Domanda al consulente, Affari di oggi, le 10 aste migliori, stato degli assistenti, aste nuove e in scadenza, tre passi per chi è nuovo. Legge solo i file piccoli del giorno: si apre subito. |
-| **Aste** | `aste.html`, `scheda.html?id=…` | Elenco con filtri (categoria, testo, luogo, tribunale, prezzo, date, stato, zona della mappa), ricerche salvate; le card hanno in alto la prima foto dell'avviso, quando il Portale ne ha pubblicate. La scheda di ogni asta ha prezzi, date, valore di mercato con forchetta, fonte e affidabilità, costo totale, simulazione dell'offerta, rischi con la frase che li prova, storico dei tentativi, foto, documenti, promemoria in calendario. |
+| **Aste** | `aste.html`, `scheda.html?id=…` | Elenco a schede o in tabella ordinabile (voto, prezzo, valore, sconto, €/m², m², numero d'asta, stato, rischi, data), con i risultati a colpo d'occhio in alto. Filtri: categoria, testo, luogo, tribunale, prezzo, date, stato, metri quadri, sconto, ribassi, voto, senza rischi, zona della mappa; gli stessi filtri valgono per assistente, elenco e mappa (`js/filtri.js`). Ricerche salvate; le card hanno in alto la prima foto dell'avviso, quando il Portale ne ha pubblicate. La scheda di ogni asta ha prezzi, date, valore di mercato con forchetta, fonte e affidabilità, costo totale, simulazione dell'offerta, rischi con la frase che li prova, storico dei tentativi, foto, documenti, promemoria in calendario. |
 | **Mappa** | `mappa.html` | Mappa OpenStreetMap con le aste raggruppate quando sono vicine e colorate per punteggio, sconto (solo valori di affidabilità media o alta) o data dell'asta; da vicino ogni puntino mostra il prezzo base. Ricerca di un luogo (comuni, province, regioni, tribunali), "Vicino a me" o un punto scelto con un cerchio di 5-100 km e le aste ordinate per distanza (la posizione resta nel browser e non entra nei link), filtri per data e sconto minimo, elenco della zona ordinabile collegato ai puntini, link della vista da condividere, schermo intero. Dati per regione, anteprima dell'asta, "Cerca in questa zona", mappa di calore degli sconti. Se lo sfondo è bloccato restano confini e nomi delle regioni. |
 | | `radar3d.html` | **Radar 3D**: colonne alte quanto lo sconto e colorate per punteggio; quando allontani la mappa esagoni colorati per ribasso dal primo prezzo noto o per sconto, a scelta; i 10 migliori affari numerati sulla mappa e un giro guidato che li visita uno alla volta; viaggio nel tempo mese per mese. Sfondo OpenFreeMap con ripiego su OpenStreetMap; sotto 10 immagini al secondo il 3D si ferma. |
 | **Assistenti** | `assistenti.html` | Indice dei cinque assistenti con lo stato di oggi e la spiegazione dei livelli di affidabilità. |
@@ -41,8 +41,10 @@ Ricerca istantanea da ogni pagina (pulsante Cerca, tasto `/` o Ctrl/Cmd+K). Tema
 Per ogni immobile il valore viene, in quest'ordine, da: quotazione OMI della zona riconosciuta dall'indirizzo; stima del perito indicata nell'avviso; quotazione OMI tipica del comune; prezzo della prima asta (che di norma coincide con la stima). La fonte che non è principale serve da controllo.
 
 - **Alta**: due fonti indipendenti concordano entro il 35%.
-- **Media**: una sola fonte diretta (OMI della zona o perizia).
+- **Media**: una sola fonte diretta (OMI della zona o perizia), oppure il prezzo della prima asta quando i prezzi al metro quadro delle case di altre procedure della zona (almeno 8 nel comune o 12 nella provincia) lo confermano.
 - **Bassa**: stima indiretta o fonti molto diverse. Il punteggio resta al massimo 54 ("Da valutare") e gli assistenti non propongono l'asta come affare.
+
+**Ottimo affare** (da 75 in su) solo se una seconda fonte conferma il valore: quotazioni OMI o almeno 8 case di altre procedure nello stesso comune. Senza conferma il punteggio si ferma a 74. Il confronto usa un solo valore per procedura, perché i lotti dello stesso perito non si confermano tra loro. La scheda dice quanto sommano le cinque voci e perché il punteggio scende.
 
 Quando due fonti non concordano si usa sempre il valore più basso: lo sconto non viene mai gonfiato. Regole in `js/punteggio.js`, test in `tests/punteggio.test.js`.
 
@@ -141,6 +143,7 @@ js/                          moduli condivisi dal sito e dagli script (funzioni 
   calcoli.js, punteggio.js, omi.js, estrai.js        costi, valore e punteggio, quotazioni OMI, lettura dei testi
   cacciatore.js, combinazioni.js, stratega.js, consulente.js   logica dei quattro assistenti
   mutuo.js, calendario.js, riepilogo.js, formato.js, dettagli.js, store.js …
+  filtri.js, tabella.js                              filtri comuni a tutte le pagine, elenco in tabella
   ui.js, icone.js, schede.js, cerca.js, agenti.js, affari.js   interfaccia comune
   perizia.js, lettore-perizia.js, pdfjs-carica.mjs   lettore della perizia: regole dei punti critici e lettura del PDF nel browser
 js/pages/*.js                uno script per pagina

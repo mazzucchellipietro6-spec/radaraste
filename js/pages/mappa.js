@@ -185,7 +185,7 @@
     if (f.cat && NOMI_CAT[f.cat]) filtri.cat = f.cat;
     if (+f.max > 0) filtri.max = String(+f.max);
     if (f.stato === 'libero') filtri.libere = true; else if (f.stato) extra.stato = String(f.stato);
-    var pm = +(f.punteggioMin || f.pmin || 0);
+    var pm = +(f.punteggioMin || f.pmin || f.voto || 0);
     if (pm > 0 && pm <= 100) filtri.pmin = pm;
     if (f.soloConPunteggio || f.conPunteggio) filtri.conPunteggio = true;
     if (f.seguite) filtri.seguite = true;
@@ -195,6 +195,7 @@
     if (+f.min > 0) extra.min = String(+f.min);
     if (bboxValido(f.bbox)) extra.bbox = f.bbox.map(Number);
     if (f.nuove) extra.nuove = true;
+    var altri = window.Filtri.pulisci(f); window.Filtri.CHIAVI.forEach(function (k) { if (k !== 'voto' && altri[k]) extra[k] = altri[k]; });   // js/filtri.js
     if (f.ordina) extra.ordina = String(f.ordina);
   }
   function leggiFiltri() {
@@ -226,6 +227,7 @@
     if (filtri.conPunteggio) f.soloConPunteggio = true;
     if (filtri.seguite) f.seguite = true;
     ['testo', 'regione', 'provincia', 'comune', 'tribunale', 'min', 'dal', 'al', 'ordina'].forEach(function (k) { if (extra[k]) f[k] = extra[k]; });
+    window.Filtri.CHIAVI.forEach(function (k) { if (extra[k]) f[k] = extra[k]; });
     // l'elenco non conosce "entro N giorni": diventa la data "al"
     if (filtri.giorni) { var lim = piuGiorni(oggi(), filtri.giorni); if (!f.al || f.al > lim) f.al = lim; }
     // con il cerchio della distanza la zona è il riquadro del cerchio (anche per "Cerca in questa zona")
@@ -304,9 +306,10 @@
     distanze = {};
     parole = senzaAccenti(extra.testo).split(/\s+/).filter(Boolean);
     correnti = []; sulMappa = []; perId = {}; statReg = {}; senzaPos = 0; senzaReg = 0; versione++;
+    var inPiu = window.Filtri.prepara(extra, tutte);
     for (var i = 0; i < tutte.length; i++) {
       var a = tutte[i];
-      if (!passa(a)) continue;
+      if (!passa(a) || !inPiu(a)) continue;
       correnti.push(a); perId[a.id] = a;
       var st = null;
       if (a.regione) st = statReg[a.regione] || (statReg[a.regione] = { n: 0, mappa: 0, somma: 0, campione: 0, migliore: null });
@@ -1289,6 +1292,7 @@
     if (E.al) et.push(['al', 'Asta entro il ' + U.dataIt(E.al)]);
     if (E.stato) et.push(['stato', 'Stato: ' + (U.STATI[E.stato] || E.stato)]);
     if (E.bbox) et.push(['bbox', 'Zona scelta sulla mappa']);
+    window.Filtri.nomi(E).forEach(function (x) { et.push([x[1], x[0]]); });
     var box = $('#mDaElenco');
     box.hidden = !et.length && !E.nuove;
     box.innerHTML = (et.length ? '<p class="m-daelenco-t">Dall\'elenco</p><div class="chips">' + et.map(function (x) {
@@ -1722,7 +1726,7 @@
     $('#mCella').addEventListener('click', function (e) { if (e.target.closest('[data-chiudi-cella]')) chiudiCella(true); });
     $('#mDaElenco').addEventListener('click', function (e) {
       var b = e.target.closest('[data-togli]'); if (!b) return;
-      delete extra[b.getAttribute('data-togli')];
+      b.getAttribute('data-togli').split(',').forEach(function (k) { delete extra[k]; });
       cambiaFiltri();
       fuoco($('#mDaElenco [data-togli]') || $('#mCat .chip[aria-pressed="true"]'));
     });

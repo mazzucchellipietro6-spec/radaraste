@@ -268,6 +268,10 @@
     }
     return '';
   }
+  // prezzo della prima asta diventato affidabile perché le case della zona lo confermano (js/punteggio.js)
+  function affidabilitaDi(v) {
+    return v.zona && v.zona.conferma ? ['p-info', 'Media', 'il prezzo della prima asta è in linea con i prezzi al metro quadro delle altre case all\'asta nella zona'] : AFFIDABILITA[v.affidabilita];
+  }
   function nomeProvincia(s) { var p = window.GEO && window.GEO.province[s]; return p ? p.nome : s; }
   var MANCA = {
     'prezzo base': 'Prezzo base: non indicato nei dati raccolti.',
@@ -331,7 +335,7 @@
 
   var AFFIDABILITA = {
     alta: ['p-good', 'Alta', 'due fonti indipendenti concordano entro il 35%: quotazione OMI della zona e stima del perito (o prezzo della prima asta)'],
-    media: ['p-info', 'Media', 'una fonte diretta (quotazione OMI della zona o stima del perito), oppure il prezzo della prima asta in linea con i prezzi al metro quadro della zona'],
+    media: ['p-info', 'Media', 'una sola fonte diretta: quotazione OMI della zona oppure stima del perito'],
     // anche un bene mobile con la sola stima del perito (js/punteggio.js): il motivo è nei controlli qui sotto
     bassa: ['p-warn', 'Bassa', 'stima indiretta, fonti molto diverse o non confermate (motivo nei controlli qui sotto o in «La zona»): il punteggio resta al massimo "Da valutare"']
   };
@@ -366,7 +370,7 @@
       h = '<div class="sc-vuoto-sez">' + U.icona('grafico') + '<div><p><b>Non ancora disponibile.</b> ' + (imp ? esc(imp) : 'Per stimarlo serve la stima del perito (nell\'avviso o nella perizia) oppure il prezzo base della prima asta. Non lo inventiamo.') + '</p>' +
         '<p class="note">Se lo conosci (per esempio dalla perizia), inseriscilo nel <a href="calcolatore.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + esc(a.id) + '">calcolo completo</a>.</p></div></div>';
     } else {
-      var aff = AFFIDABILITA[v.affidabilita];
+      var aff = affidabilitaDi(v);
       h = '<div class="sc-valore"><b class="sc-grande">' + U.eur(v.centrale) + '</b>' + (v.min !== v.max ? '<span>tra <b class="num">' + U.eur(v.min) + '</b> e <b class="num">' + U.eur(v.max) + '</b></span>' : '') + '</div>' +
         (v.min !== v.max || r.prezzoBase ? forchetta(v, r) : '') +
         '<dl class="kv sc-kv"><div><dt>Da dove viene</dt><dd class="sc-dd-testo">' + esc(v.etichetta || 'Valore stimato') + '</dd></div>' +
@@ -375,7 +379,7 @@
       h += '<div class="sc-controlli"><h3>Controlli di coerenza</h3><ul>' +
         (ctrl.length ? ctrl.map(function (c) { return '<li class="ko">' + U.icona('allerta') + '<span>' + esc(c) + '</span></li>'; }).join('')
           : '<li class="ok">' + U.icona('ok') + '<span>Nessuna incoerenza tra prezzo base, valore e superficie nei dati disponibili.</span></li>') +
-        (v.zona && v.zona.mediana ? '<li class="ok">' + U.icona('mappa') + '<span>Confronto con la zona: mediana di ' + esc(v.zona.livello === 'comune' ? v.zona.nome : 'provincia ' + v.zona.nome) + ' ' + Number(v.zona.mediana).toLocaleString('it-IT') + ' €/m² su ' + v.zona.n + ' procedure (stima del perito o prezzo della prima asta)' + (r.mq ? '; questa: ' + Math.round(v.centrale / r.mq).toLocaleString('it-IT') + ' €/m²' : '') + '.</span></li>' : '') +
+        (v.zona && v.zona.mediana ? '<li class="ok">' + U.icona('mappa') + '<span>Confronto con la zona: mediana di ' + esc(v.zona.livello === 'comune' ? v.zona.nome : 'provincia di ' + nomeProvincia(v.zona.nome)) + ' ' + Number(v.zona.mediana).toLocaleString('it-IT') + ' €/m² su ' + v.zona.n + ' procedure (stima del perito o prezzo della prima asta)' + (r.mq ? '; questa: ' + Math.round(v.centrale / r.mq).toLocaleString('it-IT') + ' €/m²' : '') + '.</span></li>' : '') +
         (v.senzaZona && a.categoria === 'immobile' ? '<li class="info">' + U.icona('mappa') + '<span>Confronto con le perizie della zona non disponibile in questa scheda.</span></li>' : '') +
         '</ul></div>' +
         (a.omiAffMin > 0 && a.omiAffMax >= a.omiAffMin ? '<p class="note">Affitto tipico della zona (OMI) per questa superficie: da <b class="num">' + U.eur(a.omiAffMin) + '</b> a <b class="num">' + U.eur(a.omiAffMax) + '</b> al mese.</p>' : '') +
@@ -802,7 +806,7 @@
       (stato.toccata && stato.offerta && r.prezzoBase ? st('Offerta simulata da te', U.eur(stato.offerta)) : '') + '</section>';
     h += '<section><h2>Valore di mercato</h2>';
     if (v) {
-      var aff = AFFIDABILITA[v.affidabilita];
+      var aff = affidabilitaDi(v);
       h += st('Valore stimato', U.eur(v.centrale)) + (v.min !== v.max ? st('Forchetta', U.eur(v.min) + ' – ' + U.eur(v.max)) : '') +
         '<p class="st-nota"><b>Fonte:</b> ' + esc(v.etichetta || 'valore stimato') + '.</p>' +
         '<p class="st-nota"><b>Affidabilità:</b> ' + (aff ? esc(aff[1].toLowerCase()) + ' – ' + esc(aff[2]) : v.fonte === 'manuale' ? 'non valutata: l\'hai inserito tu' : 'non indicata') + '.</p>' +

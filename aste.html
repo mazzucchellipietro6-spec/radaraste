@@ -68,6 +68,10 @@
           <label>Data asta dal<input type="date" id="fDal"></label>
           <label>Data asta al<input type="date" id="fAl"></label>
           <label>Stato<select id="fStato"><option value="">Tutti</option><option value="libero">Libero</option><option value="occupato">Occupato</option><option value="nd">Non indicato</option></select></label>
+          <label>Metri quadri da<input type="number" id="fMqMin" min="0" step="10" inputmode="numeric"></label>
+          <label>Metri quadri a<input type="number" id="fMqMax" min="0" step="10" inputmode="numeric"></label>
+          <label>Sconto almeno<select id="fSconto"><option value="">Qualsiasi</option><option value="10">10%</option><option value="25">25%</option><option value="40">40%</option></select></label>
+          <label>Ribassi<select id="fTentativo"><option value="">Qualsiasi</option><option value="2">Dalla 2ª asta</option><option value="3">Dalla 3ª asta</option><option value="4">Dalla 4ª asta</option></select></label>
           <label>Voto almeno<select id="fVoto"><option value="">Qualsiasi</option><option value="35">35 – Da valutare</option><option value="55">55 – Buon affare</option><option value="75">75 – Ottimo affare</option></select></label>
           <label class="check" style="align-self:end"><input type="checkbox" id="fPulite"> Senza rischi trovati nel testo</label>
           <label class="check" style="align-self:end"><input type="checkbox" id="fPassate"> Mostra aste concluse</label>
@@ -108,7 +112,7 @@
         <button type="button" data-vista="schede" aria-pressed="true">Schede</button>
         <button type="button" data-vista="tabella" aria-pressed="false">Tabella</button>
       </div>
-      <button class="btn small ghost" type="button" id="azzera">Azzera filtri</button>
+      <button class="btn small ghost" type="button" id="azzera" hidden>Azzera filtri</button>
     </div>
     <div class="sguardo" id="sguardo" role="group" aria-label="I risultati a colpo d'occhio" hidden></div>
     <div class="cards" id="elenco" aria-busy="true">
@@ -183,6 +187,7 @@
 <script src="js/cerca.js"></script>
 <script src="js/ricerche.js"></script>
 <script src="js/riepilogo.js"></script>
+<script src="js/filtri.js"></script>
 <script src="js/schede.js"></script>
 <script src="js/tabella.js"></script>
 <script src="js/confronto.js"></script>

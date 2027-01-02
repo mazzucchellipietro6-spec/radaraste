@@ -40,9 +40,24 @@ test('a colpo d\'occhio: conteggi e mediane solo su chi ha il dato', () => {
   const l = [casa(), casa({ prezzoBase: 30000, stato: 'occupato', punteggio: 40 }), casa({ prezzoBase: 70000, punteggioCompleto: false, tentativo: 1 }),
     casa({ dataAsta: '2027-02-20' }), casa({ termineOfferte: '2027-01-01', dataAsta: '2027-01-04' }), { id: 'z', categoria: 'auto', dataAsta: '2027-01-08' }];
   const r = T.riassunto(l, '2027-01-02', '2027-01-09', adesso);
-  assert.deepEqual([r.n, r.immobili, r.liberi, r.buoni, r.ribassate], [6, 5, 4, 3, 4]);
+  assert.deepEqual([r.n, r.immobili, r.liberi, r.buoni, r.ribassate], [6, 5, 4, 2, 4]);
   assert.equal(r.settimana, 4);   // fuori quella di febbraio e quella con le offerte già chiuse
   assert.equal(r.prezzo, 50000);
   assert.equal(r.nEuroMq, 5);
   assert.equal(r.euroMq, 500);
+});
+
+test('titolo breve: via le formule legali e il comune, mai una quota parziale o un diritto diverso', () => {
+  const t = require('../js/formato.js').titoloBreve;
+  for (const [da, a, comune] of [
+    ['Piena proprietà di appartamento sito in Genova (GE) alla via Prova n. 5', 'Appartamento alla via Prova n. 5', 'Genova'],
+    ['Diritto di piena proprietà per la quota di 1/1 su box auto', 'Box auto'],
+    ['Proprietà per la quota di 1000/1000 relativamente a: box auto al piano interrato', 'Box auto al piano interrato'],
+    ['Villa ubicata a Roma Capitale, via Prova', 'Villa, via Prova', 'Roma'],
+    ['Piena proprietà superficiaria di appartamento', 'Piena proprietà superficiaria di appartamento'],
+    ['Quota di 1/2 di piena proprietà di appartamento', 'Quota di 1/2 di piena proprietà di appartamento'],
+    ['Quota di piena proprietà di terreno', 'Quota di piena proprietà di terreno'],
+    ['Nuda proprietà di appartamento', 'Nuda proprietà di appartamento'],
+    ['Autovettura Prova 1.2', 'Autovettura Prova 1.2']]) assert.equal(t({ titolo: da, comune }), a);
+  assert.equal(t({}), '');
 });

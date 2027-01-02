@@ -38,6 +38,22 @@ Due richieste dell'utente: «Creami un widget che mi dà le aste più importanti
 - **Trovato rifacendo le prove:** su iPad in orizzontale l'avviso sullo sfondo della mappa copriva il pulsante del giro. Corretto e misurato su nove schermi.
 - **Prove:** 571 test verdi, anche con l'orologio avanti di 90 giorni; collaudo delle 28 pagine su computer e telefono, chiaro e scuro, senza errori; Radar provato su iPad, telefono e computer.
 
+### Pomeriggio: «rendi il sito micidiale» e «rendilo pubblico»
+
+Due richieste dell'utente: «Rendi il sito micidiale… che mi riesce a vedere tutto, e fa i punteggi migliori, capisce meglio» e «E rendilo pubblico, cioè aggiornalo, perché io lo vedo ancora arretrato».
+
+- **Pubblicato:** la pull request #6 è stata unita su questa richiesta. Raccolta e pubblicazione n. 87 riuscite alle 10:14 UTC.
+- **Punteggi migliori:**
+  - il prezzo della prima asta vale come stima affidabile solo se lo confermano le case di altre procedure nella zona. I punteggi completi sono passati da 350 a 1.387 (dati locali, 22.977 aste);
+  - «Ottimo affare» solo con una seconda fonte: oggi 11 aste, 355 i buoni affari;
+  - trovato controllando i primi in classifica: 16 lotti della stessa procedura a Roccella Ionica si confermavano a vicenda. Ora conta un solo valore per procedura, mai quella dell'asta stessa;
+  - i punti per i tentativi salgono fino alla terza asta e poi scendono;
+  - nella classifica al massimo un lotto per procedura e due per comune.
+- **Legge meglio gli avvisi:** libero o occupato dal testo quando il Portale non lo dice (circa 310 aste in più; dove lo dicono entrambi concordano 354 volte su 368), quote in percentuale, immobili da finire, più superfici. I titoli negli elenchi perdono le formule legali, mai una quota parziale o la nuda proprietà.
+- **Vedere tutto:** tabella ordinabile nella pagina Aste, risultati a colpo d'occhio, filtri per metri quadri, sconto, ribassi, voto e rischi. Su computer e iPad i filtri si aprono con un pulsante, così le aste si vedono subito.
+- **Assistente:** provate 80 domande scritte come le direbbe una persona. «500 euro al metro quadro» veniva letto come un prezzo di 500 €; «senza abusi», «terza asta», «sconto oltre il 40%», «entro 30 km da» e «a Como o Lecco» erano ignorati. Ora funzionano, con il confronto di due aste e la classifica delle province. Assistente, elenco e mappa danno lo stesso numero di aste (9 ricerche su 9).
+- **Prove:** 592 test verdi, anche con l'orologio avanti di 90 giorni; 28 pagine su computer e telefono, chiaro e scuro, senza errori. Il Revisore non ha riguardato questa parte: oggi aveva già lavorato due volte.
+
 ## 01/01/2027 – Controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 85 del 31/12 è partita alle 12:26 UTC ed è riuscita alle 12:55 UTC. Il Portale rispondeva di nuovo:
