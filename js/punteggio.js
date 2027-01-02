@@ -7,7 +7,7 @@
   var NODE = typeof module !== 'undefined' && module.exports;
   var C = NODE ? require('./calcoli.js') : root.Calcoli;
 
-  // Pesi del punteggio (somma 100). La zona vale poco finché non ci sono dati di mercato (OMI).
+  // Pesi del punteggio (somma 100). Zona: affitto OMI rispetto al costo se c'è, altrimenti costo al metro quadro rispetto alla zona.
   var PESI = { sconto: 40, tentativo: 12, occupazione: 13, rischi: 20, zona: 15 };
   var NEUTRO = { occupazione: 6, rischi: 10, zona: 7, nonImmobile: 8 };
   // punti tolti per ogni rischio trovato nel testo dell'avviso (chiavi di js/estrai.js)
@@ -22,8 +22,24 @@
     // anche una zona riconosciuta con dati incerti (lotto con più unità, box insolito, solo stato "ottimo"): vedi applicaOmi
     'omi-comune': 'Quotazioni OMI usate con cautela (zona non riconosciuta dall\'indirizzo, o dati della zona incerti: vedi «La zona») per la superficie indicata'
   };
+  var CONFERMATO = {
+    'primo-prezzo': 'Prezzo base della prima asta, in linea con i prezzi al metro quadro della zona',
+    'prima-asta': 'Prezzo base della prima asta (questa), in linea con i prezzi al metro quadro della zona'
+  };
   var LIVELLI = ['bassa', 'media', 'alta'];
   var TETTO_INCERTO = 54;   // punteggio massimo quando il valore di mercato ha affidabilità bassa (fascia "Da valutare")
+  // "Ottimo affare" (da 75 in su) solo se una seconda fonte conferma il valore: le quotazioni OMI o i prezzi di almeno 8 case dello
+  // stesso comune. Con la sola stima del perito (o con i soli prezzi della provincia, molto più sparsi) il massimo è 74. Dati del
+  // 2/1/2027: senza questa regola tra i primi 10 c'erano un convento di 13.110 mq, un terreno e dei box, con la sola perizia.
+  var TETTO_SENZA_CONFERMA = 74;
+  // I due tetti non tagliano: sopra la soglia il punteggio si riduce in proporzione (100 diventa il tetto), così tra due aste con lo
+  // stesso limite resta davanti la migliore. Prima della regola 3.943 aste erano tutte ferme a 54 (2/1/2027).
+  var SOGLIA_INCERTO = 35, SOGLIA_SENZA_CONFERMA = 55;
+  function riduci(p, soglia, tetto) { return p <= soglia ? p : Math.round(soglia + (p - soglia) * (tetto - soglia) / (100 - soglia)); }
+  // Tentativi: il punteggio sale fino al 3° e poi scende. Esiti del Portale dal 20/11 al 17/12/2026, immobili residenziali: venduto
+  // il 34% alla prima asta, il 31% alla seconda, il 24% alla terza (sul totale degli esiti pubblicati); dalla quarta gli esiti sono
+  // troppo pochi. Tre o più aste deserte vogliono dire che nessuno l'ha voluto nemmeno a un prezzo più basso: c'è spesso un motivo.
+  var PUNTI_TENTATIVO = { 1: 0, 2: 8, 3: 12, 4: 8 }, PUNTI_TENTATIVO_OLTRE = 4;
   var CONCORDANZA = 1.35;   // due valori concordano se il più alto supera il più basso al massimo del 35%
 
   function num(x) { var n = Number(x); return isFinite(n) ? n : 0; }
@@ -31,29 +47,71 @@
   function residenziale(a) { return a.categoria === 'immobile' && /residenzial/i.test(a.tipo || ''); }
   function mediana(v) { var s = v.slice().sort(function (x, y) { return x - y; }); var m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
 
-  /* Valori €/mq delle perizie per comune e provincia (solo immobili residenziali con stima e mq):
-   * servono a capire se una stima è fuori scala rispetto alla zona. */
-  function indiceZone(aste) {
-    var com = {}, prov = {};
-    aste.forEach(function (a) {
-      if (!residenziale(a) || !(num(a.stima) > 0) || !(num(a.superficieMq) >= 20)) return;
-      var v = a.stima / a.superficieMq;
-      if (v < 50 || v > 30000) return; // valori impossibili: non entrano nel confronto
-      if (a.comune) (com[a.comune + '|' + (a.provincia || '')] = com[a.comune + '|' + (a.provincia || '')] || []).push(v);
-      if (a.provincia) (prov[a.provincia] = prov[a.provincia] || []).push(v);
-    });
-    function riduci(o) { var r = {}; for (var k in o) r[k] = { mediana: Math.round(mediana(o[k])), n: o[k].length }; return r; }
-    return { comune: riduci(com), provincia: riduci(prov) };
+  // quota della proprietà o solo diritto di superficie: il prezzo non è quello dell'intero, quindi niente confronti al metro quadro
+  function parziale(a) { return Array.isArray(a.rischi) && (a.rischi.indexOf('quota') >= 0 || a.rischi.indexOf('superficie') >= 0); }
+  // box, cantine, terreni, uffici, negozi e simili hanno un prezzo al metro quadro diverso dalle abitazioni, anche quando il Portale li chiama «residenziali»
+  var NON_ABITAZIONE = /^\W*(?:lotto\s*\S*\W+)?(?:piena\s+propriet\S*\s+(?:di|del|su)\s+)?(?:un[ao]?\s+)?(?:box|garage|autorimess\w*|post[oi]\s+auto|cantin\w*|soffitt\w*|magazzin\w*|deposit\w*|terren\w*|appezzament\w*|area\b|lastric\w*|uffici\w*|negozi\w*|capannon\w*|laboratori\w*|opifici\w*|(?:local[ei]|fabbricat[oi]|immobil[ei]|unit[\u00e0a])\s+(?:commercial|artigian|industrial|direzional)\w*)/i;
+  /* Prezzo al metro quadro che il perito ha dato, o quasi: la stima dell'avviso oppure il prezzo base della prima asta. Nei dati
+   * del 2/1/2027, su 484 immobili con tutti e due, il prezzo della prima asta supera la stima di oltre il 10% in 4 casi: quasi
+   * sempre è uguale o più basso (nello storico possono mancare le aste più vecchie), quindi non gonfia il confronto. */
+  function alMetro(a) {
+    var mq = num(a.superficieMq), t = num(a.tentativo);
+    if (!residenziale(a) || !(mq >= 30) || parziale(a) || NON_ABITAZIONE.test(a.titolo || '')) return null;
+    var v = (num(a.stima) > 0 ? num(a.stima) : t >= 2 ? num(a.primoPrezzo) : t === 1 ? num(a.prezzoBase) : 0) / mq;
+    return v >= 50 && v <= 30000 ? v : null;   // valori impossibili: non entrano nel confronto
   }
 
+  /* Valori €/mq delle perizie (o delle prime aste) per comune e provincia, solo abitazioni: servono a capire se un valore è in
+   * linea con la zona o fuori scala. Ogni procedura conta una volta sola, con la sua mediana: i lotti della stessa procedura li ha
+   * stimati lo stesso perito e non si confermano a vicenda. Caso reale del 2/1/2027, Roccella Ionica: 16 appartamenti della stessa
+   * procedura a circa 270 €/mq, con la regola di prima 8 diventavano "Ottimo affare" confermandosi tra loro. */
+  var senzaProcedura = 0;
+  function procedura(a) { return a.rge ? (a.tribunale || '') + '|' + a.rge : a.id != null ? 'id|' + a.id : 'n|' + (++senzaProcedura); }
+  function indiceZone(aste) {
+    var com = {}, prov = {};
+    function metti(o, k, p, v) { var z = o[k] = o[k] || {}; (z[p] = z[p] || []).push(v); }
+    aste.forEach(function (a) {
+      var v = alMetro(a);
+      if (v == null) return;
+      var p = procedura(a);
+      if (a.comune) metti(com, a.comune + '|' + (a.provincia || ''), p, v);
+      if (a.provincia) metti(prov, a.provincia, p, v);
+    });
+    function perZona(o) {
+      var r = {};
+      for (var k in o) {
+        var per = {}, v = [];
+        for (var p in o[k]) { per[p] = mediana(o[k][p]); v.push(per[p]); }
+        r[k] = { mediana: Math.round(mediana(v)), n: v.length, procedure: per };
+      }
+      return r;
+    }
+    return { comune: perZona(com), provincia: perZona(prov) };
+  }
+
+  // confronto con le altre procedure della zona: quella dell'asta stessa non conta (non può confermare sé stessa)
+  function altri(z, a) {
+    if (!z) return null;
+    var mia = procedura(a);
+    if (!z.procedure || !(mia in z.procedure)) return { mediana: z.mediana, n: z.n };
+    var resto = [];
+    for (var p in z.procedure) if (p !== mia) resto.push(z.procedure[p]);
+    return { mediana: resto.length ? Math.round(mediana(resto)) : 0, n: resto.length };
+  }
   function zonaDi(a, zone) {
     if (!zone) return null;
-    var c = zone.comune[a.comune + '|' + (a.provincia || '')];
+    var c = altri(zone.comune[a.comune + '|' + (a.provincia || '')], a);
     if (c && c.n >= 5) return { livello: 'comune', nome: a.comune, mediana: c.mediana, n: c.n };
-    var p = zone.provincia[a.provincia];
+    var p = altri(zone.provincia[a.provincia], a);
     if (p && p.n >= 5) return { livello: 'provincia', nome: a.provincia, mediana: p.mediana, n: p.n };
     return null;
   }
+  // una seconda fonte conferma il valore: affidabilità alta, oppure prezzi dello stesso comune (mai troppo sotto il valore)
+  function confermato(a, v) {
+    return v.affidabilita === 'alta' || (alMetro(a) != null && !!v.zona && v.zona.livello === 'comune' && zonaSolida(v.zona) && v.zona.rapporto >= 0.4 && v.zona.rapporto <= 1.3);
+  }
+  // abbastanza immobili per fidarsi della mediana: nella provincia i prezzi sono più sparsi, quindi ne servono di più
+  function zonaSolida(z) { return !!z && z.mediana > 0 && z.n >= (z.livello === 'comune' ? 8 : 12); }
 
   /* Valore di mercato con forchetta, fonte e affidabilità. null se non stimabile. */
   function valoreOmi(a) {
@@ -177,6 +235,8 @@
         'l\'offerta minima a essere sbagliata (di solito manca la virgola dei centesimi). Costo e sconto sono calcolati sul prezzo base; verifica l\'offerta minima nell\'avviso.');
     }
     if (!(Math.round(centrale) >= 1)) return null;   // prezzo base di pochi centesimi: nessun valore sensato (mai "valore 0 €")
+    // il solo motivo dell'affidabilità bassa è la fonte indiretta (prezzo della prima asta): la zona può confermarlo
+    var confermabile = (fonte === 'primo-prezzo' || fonte === 'prima-asta') && aff === 'bassa' && !controlli.length, conferma = null;
     var zona = null;
     if (a.categoria === 'immobile') {
       var mq = num(a.superficieMq);
@@ -189,7 +249,12 @@
           if (r < 0.4 || r > 2.5) {
             aff = 'bassa';
             controlli.push('Il valore al metro quadro (' + Math.round(centrale / mq) + ' €/mq) è fuori scala rispetto alle perizie della zona (mediana ' + zona.mediana + ' €/mq su ' + zona.n + ').');
-          } else if (fonte === 'perizia' && aff === 'media' && !omi && zona.n >= 10 && Math.abs(r - 1) < 0.35) aff = 'alta';
+          } else if (fonte === 'perizia' && aff === 'media' && !omi && zona.livello === 'comune' && zona.n >= 10 && Math.abs(r - 1) < 0.35) aff = 'alta';
+          // prezzo della prima asta in linea con la zona: affidabilità media. Il rischio è solo un valore troppo alto (sconto
+          // gonfiato), quindi il limite che conta è quello sopra: +30% sulla mediana del comune, +15% su quella della provincia
+          else if (confermabile && zonaSolida(zona) && Array.isArray(a.rischi) && alMetro(a) != null && r <= (zona.livello === 'comune' ? 1.3 : 1.15)) {
+            aff = 'media'; conferma = zona.livello; zona.conferma = true;
+          }
         }
       }
     }
@@ -215,8 +280,8 @@
         '), che per auto e moto non sempre è una perizia (per esempio una ricerca su un sito di annunci) e invecchia in fretta. Per prudenza il punteggio resta al massimo ' +
         TETTO_INCERTO + ' ("Da valutare").');
     }
-    return { centrale: Math.round(centrale), min: Math.round(min != null ? min : centrale * (1 - f)), max: Math.round(max != null ? max : centrale * (1 + f)),
-      fonte: fonte, etichetta: etichettaValore(fonte, a.categoria), affidabilita: aff, controlli: controlli, zona: zona };
+    return { conferma: conferma || undefined, centrale: Math.round(centrale), min: Math.round(min != null ? min : centrale * (1 - f)), max: Math.round(max != null ? max : centrale * (1 + f)),
+      fonte: fonte, etichetta: conferma ? CONFERMATO[fonte] : etichettaValore(fonte, a.categoria), affidabilita: aff, controlli: controlli, zona: zona };
   }
 
   /* Tentativo minimo dedotto dai prezzi, come stima dichiarata: quando nell'indice del Portale mancano aste intermedie il
@@ -292,7 +357,7 @@
     parti.sconto = Math.max(0, Math.min(1, out.sconto / 0.5)) * PESI.sconto;
     var t = num(a.tentativo);
     if (!t) out.mancanti.push('numero del tentativo');
-    parti.tentativo = t >= 4 ? 12 : ({ 2: 5, 3: 9 }[t] || 0);
+    parti.tentativo = t > 4 ? PUNTI_TENTATIVO_OLTRE : PUNTI_TENTATIVO[t] || 0;
     if (a.categoria === 'immobile') {
       parti.occupazione = a.stato === 'libero' ? PESI.occupazione : a.stato === 'occupato' ? 0 : NEUTRO.occupazione;
       if (a.stato !== 'libero' && a.stato !== 'occupato') out.mancanti.push('stato di occupazione');
@@ -306,12 +371,22 @@
       out.affitto = { min: num(a.omiAffMin), max: num(a.omiAffMax) };
       out.rendimento = Math.round(((num(a.omiAffMin) + num(a.omiAffMax)) / 2) * 12 / out.costoTotale * 1000) / 1000;
       parti.zona = out.rendimento >= 0.08 ? 15 : out.rendimento >= 0.06 ? 12 : out.rendimento >= 0.045 ? 9 : out.rendimento >= 0.03 ? 5 : 2;
+    } else if (zonaSolida(v.zona) && num(a.superficieMq) > 0 && !parziale(a) && v.zona.rapporto >= 0.4 && v.zona.rapporto <= 2.5) {
+      // senza l'affitto: quanto costa in tutto al metro quadro rispetto alla mediana della zona. Con la sola provincia la scala è più
+      // stretta, perché i prezzi cambiano molto da un comune all'altro
+      v.zona.costoMq = Math.round(out.costoTotale / num(a.superficieMq));
+      var q = v.zona.costoMq / v.zona.mediana;
+      parti.zona = (v.zona.livello === 'comune' ? [15, 12, 9, 5, 2] : [11, 9, 7, 6, 4])[q <= 0.5 ? 0 : q <= 0.65 ? 1 : q <= 0.8 ? 2 : q <= 1 ? 3 : 4];
     } else { parti.zona = NEUTRO.zona; out.mancanti.push('affitto della zona (quotazione OMI di locazione non disponibile)'); }
     for (var k in parti) parti[k] = Math.round(parti[k] * 10) / 10;
     out.parti = parti;
     out.punteggio = Math.round(parti.sconto + parti.tentativo + parti.occupazione + parti.rischi + parti.zona);
     // con un valore di mercato poco affidabile non si può dire "buon affare": il punteggio resta nella fascia "Da valutare"
-    if (v.affidabilita === 'bassa' && out.punteggio > TETTO_INCERTO) { out.punteggio = TETTO_INCERTO; out.limitato = true; }
+    // e senza una seconda fonte non si dice "ottimo affare": resta nella fascia "Buon affare"
+    var pieno = out.punteggio;
+    if (v.affidabilita === 'bassa') { out.punteggio = riduci(pieno, SOGLIA_INCERTO, TETTO_INCERTO); if (pieno > SOGLIA_INCERTO) out.limitato = true; }
+    else if (!confermato(a, v)) out.punteggio = riduci(pieno, SOGLIA_SENZA_CONFERMA, TETTO_SENZA_CONFERMA);
+    if (out.punteggio < pieno) out.ridottoDa = pieno;
     out.completo = v.affidabilita !== 'bassa' && Array.isArray(a.rischi) && !!t;
     return out;
   }
@@ -333,7 +408,7 @@
     return { chiave: 'basso', etichetta: 'Poco interessante' };
   }
 
-  var Punteggio = { PESI: PESI, PENALITA: PENALITA, IPOTESI: IPOTESI, TETTO_INCERTO: TETTO_INCERTO, indiceZone: indiceZone, valore: valore, valuta: valuta, compatto: compatto, fascia: fascia,
+  var Punteggio = { PESI: PESI, PENALITA: PENALITA, IPOTESI: IPOTESI, TETTO_INCERTO: TETTO_INCERTO, TETTO_SENZA_CONFERMA: TETTO_SENZA_CONFERMA, indiceZone: indiceZone, valore: valore, valuta: valuta, compatto: compatto, fascia: fascia,
     tentativoMinimo: tentativoMinimo, importiIncoerenti: importiIncoerenti, scartoPrimaAsta: scartoPrimaAsta, asteDeserteVeicolo: asteDeserteVeicolo, etichettaValore: etichettaValore, SENZA_VALORE: SENZA_VALORE };
   if (NODE) module.exports = Punteggio;
   else root.Punteggio = Punteggio;

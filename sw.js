@@ -13,7 +13,7 @@ var STRUTTURA = [
   'assets/vendor/leaflet/leaflet.js', 'assets/vendor/leaflet/leaflet.css', 'assets/vendor/supercluster/supercluster.min.js',
   'config/tariffe.js', 'config/fonti.js', 'config/consulente.js', 'config/abbonamenti.js', 'data/geo.js', 'data/italia.js',
   'js/ui.js', 'js/store.js', 'js/formato.js', 'js/calcoli.js', 'js/parser.js', 'js/estrai.js', 'js/punteggio.js', 'js/dettagli.js',
-  'js/icone.js', 'js/schede.js', 'js/confronto.js', 'js/asta.js', 'js/ricerche.js', 'js/riepilogo.js', 'js/cerca.js',
+  'js/icone.js', 'js/schede.js', 'js/tabella.js', 'js/confronto.js', 'js/asta.js', 'js/ricerche.js', 'js/riepilogo.js', 'js/cerca.js',
   'js/agenti.js', 'js/cacciatore.js', 'js/affari.js', 'js/combinazioni.js', 'js/consulente.js', 'js/stratega.js', 'js/mutuo.js', 'js/calendario.js',
   'js/omi.js', 'js/scheda-dati.js', 'js/calore.js', 'js/radar3d-dati.js', 'js/piani.js', 'js/account.js',
   'js/perizia.js', 'js/lettore-perizia.js', 'js/pdfjs-carica.mjs',

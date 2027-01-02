@@ -387,7 +387,7 @@ test('zona: OMI con codice, fascia spiegata, prezzi, affitto, superficie, NTN co
   assert.match(z.spiegazioni.omi, /Agenzia delle Entrate/);
   // nessuna perizia della zona nei dati: lo si dice
   assert.equal(z.perizie, null);
-  assert.deepEqual(z.mancanti, ['Confronto con le perizie della zona: non disponibile (servono almeno 5 perizie con stima e superficie nello stesso comune o provincia).']);
+  assert.deepEqual(z.mancanti, ['Confronto con le case della zona: non disponibile (servono almeno 5 procedure con valore e superficie nello stesso comune o provincia).']);
   // collegamento alla mappa con il filtro del comune (js/pages/mappa.js legge ?filtri=)
   assert.deepEqual(z.mappa, { comune: 'Scansano', provincia: 'GR' });
   // ogni fascia OMI ha la sua spiegazione
@@ -425,10 +425,10 @@ test('zona: mediana delle perizie della zona (campo zona del punteggio, js/punte
   const a = { ...AVIGLIANO, valore: 112000, superficieMq: 160, zona: { livello: 'comune', nome: 'Avigliano', mediana: 640, n: 6, rapporto: 1.09 } };
   const z = SD.zona(a);
   assert.deepEqual({ livello: z.perizie.livello, mediana: z.perizie.mediana, n: z.perizie.n, questa: z.perizie.questa }, { livello: 'comune', mediana: 640, n: 6, questa: 700 });
-  assert.equal(z.perizie.testo, 'Mediana delle stime dei periti per le abitazioni all\'asta nel comune di Avigliano: 640' + NBSP + '€/m² su 6 perizie; questa asta: 700' + NBSP + '€/m² (1,09 volte la mediana).');
-  assert.ok(!z.mancanti.some((m) => /perizie della zona/.test(m)));
+  assert.equal(z.perizie.testo, 'Mediana delle stime dei periti (o dei prezzi della prima asta) per le abitazioni all\'asta nel comune di Avigliano: 640' + NBSP + '€/m² su 6 procedure; questa asta: 700' + NBSP + '€/m² (1,09 volte la mediana).');
+  assert.ok(!z.mancanti.some((m) => /case della zona/.test(m)));
   const p = SD.zona({ ...a, zona: { livello: 'provincia', nome: 'PZ', mediana: 600, n: 12, rapporto: null } });
-  assert.match(p.perizie.testo, /nella provincia di PZ: 600 €\/m² su 12 perizie; questa asta: 700 €\/m²\.$/);
+  assert.match(p.perizie.testo, /nella provincia di PZ: 600 €\/m² su 12 procedure; questa asta: 700 €\/m²\.$/);
 });
 
 /* ---------- probabilità ---------- */

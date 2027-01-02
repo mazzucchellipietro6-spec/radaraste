@@ -238,11 +238,11 @@
       testo: function (ctx) {
         var P = modulo('Punteggio'), W = P ? P.PESI : null, ob = ctx && ctx.T && ctx.T.giudizio ? ctx.T.giudizio.scontoObiettivo : null;
         return 'Sono stime del sito, fatte con regole fisse sui dati dell\'avviso. Il valore di mercato viene dalla stima del perito, dal prezzo della prima asta o dalle quotazioni OMI dell\'Agenzia delle Entrate; ' +
-          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta, bassa con una stima indiretta, con fonti molto diverse o con una sola fonte non confermata. ' +
+          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta o con il prezzo della prima asta confermato dai prezzi al metro quadro della zona, bassa con una stima indiretta, con fonti molto diverse o con una sola fonte non confermata. ' +
           'Lo sconto reale confronta il valore di mercato con il costo totale al prezzo base, imposte e spese comprese' +
             (ob != null ? '; l\'offerta massima consigliata è la più alta con cui il costo totale resta almeno il ' + pct(ob) + ' sotto il valore di mercato più prudente. ' : '. ') +
-          (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per l\'affitto della zona (quotazioni OMI), ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi; ' +
-            'con un valore di mercato poco affidabile resta al massimo ' + P.TETTO_INCERTO + '. ' : '') +
+          (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per il prezzo rispetto alla zona (costo al metro quadro o affitto OMI), ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi (i punti salgono fino alla terza asta e poi scendono: se nessuno compra, spesso c\'è un motivo); ' +
+            'con un valore di mercato poco affidabile resta al massimo ' + P.TETTO_INCERTO + ', e senza una seconda fonte che confermi il valore al massimo ' + P.TETTO_SENZA_CONFERMA + ' (mai «Ottimo affare»). ' : '') +
           'Dalla scheda di ogni asta vedi come è stato calcolato.';
       },
       fonti: [{ nome: 'Metodo di Radar Aste Italia: valore, sconto e punteggio (js/punteggio.js), imposte con fonte e data (pagina Tariffe e tasse)' }] }
@@ -1587,7 +1587,7 @@
       (num(a.tentativo) === 1 ? 'nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà' : 'la prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base pari alla metà') + ' della stima del perito o meno. Di solito l\'avviso o l\'ordinanza del giudice spiegano perché (costi di bonifica o di demolizione a carico di chi compra, solo una quota della proprietà, una procedura vecchia): leggili prima di fidarti dello sconto' :
       P.asteDeserteVeicolo && P.asteDeserteVeicolo(a) ? 'ci sono state ' + P.asteDeserteVeicolo(a) + ' aste andate deserte, quindi il mercato non ha confermato la stima indicata nell\'avviso, che per auto e moto non sempre è una perizia e invecchia in fretta' :
       'fonte indiretta o fonti in disaccordo') + ', per prudenza il punteggio resta al massimo ' + P.TETTO_INCERTO + '.';
-    else if (haValore && a.affidabilita === 'media') perche += ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
+    else if (haValore && a.affidabilita === 'media') perche += a.fonteValore === 'primo-prezzo' || a.fonteValore === 'prima-asta' ? ' Affidabilità media: è in linea con i prezzi al metro quadro di altre case della zona all\'asta.' : ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
     else if (haValore && a.affidabilita === 'alta') perche += ' Affidabilità alta: due fonti indipendenti concordano.';
     b.push(blocco('conti', { titolo: 'I numeri dell\'asta', righe: righe, totale: tot, affidabilita: haValore ? a.affidabilita || 'bassa' : 'bassa',
       perche: haValore ? perche : 'Senza valore di mercato non si possono stimare costo totale, sconto e offerta massima.', ipotesi: haValore ? ipotesi : [] }));

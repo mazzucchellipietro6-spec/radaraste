@@ -538,9 +538,19 @@ dialog .dbody { padding: 18px; display: grid; gap: 14px; }
 .solo-foglio { display: none !important; }
 .velo { position: fixed; inset: 0; z-index: 1240; background: rgba(4, 8, 18, .45); opacity: 0; visibility: hidden; transition: opacity var(--dur-2) var(--ease), visibility 0s linear var(--dur-3); }
 .velo[data-aperto] { opacity: 1; visibility: visible; transition-delay: 0s; }
+/* su computer e iPad i filtri stanno chiusi dietro il pulsante: i risultati si vedono subito, senza scorrere */
 @media (min-width: 900px) {
-  .filtri-btn, .solo-tel { display: none !important; }
   .filtri-pannello .testa-foglio { display: none; }
+  .filtri:not(.aperti) .filtri-pannello { display: none; }
+  .filtri.aperti .solo-tel { display: none !important; }
+  .filtri { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .filtri #filtriAttivi, .filtri .filtri-pannello { grid-column: 1 / -1; }
+  .elenco-pagina { gap: 16px; }
+  .elenco-pagina .page-head { margin-bottom: 0; }
+  .elenco-pagina .page-head h1 { font-size: 34px; }
+  .elenco-pagina .page-head .sub { display: none; }
+  .elenco-pagina .info-raccolta { max-width: none; }
+  .elenco-pagina .toolbar { margin-top: 0; }
 }
 @media (max-width: 899px) {
   .elenco-pagina { gap: 14px; }
@@ -695,3 +705,86 @@ body.con-confronto { padding-bottom: 84px; }
 .piede-servizio a { color: var(--muted); text-decoration: none; }
 .piede-servizio a:hover { color: var(--accent); text-decoration: underline; }
 @media (max-width: 899px), (pointer: coarse) { .piede-servizio a { min-height: 40px; display: inline-flex; align-items: center; } }
+
+/* ---------- elenco aste: a colpo d'occhio e tabella (js/tabella.js) ---------- */
+.elenco-pagina > *, .elenco-pagina section > * { min-width: 0; }
+.vista { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-ctrl); overflow: hidden; }
+.vista button { font: inherit; font-size: 14px; font-weight: 550; padding: 7px 14px; min-height: 38px; border: 0; background: var(--surface); color: var(--muted); cursor: pointer; }
+.vista button + button { border-left: 1px solid var(--line-2); }
+.vista button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.vista button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.vista button[aria-pressed="true"]:focus-visible { outline-color: var(--accent-ink); }
+.sguardo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; margin: 0 0 16px; border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); overflow: hidden; }
+.sguardo > * { display: grid; gap: 1px; align-content: start; padding: 12px 16px; text-align: left; font: inherit; color: inherit; background: none; border: 0; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+.sguardo b { font-size: 21px; font-weight: 650; line-height: 1.25; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.sguardo b small { font-size: 13px; font-weight: 550; }
+.sguardo span { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.sguardo button { cursor: pointer; }
+.sguardo button b { color: var(--accent); }
+.sguardo button span { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.sguardo button[aria-pressed="true"] { background: var(--accent-soft); }
+.sguardo button[aria-pressed="true"] span { color: var(--accent); }
+.sguardo button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--r-3); }
+@media (hover: hover) { .sguardo button:hover { background: var(--surface-2); } }
+
+.elenco-tabella { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.tab-box { border: 1px solid var(--line); border-radius: var(--r-3); background: var(--surface); }
+.tab-aste { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.tab-aste th { text-transform: none; letter-spacing: 0; }
+.tab-aste thead th { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--surface-2); border-bottom: 1px solid var(--line-2); padding: 0 8px; text-align: right; font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; height: 42px; }
+.tab-aste thead th:first-child { border-top-left-radius: var(--r-3); }
+.tab-aste thead th:last-child { border-top-right-radius: var(--r-3); }
+.tab-aste thead button { font: inherit; color: inherit; background: none; border: 0; padding: 0 2px; margin: 0 -2px; min-height: 42px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; }
+.tab-aste thead [aria-sort] { color: var(--accent); }
+.t-freccia { display: inline-block; min-width: 9px; }
+.tab-aste thead button:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-1); }
+.tab-aste tbody td, .tab-aste tbody th { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: middle; font-weight: 400; }
+.tab-aste tbody tr:last-child > * { border-bottom: 0; }
+.tab-aste tbody tr { cursor: pointer; }
+@media (hover: hover) { .tab-aste tbody tr:hover { background: var(--surface-2); } }
+.tab-aste .c-asta, .tab-aste .c-stato, .tab-aste .c-rischi { text-align: left; }
+.tab-aste .c-voto { width: 58px; text-align: center; padding-left: 12px; }
+.tab-aste tbody .c-asta { min-width: 200px; background: none; color: inherit; font-size: 14px; }
+.tab-aste .c-asta a { color: var(--fg); font-weight: 600; text-decoration: none; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+@media (hover: hover) { .tab-aste tbody tr:hover .c-asta a { color: var(--accent); } }
+.tab-aste small { display: block; font-size: 12.5px; color: var(--muted); }
+.tab-aste .t-breve { display: none; }
+.tab-aste .t-nuova { color: var(--signal-ink); font-weight: 650; }
+.tab-aste .c-prezzo { font-weight: 650; white-space: nowrap; }
+.tab-aste .c-valore, .tab-aste .c-euromq, .tab-aste .c-mq, .tab-aste .c-data, .tab-aste .c-sconto { white-space: nowrap; }
+.tab-aste .c-data small.presto { color: var(--warn); font-weight: 600; }
+.tab-aste .c-segui { width: 52px; padding-right: 10px; }
+.tab-aste .incerto { color: var(--muted); font-style: italic; }
+.t-voto { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 28px; padding: 0 6px; border-radius: var(--r-1); font-size: 15px; font-weight: 700; background: var(--surface-3); color: var(--fg-2); }
+.t-voto.ottimo { background: var(--good); color: var(--surface); }
+.t-voto.buono { background: var(--good-bg); color: var(--good); }
+.t-voto.medio { background: var(--warn-bg); color: var(--warn); }
+.t-voto.basso { background: var(--surface-3); color: var(--muted); }
+.t-voto.parziale { background: none; box-shadow: inset 0 0 0 1px var(--line-2); font-weight: 550; }
+.t-voto.nd { background: none; color: var(--faint); font-weight: 500; }
+.t-sconto { font-weight: 650; }
+.t-sconto.forte, .t-ok { color: var(--good); }
+.t-sconto.poco { color: var(--muted); font-weight: 500; }
+.t-rischio { color: var(--warn); }
+.t-nd { color: var(--faint); }
+.tab-aste tr.chiusa > * { opacity: .6; }
+/* iPad in verticale e finestre strette: le colonne meno importanti passano nella riga breve sotto il titolo */
+@media (max-width: 1060px) {
+  .tab-aste .c-euromq, .tab-aste .c-mq, .tab-aste .c-tentativo, .tab-aste .c-stato, .tab-aste .c-rischi { display: none; }
+  .tab-aste .t-dati { display: block; color: var(--fg-2); }
+  .sguardo { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .sguardo > * { padding: 10px 12px; }
+  .sguardo span { font-size: 12.5px; }
+}
+@media (max-width: 640px) {
+  .tab-aste .c-valore, .tab-aste .c-sconto, .tab-aste .c-data, .tab-aste .c-segui { display: none; }
+  .tab-aste .c-prezzo .t-breve { display: block; color: var(--good); }
+  .tab-aste thead th, .tab-aste tbody td, .tab-aste tbody th { padding-left: 6px; padding-right: 6px; }
+  .tab-aste .c-voto { width: 50px; padding-left: 8px; }
+  .tab-aste .c-prezzo { padding-right: 12px; }
+  .tab-aste tbody .c-asta { min-width: 0; }
+  .sguardo { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sguardo::-webkit-scrollbar { display: none; }
+  .sguardo > * { flex: none; max-width: 170px; }
+  .vista button { min-height: 44px; }
+}

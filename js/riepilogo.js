@@ -52,6 +52,15 @@
     var scadenza = aperte.filter(function (a) { return a.dataAsta <= fra7; })
       .sort(function (x, y) { return x.dataAsta.localeCompare(y.dataAsta) || (x.ora || '').localeCompare(y.ora || ''); });
     var migliori = aperte.filter(function (a) { return a.punteggio != null && a.punteggioCompleto; }).sort(perPunteggio);
+    // nell'elenco delle migliori al massimo un lotto per procedura e due per comune (come gli affari del giorno): dieci
+    // appartamenti dello stesso palazzo non sono dieci occasioni diverse. Il totale le conta tutte.
+    var perProc = {}, perCom = {};
+    var diverse = migliori.filter(function (a) {
+      var p = a.rge ? (a.tribunale || '') + '|' + a.rge : 'id|' + a.id, c = a.comune ? a.comune + '|' + (a.provincia || '') : 'id|' + a.id;
+      if (perProc[p] || perCom[c] >= 2) return false;
+      perProc[p] = 1; perCom[c] = (perCom[c] || 0) + 1;
+      return true;
+    });
     // ribassi recenti: prezzo base sceso da un giorno all'altro, o nuovo tentativo (2° o successivo) pubblicato da poco
     var ribassi = attive.filter(function (a) {
       return (a.dataRibasso && a.dataRibasso >= due) || (a.tentativo >= 2 && a.pubblicata && a.pubblicata >= due);
@@ -83,7 +92,7 @@
       valoreTotale: Math.round(valoreTotale),
       nuove: { totale: nuove.length, dal: ieri, lista: nuove.slice(0, opz.quanteNuove || 12).map(compatta) },
       inScadenza: { totale: scadenza.length, al: fra7, lista: cheDura(scadenza, opz.quanteScadenza || 12, 8).map(compatta) },
-      migliori: { totale: migliori.length, lista: cheDura(migliori, opz.quanteMigliori || 14, 10).map(compatta) },
+      migliori: { totale: migliori.length, lista: cheDura(diverse, opz.quanteMigliori || 14, 10).map(compatta) },
       ribassi: { totale: ribassi.length, dal: due, lista: ribassi.slice(0, opz.quantiRibassi || 12).map(compatta) },
       sconto: sconti.length ? { medio: tonda(media(sconti)), campione: sconti.length } : null,
       scontoDalSecondo: scontiDal2.length ? { medio: tonda(media(scontiDal2)), campione: scontiDal2.length } : null,

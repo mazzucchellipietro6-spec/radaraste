@@ -127,7 +127,7 @@
       var seguite = S.idSeguite();
       $('#migliori').innerHTML = '<ol class="classifica">' + migliori.map(function (a, i) { a.origine = 'raccolta'; return window.Schede.riga(a, { posto: i + 1, seguita: !!seguite[a.id] }); }).join('') + '</ol>';
       if (migliori.length > 1) $('#h-migliori').textContent = 'Le ' + migliori.length + ' aste migliori';
-      $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile.';
+      $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile. Al massimo una per procedura e due per comune.';
       var f = JSON.stringify({ ordina: 'punteggio' });
       $('#linkMigliori').href = 'aste.html?filtri=' + encodeURIComponent(f);
       $('#linkMigliori').setAttribute('data-passa', 'filtri:' + f);

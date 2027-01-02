@@ -4,10 +4,11 @@
   var T = window.TARIFFE, U = window.UI, S = window.Store, C = window.Calcoli, $ = U.$, $$ = U.$$;
   var K_FILTRI = 'radaraste.filtri';
   // comune: comune esatto (dalla ricerca istantanea); bbox: [sud, ovest, nord, est], zona scelta sulla mappa
-  var VUOTI = { cat: '', testo: '', regione: '', provincia: '', comune: '', tribunale: '', min: '', max: '', dal: '', al: '', stato: '', passate: false, nuove: false, bbox: null, ordina: 'data' };
-  var ORDINI = ['data', 'prezzo-asc', 'prezzo-desc', 'punteggio', 'sconto'];
+  var VUOTI = { cat: '', testo: '', regione: '', provincia: '', comune: '', tribunale: '', min: '', max: '', dal: '', al: '', stato: '', passate: false, nuove: false, bbox: null, ordina: 'data', voto: '', pulite: false };
+  var ORDINI = ['data', 'prezzo-asc', 'prezzo-desc', 'punteggio', 'sconto', 'euromq', 'mq', 'valore', 'tentativo', 'rischi'];
+  var K_VISTA = 'radaraste.vista', vista = 'schede', Tab = window.Tabella;
   var filtri = vuoti();
-  var PASSO = 60, mostrate = PASSO, seguite = {}, nChiuse = 0, F = window.Formato;
+  var adessoRoma = null, PASSO = 60, mostrate = PASSO, seguite = {}, nChiuse = 0, F = window.Formato;
   var R = window.Ricerche, nuoveDal = R.visitaPrecedente(), ricercaAperta = null;
 
   /* ---------- Filtri ---------- */
@@ -36,6 +37,7 @@
     if (f.provincia && !f.regione) f.regione = G.province[f.provincia].regione;
     if (f.regione && G.regioni.indexOf(f.regione) < 0) { f.regione = ''; f.provincia = ''; }
     if (ORDINI.indexOf(f.ordina) < 0) f.ordina = 'data';
+    if (['', '35', '55', '75'].indexOf(f.voto) < 0) f.voto = '';
     return f;
   }
   function caricaFiltri() {
@@ -50,6 +52,7 @@
     $('#fTribunale').value = filtri.tribunale; $('#fPrezzoMin').value = filtri.min; $('#fPrezzoMax').value = filtri.max;
     $('#fDal').value = filtri.dal; $('#fAl').value = filtri.al; $('#fStato').value = filtri.stato;
     $('#fPassate').checked = !!filtri.passate; $('#fNuove').checked = !!filtri.nuove; $('#ordina').value = filtri.ordina;
+    $('#fVoto').value = filtri.voto; $('#fPulite').checked = !!filtri.pulite;
   }
 
   function leggiControlli() {
@@ -57,6 +60,7 @@
     filtri.tribunale = $('#fTribunale').value.trim(); filtri.min = $('#fPrezzoMin').value; filtri.max = $('#fPrezzoMax').value;
     filtri.dal = $('#fDal').value; filtri.al = $('#fAl').value; filtri.stato = $('#fStato').value;
     filtri.passate = $('#fPassate').checked; filtri.nuove = $('#fNuove').checked; filtri.ordina = $('#ordina').value;
+    filtri.voto = $('#fVoto').value; filtri.pulite = $('#fPulite').checked;
   }
 
   var oggi = U.oggi();   // data locale, come quella delle etichette (non UTC)
@@ -82,6 +86,9 @@
     if (filtri.dal && !(a.dataAsta >= filtri.dal)) return false;
     if (filtri.al && !(a.dataAsta <= filtri.al)) return false;
     if (filtri.stato && a.stato !== filtri.stato) return false;
+    // voto: solo punteggi con un valore affidabile dal "Buon affare" in su, come gli affari del giorno
+    if (filtri.voto && !(a.punteggio >= +filtri.voto && (filtri.voto === '35' || a.punteggioCompleto !== false))) return false;
+    if (filtri.pulite && !(Array.isArray(a.rischi) && !a.rischi.length)) return false;
     if (!filtri.passate && a.dataAsta && a.dataAsta < oggi) return false;
     if (parole.length) {
       // anche le caratteristiche lette nell'avviso (giardino, box, vista mare...: js/estrai.js), come nel consulente
@@ -93,29 +100,28 @@
 
   /* ---------- Elenco ---------- */
   function scheda(a) {
+    if (vista === 'tabella') return Tab.riga(a, U, { nuova: R.nuovaDa(a, nuoveDal), luogo: window.Schede.luogoBreve(a), stella: window.Schede.stella(a.id, !!seguite[a.id]), adesso: adessoRoma });
     return window.Schede.card(a, { seguita: !!seguite[a.id], nuova: R.nuovaDa(a, nuoveDal), confronto: true, selezionata: window.Confronto.ha(a.id) });
   }
 
   // valore per l'ordinamento; null = dato mancante, che finisce sempre in fondo (qualunque sia il verso)
   function chiave(a, f) {
-    if (f === 'prezzo-asc' || f === 'prezzo-desc') return a.prezzoBase > 0 ? a.prezzoBase : null;
-    if (f === 'punteggio') return a.punteggio != null && isFinite(a.punteggio) ? a.punteggio : null;
     if (f === 'sconto') {
       if (a.sconto != null && isFinite(a.sconto)) return a.sconto;
       var st = C.stimaRapida(a, T); return st ? st.sconto : null;
     }
-    return null;
+    return Tab.chiave(a, f);
   }
   // qualunque sia l'ordine scelto, le aste con il termine per le offerte già passato vanno in fondo: si vedono ancora, ma non
   // si può più partecipare. Il 2/1/2027 erano 10 delle prime 24 in ordine di data.
   function ordina(lista) {
-    var adesso = F.adessoRoma(), aperte = [], chiuse = [];
+    var adesso = adessoRoma = F.adessoRoma(), aperte = [], chiuse = [];
     ordinaPer(lista).forEach(function (a) { (F.offerteChiuse(a, adesso) ? chiuse : aperte).push(a); });
     nChiuse = chiuse.length;
     return aperte.concat(chiuse);
   }
   function ordinaPer(lista) {
-    var f = filtri.ordina, verso = f === 'prezzo-asc' ? 1 : -1;
+    var f = filtri.ordina, verso = Tab.verso(f);
     function perData(a, b) { return (a.dataAsta || '9999').localeCompare(b.dataAsta || '9999'); }
     if (f === 'data') return lista.sort(perData);
     lista.forEach(function (a) { a._ord = chiave(a, f); });
@@ -133,6 +139,8 @@
     var n = 0;
     ['provincia', 'comune', 'tribunale', 'min', 'max', 'dal', 'al', 'stato'].forEach(function (k) { if (filtri[k]) n++; });
     if (filtri.regione && !filtri.provincia) n++;
+    if (filtri.voto) n++;
+    if (filtri.pulite) n++;
     if (filtri.passate) n++;
     if (filtri.nuove) n++;
     if (filtri.bbox) n++;
@@ -150,6 +158,8 @@
     if (filtri.min || filtri.max) chip('Prezzo ' + (filtri.min ? 'da ' + U.eur(filtri.min) + ' ' : '') + (filtri.max ? 'fino a ' + U.eur(filtri.max) : ''), 'min,max');
     if (filtri.dal || filtri.al) chip('Asta ' + (filtri.dal ? 'dal ' + U.dataIt(filtri.dal) + ' ' : '') + (filtri.al ? 'al ' + U.dataIt(filtri.al) : ''), 'dal,al');
     if (filtri.stato) chip(U.STATI[filtri.stato] || filtri.stato, 'stato');
+    if (filtri.voto) chip('Voto almeno ' + filtri.voto, 'voto');
+    if (filtri.pulite) chip('Senza rischi nel testo', 'pulite');
     if (filtri.nuove) chip(R.primaVisita() && nuoveDal === R.visitaPrecedente() ? 'Solo nuove (ultime 24 ore)' : 'Solo nuove', 'nuove');
     if (filtri.passate) chip('Anche concluse', 'passate');
     $('#filtriAttivi').innerHTML = c.join('');
@@ -166,8 +176,12 @@
 
   var mqFoglio = window.matchMedia('(max-width: 899px)');
   function foglio() { return $('#pannelloFiltri'); }
+  // su computer e iPad il pulsante apre e chiude il pannello al suo posto; su telefono è un foglio dal basso
+  function pannelloAperto(si) { $('#filtri').classList.toggle('aperti', si); $('#apriFiltri').setAttribute('aria-expanded', String(si)); }
   function apriFiltri() {
-    var p = foglio(); if (!mqFoglio.matches || p.hasAttribute('data-aperto')) return;
+    var p = foglio();
+    if (!mqFoglio.matches) { pannelloAperto(!$('#filtri').classList.contains('aperti')); return; }
+    if (p.hasAttribute('data-aperto')) return;
     var v = $('#veloFiltri');
     if (!v) { v = document.createElement('div'); v.id = 'veloFiltri'; v.className = 'velo'; v.addEventListener('click', chiudiFiltri); document.body.appendChild(v); void v.offsetWidth; }
     v.setAttribute('data-aperto', ''); p.setAttribute('data-aperto', '');
@@ -192,7 +206,7 @@
     } else {
       chiudiFiltri();
       p.inert = false; p.removeAttribute('inert'); p.removeAttribute('role'); p.removeAttribute('aria-modal');
-      $('#apriFiltri').removeAttribute('aria-expanded');
+      pannelloAperto($('#filtri').classList.contains('aperti'));
     }
   }
 
@@ -207,6 +221,8 @@
     $('#mostraRisultati').textContent = lista.length ? 'Mostra ' + lista.length.toLocaleString('it-IT') + (lista.length === 1 ? ' asta' : ' aste') : 'Nessuna asta: cambia i filtri';
     $('#elenco').removeAttribute('aria-busy');
     chipFiltri();
+    sguardo(lista);
+    $('#elenco').className = vista === 'tabella' && lista.length ? 'elenco-tabella' : 'cards';
     if (!tutte.length) {
       $('#elenco').innerHTML = '<div class="empty panel" style="grid-column:1/-1"><h2>Nessuna asta da mostrare</h2>' +
         '<p>Non ci sono aste raccolte dalle fonti ufficiali (la raccolta non è ancora stata eseguita o nessuna fonte ha restituito dati) e non hai inserito aste a mano. Qui non vengono mai mostrati dati di esempio o inventati.</p>' +
@@ -218,7 +234,8 @@
       $('#azzera2').addEventListener('click', azzera);
     } else {
       var pagina = lista.slice(0, mostrate);
-      $('#elenco').innerHTML = pagina.map(scheda).join('') +
+      $('#elenco').innerHTML = (vista === 'tabella' ? '<div class="tab-box"><table class="tab-aste"><caption class="sr-only">Aste trovate, una per riga. I titoli delle colonne con un pulsante ordinano l\'elenco.</caption>' +
+          Tab.testata(filtri.ordina) + '<tbody>' + pagina.map(scheda).join('') + '</tbody></table></div>' : pagina.map(scheda).join('')) +
         (lista.length > mostrate ? '<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" type="button" id="altre">Mostra altre ' + Math.min(PASSO, lista.length - mostrate) + ' (ne restano ' + (lista.length - mostrate).toLocaleString('it-IT') + ')</button></div>' : '') +
         (pagina.some(function (a) { return a.sconto == null && C.stimaRapida(a, T); }) ? '<p class="note" style="grid-column:1/-1">"Sconto stimato": calcolato al prezzo base con il valore di mercato che hai inserito e ipotesi prudenti (niente agevolazione prima casa, 1.500 € di spese di procedura, 3.000 € di liberazione se occupato). Per una stima vera usa "Conviene?".</p>' : '') +
         (filtri.ordina !== 'data' && lista.some(function (a) { return a._ord === null; }) ? '<p class="note" style="grid-column:1/-1">Le aste senza il dato usato per ordinare (prezzo, punteggio o sconto) sono in fondo all\'elenco.</p>' : '');
@@ -226,6 +243,32 @@
     }
     var trib = {}; tutte.forEach(function (a) { if (a.tribunale) trib[a.tribunale] = 1; });
     $('#listaTribunali').innerHTML = Object.keys(trib).sort().map(function (t) { return '<option value="' + U.esc(t) + '">'; }).join('');
+  }
+
+  /* ---------- I risultati a colpo d'occhio e la scelta schede/tabella ---------- */
+  function sguardo(lista) {
+    var box = $('#sguardo');
+    box.hidden = !lista.length;
+    if (!lista.length) { box.innerHTML = ''; return; }
+    var fra7 = window.Riepilogo.piu(oggi, 7), r = Tab.riassunto(lista, oggi, fra7, adessoRoma);
+    function voce(valore, testo, filtro, attivo, nota) {
+      var dentro = '<b>' + valore + '</b><span>' + testo + '</span>';
+      return filtro ? '<button type="button" data-filtro="' + filtro + '" aria-pressed="' + !!attivo + '"' + (nota ? ' title="' + nota + '"' : '') + '>' + dentro + '</button>'
+        : '<div' + (nota ? ' title="' + nota + '"' : '') + '>' + dentro + '</div>';
+    }
+    function n(x) { return x.toLocaleString('it-IT'); }
+    box.innerHTML = voce(n(r.buoni), r.buoni === 1 ? 'buon affare' : 'buoni affari', 'voto', filtri.voto === '55', 'Voto da 55 in su con un valore di mercato affidabile') +
+      voce(n(r.settimana), 'offerte aperte, asta entro 7 giorni', 'settimana', filtri.dal === oggi && filtri.al === fra7) +
+      (r.immobili ? voce(n(r.liberi), r.liberi === 1 ? 'immobile libero' : 'immobili liberi', 'liberi', filtri.stato === 'libero', 'Indicati come liberi dal Portale o dal testo dell\'avviso') : '') +
+      (r.prezzo != null ? voce(U.eur(r.prezzo), 'prezzo base mediano', null, false, 'Metà delle aste costa meno, metà di più (' + n(r.nPrezzi) + ' aste)') : '') +
+      (r.ribassate ? voce(n(r.ribassate), 'già ribassate, dalla 2ª asta in poi', null, false, 'Aste con almeno un tentativo precedente nello storico del Portale') : '') +
+      (r.nEuroMq >= 5 ? voce(U.eur(r.euroMq) + '<small>/m²</small>', 'prezzo base delle case', null, false, 'Mediana di ' + n(r.nEuroMq) + ' immobili residenziali con i metri quadri') : '');
+  }
+  function segnaVista() { $$('.vista button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vista === vista)); }); }
+  function cambiaVista(v) {
+    vista = v === 'tabella' ? 'tabella' : 'schede';
+    try { localStorage.setItem(K_VISTA, vista); } catch (e) {}
+    segnaVista(); render();
   }
 
   function statoRaccolta() {
@@ -296,6 +339,11 @@
   document.addEventListener('DOMContentLoaded', function () {
     U.esempioAdattivo($('#fTesto'), ESEMPI_RICERCA);
     caricaFiltri();
+    // la scelta di chi guarda; se non ha ancora scelto, tabella su computer e iPad in orizzontale, schede con le foto sugli altri
+    try { vista = localStorage.getItem(K_VISTA); } catch (e) {}
+    if (vista !== 'tabella' && vista !== 'schede') vista = mqFoglio.matches ? 'schede' : 'tabella';
+    if (/^(tabella|schede)$/.test(U.parametro('vista') || '')) vista = U.parametro('vista');
+    segnaVista();
     // filtri arrivati da altre pagine (ricerca istantanea, mappa, home): ?provincia=, ?regione=, ?comune=, ?filtri={json}
     // (anche tramite data-passa, vedi UI.parametro). Es. zona della mappa: ?filtri={"bbox":[sud,ovest,nord,est]}
     var pq = U.parametro('provincia'), pr = U.parametro('regione'), pc = U.parametro('comune');
@@ -359,8 +407,29 @@
       U.toast('Evidenziate le aste nuove dal ' + U.dataIt(x.dal));
     });
 
+    $$('.vista button').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.vista !== vista) cambiaVista(b.dataset.vista); }); });
+    $('#sguardo').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-filtro]'); if (!b) return;
+      var k = b.dataset.filtro, via = b.getAttribute('aria-pressed') === 'true';
+      if (k === 'voto') { filtri.voto = via ? '' : '55'; if (!via) filtri.ordina = 'punteggio'; }
+      else if (k === 'liberi') filtri.stato = via ? '' : 'libero';
+      else { filtri.dal = via ? '' : oggi; filtri.al = via ? '' : window.Riepilogo.piu(oggi, 7); }
+      salvaFiltri(); sincronizzaControlli(); render();
+      var dopo = $('#sguardo [data-filtro="' + k + '"]') || $('#fTesto'); if (dopo) dopo.focus();
+    });
+
     $('#elenco').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
+      var b = e.target.closest('button');
+      if (!b) {   // in tabella tutta la riga apre la scheda, come il titolo
+        var tr = e.target.closest('.tab-aste tbody tr'), l = tr && !e.target.closest('a') && !String(window.getSelection ? window.getSelection() : '') && tr.querySelector('.c-asta a');
+        if (l) l.click();
+        return;
+      }
+      if (b.dataset.ordina) {
+        filtri.ordina = b.dataset.ordina; salvaFiltri(); sincronizzaControlli(); render();
+        var th = $('.tab-aste th[aria-sort] button'); if (th) th.focus();
+        return;
+      }
       if (b.dataset.segui) {
         var id = b.dataset.segui, on = !S.seguita(id);
         if (on) S.segui(id); else S.smetti(id);

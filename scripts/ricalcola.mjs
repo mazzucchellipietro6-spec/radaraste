@@ -11,7 +11,7 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { valutaTutte, leggiSchede, scriviSchede, record, copertinaDa, DAL_PUNTEGGIO, LUNGHI } from './lib/arricchimento.mjs';
+import { valutaTutte, dalTesto, leggiSchede, scriviSchede, record, copertinaDa, DAL_PUNTEGGIO, LUNGHI } from './lib/arricchimento.mjs';
 import { adessoRoma, fileCollegati } from './lib/correzioni.mjs';
 import { statoAgenti, scriviCombinazioni } from './lib/derivati.mjs';
 import { scriviStatistiche } from './lib/statistiche.mjs';
@@ -38,6 +38,16 @@ async function main() {
     if (!s) continue;
     const c = copertinaDa(s.foto, s.fotoKb);
     if (c) a.copertina = c; else delete a.copertina;
+    // rischi, metri quadri, caratteristiche e libero/occupato: si rileggono dal testo con le regole di oggi (js/estrai.js)
+    if (s.descrizione) {
+      if (s.statoDa === 'testo') a.stato = 'nd';
+      const r = dalTesto(a, s.descrizione, s.superficieDa === 'scheda' ? a.superficieMq : null);
+      for (const k of ['rischi', 'caratteristiche', 'superficieMq']) delete a[k];
+      for (const k of ['rischi', 'superficieDa', 'superficieProva', 'statoDa', 'statoProva']) delete s[k];
+      Object.assign(a, r.corti);
+      Object.assign(s, r.scheda);
+      if (r.vani && !s.vani) s.vani = r.vani;
+    }
   }
   let indiceOmi = null;
   try { indiceOmi = JSON.parse(await readFile(path.resolve(RADICE, 'data/omi/indice.json'), 'utf8')); } catch { indiceOmi = null; }

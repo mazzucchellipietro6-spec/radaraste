@@ -162,5 +162,5 @@
   // segnaposto durante il caricamento dei dati
   function scheletri(n) { var h = ''; for (var i = 0; i < (n || 6); i++) h += '<div class="scheletro" aria-hidden="true"></div>'; return h; }
 
-  root.Schede = { card: card, riga: riga, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
+  root.Schede = { card: card, riga: riga, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, stella: stella, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
 })(window);

@@ -354,7 +354,8 @@ test('punteggio nella raccolta: campi corti uniti all\'asta, dettaglio per il pe
   const d = dettagli.get('pvp-1');
   assert.deepEqual(Object.keys(d.parti).sort(), ['occupazione', 'rischi', 'sconto', 'tentativo', 'zona']);
   assert.equal(d.zona.livello, 'comune');
-  assert.match(d.mancanti.join(), /OMI/);
+  assert.doesNotMatch((d.mancanti || []).join(), /OMI/);   // senza affitto OMI la voce «zona» usa il costo al metro quadro
+  assert.ok(d.zona.costoMq > 0);
   assert.equal(senza.punteggio, undefined);
   assert.match(dettagli.get('pvp-2').mancanti.join(), /valore di mercato/);
   // record del pezzo: campi corti + lunghi (che prevalgono) + dettaglio del punteggio
@@ -362,7 +363,7 @@ test('punteggio nella raccolta: campi corti uniti all\'asta, dettaglio per il pe
   assert.equal(r.rge, '151/2022');
   assert.deepEqual(r.rischi, []);
   assert.equal(r.descrizione, 'Casa');
-  assert.ok(r.parti && r.mancanti && r.zona);
+  assert.ok(r.parti && r.zona);
 });
 
 test('copertina: la prima foto della scheda letta (solo resource-pvp.giustizia.it), nell\'elenco e non ripetuta nel pezzo', () => {

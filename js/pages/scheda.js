@@ -246,7 +246,7 @@
   }
   var PARTI = [
     ['sconto', 'Sconto sul valore'], ['tentativo', 'Tentativi già andati a vuoto'], ['occupazione', 'Libero o occupato'],
-    ['rischi', 'Rischi trovati nel testo'], ['zona', 'Affitto della zona (OMI)']
+    ['rischi', 'Rischi trovati nel testo'], ['zona', 'Prezzo rispetto alla zona']
   ];
   function dettaglioParte(k, a, r) {
     var ch = Array.isArray(a.rischi) ? a.rischi.length : null;
@@ -262,17 +262,20 @@
       case 'rischi': return ch === null ? 'testo non controllato: punteggio neutro' : ch ? ch + (ch === 1 ? ' rischio trovato' : ' rischi trovati') : 'nessuno nel testo';
       case 'zona':
         var rend = a.rendimento != null ? a.rendimento : r.valuta && r.valuta.rendimento;
-        return rend != null && isFinite(rend) ? 'affitto OMI della zona: rendimento lordo ' + U.pct(rend, 1) + ' l\'anno sul costo totale' : 'neutro: manca l\'affitto OMI della zona';
+        if (rend != null && isFinite(rend)) return 'affitto OMI della zona: rendimento lordo ' + U.pct(rend, 1) + ' l\'anno sul costo totale';
+        var zv = r.valore && r.valore.zona;
+        return zv && zv.costoMq ? 'costo totale ' + U.eur(zv.costoMq) + '/m², nella zona (' + (zv.livello === 'comune' ? zv.nome : 'provincia di ' + nomeProvincia(zv.nome)) + ') le case sono stimate ' + U.eur(zv.mediana) + '/m²' : 'neutro: non ci sono abbastanza case simili nella zona né l\'affitto OMI';
     }
     return '';
   }
+  function nomeProvincia(s) { var p = window.GEO && window.GEO.province[s]; return p ? p.nome : s; }
   var MANCA = {
     'prezzo base': 'Prezzo base: non indicato nei dati raccolti.',
     'numero del tentativo': 'Numero del tentativo: non è stato possibile collegare le aste precedenti.',
     'stato di occupazione': 'Stato di occupazione: l\'avviso non dice se è libero o occupato.',
     'controllo dei rischi nel testo': 'Controllo dei rischi: il testo dell\'avviso non è ancora stato letto (punteggio neutro).',
     'domanda della zona (servono i dati OMI)': 'Domanda della zona: servono i valori OMI dell\'Agenzia delle Entrate, non ancora collegati (punteggio neutro).',
-    'affitto della zona (quotazione OMI di locazione non disponibile)': 'Affitto della zona: quotazione OMI di locazione non disponibile per questa asta (punteggio della zona neutro).',
+    'affitto della zona (quotazione OMI di locazione non disponibile)': 'Prezzo rispetto alla zona: nei dati non ci sono abbastanza case simili per il confronto, né l\'affitto OMI (punteggio della zona neutro).',
     'valore di mercato (manca la stima del perito)': 'Valore di mercato: manca la stima del perito e non è la prima asta. Senza valore il punteggio non si calcola.'
   };
   // prezzo della prima asta alla metà della stima o meno (js/punteggio.js): il giudizio "affare" e l'offerta massima non vedono i
@@ -313,18 +316,22 @@
     }
     var manca = r.mancanti.filter(function (m) { return !(p && /^valore di mercato/.test(m)); });
     if (manca.length) h += '<div class="sc-manca"><h3>Cosa manca</h3><ul>' + manca.map(function (m) { return '<li>' + esc(testoMancante(m, a)) + '</li>'; }).join('') + '</ul></div>';
-    if (a.limitato) h += '<p class="note">Punteggio <b>fermato a ' + (window.Punteggio && window.Punteggio.TETTO_INCERTO || 54) + '</b>: il valore di mercato ha affidabilità bassa, quindi non possiamo dire che sia un buon affare.</p>';
-    else if (p && !p.completo) h += '<p class="note">Punteggio <b>parziale</b>: alcuni dati sono incerti o mancanti, quindi va preso con prudenza.</p>';
+    // ridottoDa: la somma delle voci prima della riduzione (js/punteggio.js), dalla raccolta o dal calcolo fatto qui
+    var da = a.punteggio != null ? a.ridottoDa : r.valuta && r.valuta.ridottoDa, basso = r.valore && r.valore.affidabilita === 'bassa';
+    if (p && da > p.valore) h += '<p class="note">Le cinque voci sommano <b>' + da + '</b>, ma il punteggio scende a <b>' + p.valore + '</b> ' + (basso
+      ? 'perché il valore di mercato ha affidabilità bassa: non possiamo dire che sia un buon affare (al massimo ' + Punteggio.TETTO_INCERTO + ').'
+      : 'perché nessuna seconda fonte conferma il valore di mercato: per «Ottimo affare» servono le quotazioni OMI o i prezzi di almeno 8 case di altre procedure nello stesso comune.') + '</p>';
+    if (p && !p.completo) h += '<p class="note">Punteggio <b>parziale</b>: alcuni dati sono incerti o mancanti, quindi va preso con prudenza.</p>';
     return '<section class="panel sc-sez" id="sez-punteggio" aria-labelledby="h-punteggio"><div class="sc-sez-testa"><h2 id="h-punteggio">Punteggio affare</h2>' +
       '<span class="pill ' + (p ? (p.valore >= 55 ? 'p-good' : p.valore >= 35 ? 'p-warn' : 'p-bad') : 'p-neutral') + '">' + esc(fascia) + '</span></div>' + h +
-      '<p class="note">Somma di cinque voci: sconto (fino a 40 punti), tentativi andati a vuoto (12), occupazione (13), rischi nel testo (20) e affitto della zona rispetto al costo (15).</p></section>';
+      '<p class="note">Somma di cinque voci: sconto (fino a 40 punti), tentativi andati a vuoto (12), occupazione (13), rischi nel testo (20) e prezzo rispetto alla zona (15). Con molte aste andate a vuoto i punti scendono: spesso c\'è un motivo.</p></section>';
   }
 
   /* ---------- valore di mercato ---------- */
 
   var AFFIDABILITA = {
     alta: ['p-good', 'Alta', 'due fonti indipendenti concordano entro il 35%: quotazione OMI della zona e stima del perito (o prezzo della prima asta)'],
-    media: ['p-info', 'Media', 'una sola fonte diretta: quotazione OMI della zona oppure stima del perito'],
+    media: ['p-info', 'Media', 'una fonte diretta (quotazione OMI della zona o stima del perito), oppure il prezzo della prima asta in linea con i prezzi al metro quadro della zona'],
     // anche un bene mobile con la sola stima del perito (js/punteggio.js): il motivo è nei controlli qui sotto
     bassa: ['p-warn', 'Bassa', 'stima indiretta, fonti molto diverse o non confermate (motivo nei controlli qui sotto o in «La zona»): il punteggio resta al massimo "Da valutare"']
   };
@@ -368,7 +375,7 @@
       h += '<div class="sc-controlli"><h3>Controlli di coerenza</h3><ul>' +
         (ctrl.length ? ctrl.map(function (c) { return '<li class="ko">' + U.icona('allerta') + '<span>' + esc(c) + '</span></li>'; }).join('')
           : '<li class="ok">' + U.icona('ok') + '<span>Nessuna incoerenza tra prezzo base, valore e superficie nei dati disponibili.</span></li>') +
-        (v.zona && v.zona.mediana ? '<li class="ok">' + U.icona('mappa') + '<span>Confronto con la zona: mediana delle perizie di ' + esc(v.zona.livello === 'comune' ? v.zona.nome : 'provincia ' + v.zona.nome) + ' ' + Number(v.zona.mediana).toLocaleString('it-IT') + ' €/m² su ' + v.zona.n + ' perizie' + (r.mq ? '; questa: ' + Math.round(v.centrale / r.mq).toLocaleString('it-IT') + ' €/m²' : '') + '.</span></li>' : '') +
+        (v.zona && v.zona.mediana ? '<li class="ok">' + U.icona('mappa') + '<span>Confronto con la zona: mediana di ' + esc(v.zona.livello === 'comune' ? v.zona.nome : 'provincia ' + v.zona.nome) + ' ' + Number(v.zona.mediana).toLocaleString('it-IT') + ' €/m² su ' + v.zona.n + ' procedure (stima del perito o prezzo della prima asta)' + (r.mq ? '; questa: ' + Math.round(v.centrale / r.mq).toLocaleString('it-IT') + ' €/m²' : '') + '.</span></li>' : '') +
         (v.senzaZona && a.categoria === 'immobile' ? '<li class="info">' + U.icona('mappa') + '<span>Confronto con le perizie della zona non disponibile in questa scheda.</span></li>' : '') +
         '</ul></div>' +
         (a.omiAffMin > 0 && a.omiAffMax >= a.omiAffMin ? '<p class="note">Affitto tipico della zona (OMI) per questa superficie: da <b class="num">' + U.eur(a.omiAffMin) + '</b> a <b class="num">' + U.eur(a.omiAffMax) + '</b> al mese.</p>' : '') +
@@ -698,6 +705,7 @@
     kv += voce('Modalità', a.modalita ? esc(maiuscola(String(a.modalita).toLowerCase())) : nd(a));
     kv += voce('Fonte', esc(a.fonte || (a._origine === 'manuale' ? 'inserita da te' : '—')));
     h += '<dl class="kv sc-dati">' + kv + '</dl>';
+    if (a.statoProva && a.statoDa === 'testo') h += '<p class="note">' + (a.stato === 'libero' ? 'Libero' : 'Occupato') + ': il Portale non lo indica, l\'abbiamo letto nel testo: «' + esc(a.statoProva) + '».</p>';
     if (a.superficieProva && a.superficieDa === 'testo') h += '<p class="note">Superficie letta dal testo: «' + esc(a.superficieProva) + '».</p>';
     if ((a.categoria === 'auto' || a.categoria === 'moto') && E) {
       var vei = E.veicolo(d || a.titolo);
