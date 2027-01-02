@@ -47,8 +47,10 @@
     var l = C.combinazioni.filter(function (c) {
       return (!filtro.tipo || c.tipo === filtro.tipo) && (!filtro.affidabili || c.affidabilita !== 'bassa') && (!filtro.regione || c.regione === filtro.regione);
     });
+    // con un filtro attivo la sintesi dice anche quante ne restano (prima diceva solo "le prime 60" anche con 1 card a schermo)
+    var filtrate = filtro.tipo || filtro.affidabili || filtro.regione ? ': <b>' + n(l.length) + '</b> con i filtri scelti' : '';
     $('#cbSintesi').innerHTML = 'Oggi <b>' + n(C.trovate) + '</b> combinazioni tra <b>' + n(C.gruppiAnalizzati) + '</b> procedure con più lotti; qui le prime ' + n(C.combinazioni.length) +
-      ', ordinate per tipo, affidabilità e sconto. Aggiornato il ' + U.dataIt(String(C.aggiornato || '').slice(0, 10)) + '.';
+      ', ordinate per tipo, affidabilità e sconto' + filtrate + '. Aggiornato il ' + U.dataIt(String(C.aggiornato || '').slice(0, 10)) + '.';
     el.innerHTML = l.length ? l.slice(0, mostrate).map(card).join('') +
       (l.length > mostrate ? '<button class="btn ghost" type="button" id="cbAltre" style="justify-self:center">Mostra altre ' + Math.min(PASSO, l.length - mostrate) + ' (' + (l.length - mostrate) + ' rimaste)</button>' : '')
       : '<div class="panel cb-vuoto">Nessuna combinazione con questi filtri.</div>';

@@ -37,18 +37,28 @@
           <a class="r3-link2d" href="mappa.html"><svg class="icona" aria-hidden="true"><use href="#i-mappa"/></svg>Torna alla mappa 2D</a>
         </div>
 
-        <section class="r3-blocco" aria-labelledby="hMigliori">
+        <section class="r3-blocco" id="r3BloccoMigliori" aria-labelledby="hMigliori">
           <h2 id="hMigliori">I migliori affari</h2>
-          <p class="r3-nota" id="r3MiglioriNota">Le aste con il punteggio più alto tra quelle con un valore di mercato affidabile.</p>
+          <p class="r3-nota" id="r3MiglioriNota">Le aste con il punteggio più alto tra quelle con un valore di mercato affidabile e una posizione sulla mappa.</p>
           <ol class="r3-voci" id="r3Migliori"></ol>
         </section>
 
-        <section class="r3-blocco" aria-labelledby="hLegenda">
+        <section class="r3-blocco" id="r3BloccoLegenda" aria-labelledby="hLegenda">
           <h2 id="hLegenda">Come si legge</h2>
+          <div class="r3-misura" role="group" aria-label="Colore degli esagoni">
+            <span class="r3-leg-t">Colore</span>
+            <button type="button" data-misura="ribasso" aria-pressed="true">Ribasso</button>
+            <button type="button" data-misura="sconto" aria-pressed="false">Sconto</button>
+          </div>
           <div class="r3-legenda" id="r3LegendaLista"></div>
+        </section>
+
+        <section class="r3-blocco" aria-labelledby="hMetodo">
+          <h2 id="hMetodo">Metodo e fonti</h2>
           <div class="r3-metodo">
             <p><b>Colonne</b> (mappa vicina): una per asta con posizione. L'<b>altezza</b> è lo sconto reale: quanto il costo totale al prezzo base (prezzo, imposte e spese) resta sotto il valore di mercato stimato. Ce l'hanno solo le aste con sconto e valore di affidabilità media o alta; le altre sono punti bassi grigi, perché non inventiamo uno sconto. Il <b>colore</b> è il punteggio affare, sulla stessa scala del sito.</p>
-            <p><b>Esagoni</b> (mappa lontana): raccolgono le aste vicine. L'<b>altezza</b> è il numero di aste; il <b>colore</b> è lo sconto medio delle sole aste affidabili, con almeno <span id="r3Minimo">3</span> nel campione, altrimenti grigio. Avvicinando la mappa gli esagoni si separano nelle colonne.</p>
+            <p><b>Esagoni</b> (mappa lontana): raccolgono le aste vicine. L'<b>altezza</b> è il numero di aste; il <b>colore</b> lo scegli tu. <b>Ribasso</b>: di quanto, in media, il prezzo base di oggi è sotto quello della prima asta che risulta al Portale (solo dal 2° tentativo in poi). Un ribasso alto vuol dire aste andate deserte, non per forza un affare. <b>Sconto</b>: lo sconto medio sul valore di mercato, delle sole aste affidabili. In tutti e due i casi servono almeno <span id="r3Minimo">3</span> aste, altrimenti l'esagono è grigio. Avvicinando la mappa gli esagoni si separano nelle colonne.</p>
+            <p><b>Numeri da 1 a 10</b>: i migliori affari della classifica in questa pagina: solo aste con una posizione sulla mappa, quindi può essere diversa da quella della home. <b>Giro dei 10 migliori</b> ci vola sopra uno alla volta. Le aste con il termine per le offerte già passato non entrano in classifica.</p>
             <p><b>Viaggio nel tempo</b>: mostra le aste del mese scelto, dalla data dell'asta. Le aste già passate non ci sono.</p>
             <p class="r3-fonte">Fonti: prezzi, date e luoghi dagli avvisi delle <a href="fonti.html">fonti ufficiali</a>; valore di mercato dalla stima del perito nell'avviso o dalle quotazioni OMI dell'Agenzia delle Entrate; punteggio e sconto calcolati dal sito (<a href="guida.html">come funziona</a>)<span id="r3Data"></span><span id="r3Sfondo"></span>. Calcoli indicativi: verifica sempre avviso e perizia.</p>
           </div>
@@ -73,7 +83,17 @@
 
     <div class="r3-comandi" id="r3Comandi">
       <button class="btn r3-migliore" type="button" id="r3Migliore" disabled><svg class="icona" aria-hidden="true"><use href="#i-mirino"/></svg><span><span class="r3-inizio">Mostrami il </span><span class="r3-fine">miglior affare</span></span></button>
+      <button class="btn ghost" type="button" id="r3AvviaGiro" disabled><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg><span>Giro dei 10 migliori</span></button>
       <button class="btn ghost r3-apri-info solo-telefono" type="button" id="r3ApriInfo" aria-controls="r3Info" aria-expanded="false"><svg class="icona" aria-hidden="true"><use href="#i-livelli"/></svg><span>Legenda</span></button>
+    </div>
+
+    <!-- Giro dei migliori: al posto dei comandi mentre la mappa vola da un'asta all'altra -->
+    <div class="r3-tour" id="r3Giro" role="group" aria-label="Giro dei migliori affari" hidden>
+      <p class="r3-tour-n"><span>Giro dei migliori</span> <b id="r3GiroTesto"></b></p>
+      <button class="r3-x" type="button" id="r3GiroPrima" aria-label="Asta precedente"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="r3-x r3-tour-pausa" type="button" id="r3GiroPausa"></button>
+      <button class="r3-x" type="button" id="r3GiroDopo" aria-label="Asta successiva"><svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="r3-x" type="button" id="r3GiroFine" aria-label="Chiudi il giro e torna a tutta l'Italia"><svg class="icona" aria-hidden="true"><use href="#i-chiudi"/></svg></button>
     </div>
 
     <section class="r3-tempo" id="r3Tempo" aria-labelledby="hTempo" hidden>
@@ -88,7 +108,14 @@
       </div>
     </section>
 
-    <div class="r3-legenda r3-legenda-mappa" id="r3Legenda" aria-hidden="true"></div>
+    <div class="r3-legenda-mappa">
+      <div class="r3-misura" role="group" aria-label="Colore degli esagoni">
+        <span class="r3-leg-t">Colore</span>
+        <button type="button" data-misura="ribasso" aria-pressed="true">Ribasso</button>
+        <button type="button" data-misura="sconto" aria-pressed="false">Sconto</button>
+      </div>
+      <div class="r3-legenda" id="r3Legenda" aria-hidden="true"></div>
+    </div>
     <div class="r3-tip" id="r3Tip" role="tooltip" hidden></div>
     <div class="r3-avviso" id="r3Avviso" role="status" hidden></div>
     <div class="r3-carico" id="r3Carico" role="status"><span class="r3-giro" aria-hidden="true"></span>Carico il radar…</div>

@@ -63,9 +63,21 @@ export function consentito(regole, percorso) {
 // attese prima di riprovare (per tentativo): errore di rete, errore del sito (5xx)
 export const ATTESE = { reteMs: 5000, sitoMs: 10000 };
 
-// robots.txt: errori di rete e 5xx si riprovano fino a 3 volte (22/10/2026: un solo UND_ERR_CONNECT_TIMEOUT fermava
-// il PVP per tutta la raccolta); se resta in 5xx la fonte si ferma, perché le regole non si conoscono (RFC 9309).
-async function regoleRobots(origine, tentativi = 3) {
+// robots.txt è il primo contatto con un sito. Il contatore dei tentativi è uno solo per i due tipi di errore.
+// - Errori 5xx: un 5xx dal 3° tentativo in poi ferma la fonte (anche se è il primo 5xx, dopo errori di rete), perché le
+//   regole non si conoscono (RFC 9309).
+// - Errori di rete (il sito non risponde, rifiuta la connessione, DNS o TLS in errore): 6 tentativi, con le attese di
+//   ROBOTS_RETE (multipli di ATTESE.reteMs): 5 s, 10 s, poi 1, 3 e 6 minuti, 10 minuti e 15 secondi di attese. Con il tempo dei
+//   tentativi (circa 10 s ciascuno nei log) sono circa 11 minuti. Il 22/10/2026 un solo UND_ERR_CONNECT_TIMEOUT fermava il PVP
+//   per tutta la raccolta; con 3 tentativi in circa 47 secondi il 24/12 e il 30/12/2026 la raccolta di GitHub ha perso il
+//   Portale per tutto il giorno (nelle raccolte locali del mattino rispondeva). Un errore di rete non è un rifiuto esplicito
+//   del sito (401, 403, 429): riprovare qualche minuto dopo, con lo stesso nome e dallo stesso indirizzo, non aggira nessun
+//   blocco. Restano come prima: 401 e 403 su robots.txt fermano subito la fonte; 401, 403 e 429 sulle pagine non si riprovano
+//   mai (poi decide chi chiama: per esempio i dettagli del PVP saltano la vendita rifiutata). Se il sito non risponde per più di circa
+//   11 minuti il giorno resta perso come prima. Il tempo in più sta nei limiti del workflow (--tempo-max 85, timeout 110 minuti).
+//   I fallimenti non restano in robotsCache: oggi nessuno richiama un sito dopo che la sua fonte si è fermata.
+export const ROBOTS_RETE = [1, 2, 12, 36, 72];
+async function regoleRobots(origine, tentativi5xx = 3) {
   if (robotsCache.has(origine)) return robotsCache.get(origine);
   const host = new URL(origine).host;
   for (let i = 1; ; i++) {
@@ -82,11 +94,11 @@ async function regoleRobots(origine, tentativi = 3) {
       }
     } catch (e) {
       if (e instanceof FonteBloccata) throw e;
-      if (i >= tentativi) throw new FonteBloccata(`sito non raggiungibile (${e.cause?.code || e.message})`, 'errore');
-      await pausa(ATTESE.reteMs * i);
+      if (i > ROBOTS_RETE.length) throw new FonteBloccata(`sito non raggiungibile (${e.cause?.code || e.message})`, 'errore');
+      await pausa(ATTESE.reteMs * ROBOTS_RETE[i - 1]);
       continue;
     }
-    if (i >= tentativi) throw new FonteBloccata(`robots.txt non disponibile (HTTP ${r.status})`, 'errore', r.status);
+    if (i >= tentativi5xx) throw new FonteBloccata(`robots.txt non disponibile (HTTP ${r.status})`, 'errore', r.status);
     await pausa(ATTESE.sitoMs * i);
   }
 }

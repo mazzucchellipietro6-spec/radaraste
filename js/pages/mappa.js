@@ -228,16 +228,28 @@
     ['testo', 'regione', 'provincia', 'comune', 'tribunale', 'min', 'dal', 'al', 'ordina'].forEach(function (k) { if (extra[k]) f[k] = extra[k]; });
     // l'elenco non conosce "entro N giorni": diventa la data "al"
     if (filtri.giorni) { var lim = piuGiorni(oggi(), filtri.giorni); if (!f.al || f.al > lim) f.al = lim; }
-    if (conZona && mappa) f.bbox = bboxVista(); else if (raggio) f.bbox = bboxRaggio(); else if (extra.bbox) f.bbox = extra.bbox;
+    // con il cerchio della distanza la zona è il riquadro del cerchio (anche per "Cerca in questa zona")
+    if (raggio) f.bbox = bboxRaggio(); else if (conZona && mappa) f.bbox = bboxVista(); else if (extra.bbox) f.bbox = extra.bbox;
     return f;
+  }
+  // zona intorno alla persona ("Vicino a me", o la vista ancora centrata lì): riquadro allargato a 0,1° (circa 10 km),
+  // mai la posizione precisa
+  function vicinoATe() { return !!mappa && (!!(raggio && raggio.te) || vistaSuDiTe(mappa.getCenter())); }
+  function bboxLargo(b) {
+    var giu = function (x) { return Math.floor(x * 10) / 10; }, su = function (x) { return Math.ceil(x * 10) / 10; };
+    return [giu(b[0]), giu(b[1]), su(b[2]), su(b[3])];
   }
   function bboxRaggio() {
     var dLat = raggio.km / 111.2, dLng = raggio.km / (111.32 * Math.cos(raggio.lat * Math.PI / 180)), r = function (x) { return Math.round(x * 10000) / 10000; };
     return [r(raggio.lat - dLat), r(raggio.lng - dLng), r(raggio.lat + dLat), r(raggio.lng + dLng)];
   }
+  // link all'elenco con gli stessi filtri. Vicino alla persona la zona non va nell'indirizzo (che arriva al server e resta
+  // nella cronologia): passa solo dentro il browser (data-passa → sessionStorage), allargata a circa 10 km
   function linkElenco(el, f) {
+    var privato = !!f.bbox && vicinoATe();
+    if (privato) { f = copia(f); f.bbox = bboxLargo(f.bbox); }
     var vuoto = !Object.keys(f).length, j = JSON.stringify(f);
-    el.href = vuoto ? 'aste.html' : 'aste.html?filtri=' + encodeURIComponent(j);
+    el.href = vuoto || privato ? 'aste.html' : 'aste.html?filtri=' + encodeURIComponent(j);
     if (vuoto) el.removeAttribute('data-passa'); else el.setAttribute('data-passa', 'filtri:' + j);
   }
   function bboxVista() {
@@ -277,7 +289,7 @@
     }
     if (parole.length) {
       if (a._mTesto === undefined) {
-        try { Object.defineProperty(a, '_mTesto', { value: senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].join(' ')), writable: true, configurable: true, enumerable: false }); }
+        try { Object.defineProperty(a, '_mTesto', { value: senzaAccenti([a.titolo, a.tipo, a.comune, a.provincia, a.indirizzo, a.tribunale, a.rge, a.fonte, a.descrizione].concat(a.caratteristiche || []).join(' ')), writable: true, configurable: true, enumerable: false }); }
         catch (e) { return true; }
       }
       for (var i = 0; i < parole.length; i++) if (a._mTesto.indexOf(parole[i]) < 0) return false;
@@ -417,18 +429,39 @@
     if (!segno) segno = L.marker(latlng, { icon: L.divIcon({ className: 'm-segno', iconSize: [44, 44], html: '<span></span>' }), interactive: false, keyboard: false, zIndexOffset: 500000 }).addTo(mappa);
     else segno.setLatLng(latlng);
   }
+  // aste con le stesse coordinate (spesso più lotti allo stesso indirizzo): da zoom 17 non sono più un gruppo e i loro
+  // puntini stanno uno sopra l'altro, quindi si apriva solo quello in cima (collaudo del 2/12: 24 garage a Rivarolo Canavese).
+  // Anche quelle a meno di 5 m: allo zoom più vicino (19) 5 m sono 20-25 px, meno di un puntino da toccare (36 px), e non si
+  // separano mai (revisione del 2/12: a Concorezzo un 35° lotto a 1 m restava sotto gli altri 34). Senza coordinate: mai.
+  function stessoPunto(lista, a) {
+    var ok = function (x) { return !!x && typeof x.lat === 'number' && typeof x.lng === 'number'; };   // null - null darebbe 0 m
+    if (!ok(a)) return [];
+    var cos = Math.cos(a.lat * Math.PI / 180);
+    return (lista || []).filter(function (x) {
+      if (!ok(x)) return false;
+      var dy = (x.lat - a.lat) * 111195, dx = (x.lng - a.lng) * 111195 * cos;   // metri (1° di latitudine = 111.195 m)
+      return dx * dx + dy * dy <= 25;   // 5 m, al quadrato
+    });
+  }
   function suMarcatore(e) {
     var m = e.propagatedFrom || e.layer;
     if (!m) return;
-    if (m._asta) { apriAsta(m._asta); return; }
+    if (m._asta) {
+      var qui = stessoPunto(sulMappa, m._asta);
+      if (qui.length > 1) mostraPunto(qui, m.getLatLng()); else apriAsta(m._asta);
+      return;
+    }
     if (m._gruppo == null) return;
     var ez;
     try { ez = indice.getClusterExpansionZoom(m._gruppo); } catch (err) { ez = mappa.getZoom() + 2; }
     if (ez <= MAX_ZOOM_GRUPPI) vai(m.getLatLng(), Math.min(18, Math.max(ez, Math.floor(mappa.getZoom()) + 1)));
     else {
-      // aste allo stesso indirizzo: non si separano avvicinando, si elencano
+      // aste allo stesso indirizzo (o a pochi metri: stessoPunto): non si separano avvicinando, si elencano. Qui però arriva
+      // ogni gruppo dello zoom 16, anche con aste a 200 m l'una dall'altra, e l'elenco diceva "Hanno le stesse coordinate"
+      // (revisione del 2/12: circa 600 gruppi su 1.500 a zoom 16): se non sono nello stesso punto si avvicina, come per gli altri gruppi
       var foglie = indice.getLeaves(m._gruppo, 300).map(function (f) { return sulMappa[f.properties.i]; }).filter(Boolean);
-      mostraPunto(foglie, m.getLatLng());
+      if (foglie.length && stessoPunto(foglie, foglie[0]).length === foglie.length) mostraPunto(foglie, m.getLatLng());
+      else vai(m.getLatLng(), MAX_ZOOM_GRUPPI + 1);
     }
   }
 
@@ -450,12 +483,51 @@
   }
 
   /* ---------- "In questa zona" ---------- */
+  // Ogni asta è una scheda (richiesta del 28/11: la foto e sotto la descrizione e il resto). In alto la foto dell'annuncio, se
+  // c'è: solo immagini del Portale, con la regola delle card (js/formato.js); se non si apre, js/ui.js la toglie e il riquadro
+  // sparisce. Niente foto inventate: senza foto la scheda comincia dal titolo. Sotto: punteggio e titolo (per il Portale è
+  // l'inizio della descrizione), luogo, prezzo base e data, e solo i dati che l'asta ha davvero. Tutto in un solo pulsante,
+  // senza link annidati: apre l'anteprima, con la descrizione completa.
+  function fotoVoce(a) {
+    var F = window.Formato, u = F && F.copertina ? F.copertina(a.copertina) : null, n = Number(a.nFoto) || 0;
+    return u ? '<span class="m-card-foto" aria-hidden="true"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-copertina>' +
+      (n > 1 ? '<span class="m-nfoto">' + num(n) + ' foto</span>' : '') + '</span>' : '';
+  }
+  // colore dello sconto come nelle card dell'elenco (js/schede.js, giudizio di js/calcoli.js con le soglie di config/tariffe.js):
+  // verde da "Conviene" in su, giallo con il margine stretto, rosso sotto. Uno sconto del 3% non è un affare: niente verde.
+  function tonoSconto(s) {
+    var C = window.Calcoli, T = window.TARIFFE;
+    return C && C.giudizio && T ? 'p-' + C.giudizio(s, T).tono : 'p-neutral';
+  }
+  // etichette brevi: lo sconto solo con un valore di affidabilità media o alta (come colori e filtri), con l'affidabilità
+  // accanto; stato, tentativo e punti da controllare trovati nel testo dell'avviso. La superficie no: l'elenco non dice da
+  // dove viene (quasi sempre è letta dal testo), e ogni numero va con la sua fonte; la mostra l'anteprima, con la fonte.
+  // Il punto nascosto separa le etichette per i lettori di schermo.
+  function tagVoce(a) {
+    var t = [], sc = scontoAffidabile(a), tn = Number(a.tentativo) || 0, r = Array.isArray(a.rischi) ? a.rischi.length : 0;
+    if (sc != null && sc > 0) t.push([tonoSconto(sc), 'Sconto ' + esc(U.pct(sc, 0)) + ' <small>affidabilità ' + esc(a.affidabilita) + '</small>']);
+    if (a.stato === 'libero') t.push(['p-good', 'Libero']);
+    else if (a.stato === 'occupato') t.push(['p-warn', 'Occupato']);
+    if (tn > 1) t.push(['p-neutral', tn + '° tentativo']);
+    if (r) t.push(['p-warn', r === 1 ? '1 punto da controllare' : r + ' punti da controllare']);
+    return t.map(function (x) { return '<span class="pill ' + x[0] + '">' + x[1] + '<span class="sr-only">.</span></span>'; }).join('');
+  }
   function voce(a) {
-    var p = punti(a), fa = fascia(p);
-    var dett = [raggio && distanze[a.id] != null ? km(distanze[a.id]) : '', luogoBreve(a), a.prezzoBase ? U.eur(a.prezzoBase) : '', U.dataIt(a.dataAsta)].filter(Boolean).join(' · ');
-    return '<li><button type="button" class="m-voce" data-id="' + esc(a.id) + '">' +
-      '<span class="m-voto f-' + fa.chiave + '" aria-hidden="true">' + (p == null ? '–' : Math.round(p)) + '</span>' +
-      '<span class="m-voce-t"><span class="sr-only">' + (p == null ? 'Senza punteggio. ' : 'Punteggio ' + Math.round(p) + ' su 100. ') + '</span><b>' + esc(a.titolo) + '</b><small>' + esc(dett) + '</small></span></button></li>';
+    var p = punti(a), fa = fascia(p), tag = tagVoce(a);
+    var dove = [raggio && distanze[a.id] != null ? km(distanze[a.id]) : '', luogoBreve(a)].filter(Boolean).join(' · ');
+    // giorno dell'asta; del Demanio a volte si conosce solo il termine per le offerte, e allora lo si dice (js/formato.js),
+    // come nell'anteprima ("Termine offerte") e nelle card dell'elenco ("Offerte entro")
+    var F = window.Formato, D = F && F.date ? F.date(a) : { asta: a.dataAsta ? { data: String(a.dataAsta).slice(0, 10) } : null, termine: null };
+    var x = D.asta || D.termine, q = x && U.quando ? U.quando(x.data) : '';
+    var quando = x ? (D.asta ? '' : 'Offerte entro il ') + U.dataIt(x.data) + (q && q !== 'conclusa' ? ' (' + q + ')' : '') : '';
+    var dati = [a.prezzoBase ? '<strong>' + esc(U.eur(a.prezzoBase)) + '</strong>' : '', quando ? '<span>' + esc(quando) + '</span>' : ''].filter(Boolean)
+      .join('<span class="sr-only">, </span><span class="m-sep" aria-hidden="true">·</span>');
+    return '<li><button type="button" class="m-voce" data-id="' + esc(a.id) + '">' + fotoVoce(a) +
+      '<span class="m-voce-testa"><span class="m-voto f-' + fa.chiave + '" aria-hidden="true">' + (p == null ? '–' : Math.round(p)) + '</span>' +
+      '<span class="m-voce-t"><span class="sr-only">' + (p == null ? 'Senza punteggio. ' : 'Punteggio ' + Math.round(p) + ' su 100. ') + '</span><b>' + esc(a.titolo) + '</b>' +
+      (dove ? '<small><span class="sr-only">. </span>' + esc(dove) + '</small>' : '') + '</span></span>' +
+      (dati ? '<span class="m-voce-dati"><span class="sr-only">. </span>' + dati + '</span>' : '') +
+      (tag ? '<span class="m-tags"><span class="sr-only">. </span>' + tag + '</span>' : '') + '</button></li>';
   }
   var ORDINI_ZONA = {
     migliori: { cmp: migliore, titolo: function (n) { return n === 1 ? 'L\'unica con punteggio' : 'Le ' + n + ' migliori per punteggio'; } },
@@ -524,6 +596,10 @@
       '<div class="m-prev-testa">' + htmlAnello(a) + '<div class="m-prev-titolo"><p class="m-fascia f-' + fa.chiave + '">' + esc(fa.etichetta) +
         (p != null && a.punteggioCompleto === false ? ' · parziale' : '') + '</p><h2 id="hScheda" tabindex="-1">' + esc(a.titolo) + '</h2></div></div>' +
       (luogo(a) ? '<p class="m-luogo">' + U.icona('luogo') + '<span>' + esc(luogo(a)) + (raggio && distanze[a.id] != null ? ' · <b>' + km(distanze[a.id]) + '</b> da ' + esc(nomeRaggio()) : '') + '</span></p>' : '') +
+      // descrizione completa: arriva dalla scheda a pezzi (caricaDettaglio), intanto si dice che sta arrivando
+      '<section class="m-descr" aria-labelledby="hDescr"><h3 class="m-h3" id="hDescr">Descrizione</h3>' +
+        '<div class="m-descr-corpo in-carico" id="mDescr"><p class="muted">Carico la descrizione…</p></div></section>' +
+      '<div class="m-pills" id="mInBreve">' + inBreve(a) + '</div>' +
       '<dl class="kv m-kv">' +
         // del Demanio a volte si conosce solo il termine per le offerte (js/formato.js)
         '<div><dt>' + (D.asta || !D.termine ? 'Data asta' : 'Termine offerte') + '</dt><dd>' + (xd ? U.dataIt(xd.data) + (xd.ora ? ' ' + esc(xd.ora) : '') : '—') + (q ? ' <small>(' + esc(q) + ')</small>' : '') + '</dd></div>' +
@@ -531,7 +607,9 @@
         '<div><dt>Offerta minima</dt><dd>' + (min ? U.eur(min) : '—') + '</dd></div>' +
         '<div><dt>Sconto sul valore</dt><dd>' + (sc != null ? U.pct(sc, 0) + aff : '<span class="muted">non stimato</span>') + '</dd></div>' +
       '</dl>' +
+      '<p class="m-fonte-valore" id="mFonteValore" hidden></p>' +
       (p == null ? '<p class="m-nota">Senza punteggio: per calcolarlo serve il valore di mercato (stima del perito o prezzo della prima asta), non ancora disponibile per questa asta. Non lo inventiamo.</p>' : '') +
+      '<div class="m-controlli-box" id="mDaControllare"></div>' +
       '<div class="m-azioni"><a class="btn" href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + esc(a.id) + '">Apri la scheda' + U.icona('freccia') + '</a>' +
         (avviso ? '<a class="btn ghost" href="' + esc(avviso) + '" target="_blank" rel="noopener">Avviso originale' + U.icona('esterno') + '<span class="sr-only"> (si apre in una nuova scheda)</span></a>' : '<span class="muted">Link all\'avviso mancante</span>') +
       '</div></div>';
@@ -577,6 +655,84 @@
       if (tot > 1) fig.insertAdjacentHTML('beforeend', '<span class="m-nfoto">' + num(tot) + ' foto nella scheda</span>');
     }, function () { fig.classList.remove('in-carico'); });
   }
+  // dati in breve dell'anteprima, solo quelli che l'asta ha: stato, superficie (con la provenienza se letta dal testo),
+  // vani, piano, tentativo e aste andate deserte. Prima dai dati dell'elenco, poi dalla scheda a pezzi. La superficie solo
+  // quando si sa da dove viene (superficieDa, che c'è solo nella scheda a pezzi): ogni numero con la sua fonte.
+  function inBreve(x) {
+    // piano: anche un numero (0 è il piano terra); vuoto o di soli spazi non si mostra
+    var t = [], tn = Number(x.tentativo) || 0, des = Number(x.deserte) || 0, v = Number(x.vani) || 0, pi = x.piano == null ? '' : String(x.piano).trim();
+    if (x.stato === 'libero') t.push(['p-good', 'Libero']);
+    else if (x.stato === 'occupato') t.push(['p-warn', 'Occupato']);
+    if (x.superficieMq > 0 && x.superficieDa) t.push(['p-neutral', num(Math.round(x.superficieMq)) + ' m²' + (x.superficieDa === 'testo' ? ' <small>letta dal testo</small>' : '')]);
+    if (v > 0) t.push(['p-neutral', String(v).replace('.', ',') + (v === 1 ? ' vano' : ' vani')]);
+    if (pi) t.push(['p-neutral', (/^piano\b/i.test(pi) ? '' : 'Piano ') + esc(pi)]);
+    if (tn) t.push(['p-info', tn + '° tentativo' + (des > 0 ? ' · ' + des + (des === 1 ? ' asta deserta' : ' aste deserte') : '')]);
+    return t.map(function (p) { return '<span class="pill ' + p[0] + '">' + p[1] + '<span class="sr-only">.</span></span>'; }).join('');
+  }
+  // Il titolo del Portale è l'inizio della descrizione: se è intero (senza "…") non si ripete. Senza guardare le maiuscole
+  // (spesso la descrizione è tutta in maiuscolo e il titolo no: 1.635 aste nei dati del 28/11), e solo se il titolo finisce
+  // dove finisce una parola della descrizione ("Appartamento" non si toglie da "Appartamentino").
+  function testoDescrizione(a, d) {
+    var t = String(d || '').trim(), tit = String(a.titolo || '').trim(), L = /[0-9A-Za-zÀ-ÖØ-öø-ÿ]/;
+    var spezza = L.test(tit.slice(-1)) && L.test(t.charAt(tit.length));
+    if (t && tit && !/…$/.test(tit) && !spezza && t.slice(0, tit.length).toLowerCase() === tit.toLowerCase()) t = t.slice(tit.length).replace(/^[\s.,;:–-]+/, '');
+    return t;
+  }
+  function scriviDescrizione(a, d) {
+    var box = $('#mDescr');
+    if (!box || scelta !== a.id) return;
+    box.classList.remove('in-carico');
+    var origine = d && d.descrizione || a.descrizione, t = testoDescrizione(a, origine);
+    if (!origine) { box.innerHTML = '<p class="muted">Descrizione non disponibile qui: la trovi nell\'avviso originale.</p>'; return; }
+    if (!t) { box.innerHTML = '<p class="muted">Nessuna descrizione oltre al titolo: i dettagli sono nell\'avviso originale e nella perizia.</p>'; return; }
+    // testo che finisce a metà frase (come nella scheda, che misura il testo intero della fonte, titolo compreso) o accorciato
+    // con "…": il testo intero è nell'avviso
+    var aMeta = String(origine).trim().length > 200 && !/[.!?;:)\]»"'”…]\s*$/.test(t), corto = aMeta || /…\s*$/.test(t);
+    box.innerHTML = '<p class="m-descr-t" id="mDescrT">' + esc(t) + (aMeta ? '…' : '') + '</p>' +
+      (corto ? '<p class="m-nota-breve">Testo accorciato: per intero nell\'avviso originale.</p>' : '') +
+      '<button type="button" class="m-leggi" data-leggi aria-expanded="false" aria-controls="mDescrT" hidden>Leggi tutto</button>';
+    // "Leggi tutto" solo se il testo non entra nelle righe mostrate
+    var p = $('#mDescrT'), b = box.querySelector('[data-leggi]');
+    if (p.scrollHeight > p.clientHeight + 2) b.hidden = false; else p.classList.add('intera');
+  }
+  // da dove viene il valore su cui si calcola lo sconto (ogni numero con la sua fonte e l'affidabilità). Lo sconto è il costo
+  // totale al prezzo base (prezzo più imposte e spese: js/punteggio.js) rispetto a questo valore, non il valore con i costi.
+  function scriviFonteValore(a, d) {
+    var el = $('#mFonteValore');
+    if (!el || scelta !== a.id || !d || !d.valoreEtichetta || !(d.valore > 0) || sconto(a) == null) return;
+    // la fonte dopo un trattino, non tra parentesi: alcune etichette ne hanno già ("indicata nell'avviso (PVP)", quelle OMI)
+    var et = String(d.valoreEtichetta);
+    el.innerHTML = '<b>Valore usato per lo sconto:</b> ' + esc(U.eur(d.valore)) + ' – ' + esc(et.charAt(0).toLowerCase() + et.slice(1)) +
+      (d.affidabilita ? '; affidabilità ' + esc(d.affidabilita) : '') + '. Lo sconto confronta questo valore con il costo totale al prezzo base, costi d\'asta compresi.';
+    el.hidden = false;
+  }
+  // punti da controllare trovati nel testo dell'avviso (js/estrai.js, durante la raccolta) e link ai punti critici della
+  // perizia nella scheda, solo se la perizia è sul Portale (il lettore la scarica da lì)
+  function scriviControlli(a, d) {
+    var box = $('#mDaControllare');
+    if (!box || scelta !== a.id || !d) return;
+    var r = Array.isArray(d.rischi) ? d.rischi.filter(function (x) { return x && x.etichetta; }) : [];
+    var per = d.allegati && U.linkSicuro(d.allegati.perizia), h = '';
+    if (r.length) h += '<section class="m-controlli" aria-labelledby="hControlli"><h3 class="m-h3" id="hControlli">Da controllare <small>trovato nel testo dell\'avviso</small></h3><ul>' +
+      r.map(function (x) { return '<li>' + U.icona('allerta') + '<span>' + esc(x.etichetta) + '</span></li>'; }).join('') +
+      '</ul><p class="m-nota-breve">Le frasi esatte sono nella scheda dell\'asta.</p></section>';
+    if (a.categoria === 'immobile' && per && /^https:\/\/resource-pvp\.giustizia\.it\//.test(per))
+      h += '<a class="m-perizia" href="scheda.html?id=' + encodeURIComponent(a.id) + '#sez-perizia" data-passa="id:' + esc(a.id) + '">' + U.icona('documento') +
+        '<span><b>Punti critici della perizia</b><span class="sr-only">. </span><small>Nella scheda la leggo per te: abusi, occupazione, vincoli, spese</small></span>' + U.icona('freccia') + '</a>';
+    box.innerHTML = h;
+  }
+  // descrizione completa e dati della scheda a pezzi (js/dettagli.js): un solo file, scaricato quando si apre l'anteprima
+  function caricaDettaglio(a) {
+    var D = window.Dettagli, attesa = D && D.carica ? D.carica(a.id) : Promise.resolve(null);
+    attesa.then(function (d) {
+      if (scelta !== a.id) return;
+      var ib = $('#mInBreve');
+      if (d && ib) ib.innerHTML = inBreve(d);
+      scriviFonteValore(a, d);
+      scriviDescrizione(a, d);
+      scriviControlli(a, d);
+    }, function () { scriviDescrizione(a, null); });
+  }
   function apriAsta(a, ritorno) {
     if (!a) return;
     if (!ritorno) elencoPunto = null;
@@ -588,19 +744,22 @@
     el.setAttribute('aria-labelledby', 'hScheda');
     apriFoglio('scheda');
     caricaFoto(a);
+    caricaDettaglio(a);
     aggiornaScelto();
     if (conPosizione(a)) segna([a.lat, a.lng]);
     fuoco($('#hScheda'));
   }
   function mostraPunto(lista, latlng) {
     lista.sort(migliore);
+    // stesse coordinate o a pochi metri (stessoPunto): la nota dice quale dei due, non "stesse coordinate" per tutte
+    var stesse = lista.every(function (x) { return x.lat === lista[0].lat && x.lng === lista[0].lng; });
     elencoPunto = lista; scelta = null; aggiornaScelto();
     var att = document.activeElement;
     if (att && att !== document.body && !$('#mScheda').contains(att)) ritornoFuoco = att;
     var el = $('#mScheda');
     el.innerHTML = '<div class="m-foglio-testa">' + MANIGLIA + '<span class="m-eti">Stesso punto</span>' + CHIUDI + '</div>' +
       '<div class="m-foglio-corpo"><h2 id="hScheda" tabindex="-1" class="m-punto-titolo">' + aste(lista.length) + ' in questo punto</h2>' +
-      '<p class="note">Hanno le stesse coordinate (spesso più lotti dello stesso immobile): scegli quella da vedere.</p>' +
+      '<p class="note">' + (stesse ? 'Hanno le stesse coordinate' : 'Sono a pochi metri l\'una dall\'altra e sulla mappa si coprono') + ' (spesso più lotti dello stesso immobile): scegli quella da vedere.</p>' +
       '<ol class="m-voci">' + lista.map(voce).join('') + '</ol></div>';
     apriFoglio('scheda');
     segna(latlng);
@@ -1048,7 +1207,9 @@
       scelta = null; elencoPunto = null; segna(null); aggiornaScelto();
       var sc = $('.m-lato-scorri'); sc.inert = false; sc.removeAttribute('inert');
       if (!silenzioso && ritornoFuoco && document.contains(ritornoFuoco) && ritornoFuoco.getClientRects().length) fuoco(ritornoFuoco);
-      else if (!silenzioso) fuoco($('#map'));
+      // su telefono la voce di partenza sta nel foglio della zona, ormai chiuso e nascosto: non prende il fuoco,
+      // che finiva in cima alla pagina; allora va alla mappa (collaudo del 2/12)
+      if (!silenzioso && document.activeElement !== ritornoFuoco) fuoco($('#map'));
       ritornoFuoco = null;
     }
     if (nome === 'regione') { regioneFissa = null; el.classList.remove('fissa'); ristilizza(); }
@@ -1488,7 +1649,11 @@
     else if (nav && nav.type === 'back_forward' && v && v.c && isFinite(v.z)) mappa.setView(v.c, v.z, { animate: false });
     else mappa.fitBounds(ITALIA, paddingVista());
     // tasto destro (computer): misura la distanza da quel punto
-    mappa.on('contextmenu', function (e) { if (!TOCCO.matches && datiPronti) impostaRaggio(e.latlng.lat, e.latlng.lng, false); });
+    mappa.on('contextmenu', function (e) {
+      if (TOCCO.matches || !datiPronti) return;
+      impostaRaggio(e.latlng.lat, e.latlng.lng, false);
+      U.toast('Distanza misurata dal punto del clic destro: cambiala o toglila nei filtri');
+    });
   }
 
   function vistaDaFiltri() {
@@ -1571,6 +1736,14 @@
     document.addEventListener('click', function (e) {
       var v = e.target.closest && e.target.closest('.m-voce');
       if (v) { apriAsta(perId[v.getAttribute('data-id')], v.closest('#mScheda') ? true : false); return; }
+      // "Leggi tutto" della descrizione nell'anteprima
+      var lg = e.target.closest && e.target.closest('[data-leggi]');
+      if (lg) {
+        var pt = document.getElementById(lg.getAttribute('aria-controls')), apri = lg.getAttribute('aria-expanded') !== 'true';
+        if (pt) pt.classList.toggle('aperta', apri);
+        lg.setAttribute('aria-expanded', String(apri)); lg.textContent = apri ? 'Riduci' : 'Leggi tutto';
+        return;
+      }
       var x = e.target.closest && e.target.closest('[data-chiudi]');
       if (x) { var f = x.closest('.m-foglio'); if (f) chiudiFoglio(Object.keys(FOGLI).filter(function (k) { return $(FOGLI[k]) === f; })[0]); return; }
       if (e.target.closest && e.target.closest('[data-indietro]') && elencoPunto) { mostraPunto(elencoPunto, segno && segno.getLatLng()); return; }

@@ -187,11 +187,13 @@
 
   // termineOfferte: 'AAAA-MM-GG' o 'AAAA-MM-GGTHH:MM' (dal dettaglio del PVP); se manca, il giorno prima dell'asta
   function dataCauzione(a) {
-    if (a.termineOfferte) {
+    // un termine che non può essere giusto (js/formato.js) non conta: vale la regola del giorno prima
+    var F = NODE ? require('./formato.js') : root.Formato, dubbio = F && F.date(a).termineDubbio;
+    if (a.termineOfferte && !dubbio) {
       var p = String(a.termineOfferte).split('T');
       return { data: p[0], ora: p[1] ? p[1].slice(0, 5) : null, nota: 'termine per le offerte indicato nell\'avviso' };
     }
-    return { data: piu(a.dataAsta, -1), ora: null, nota: 'di solito il giorno prima dell\'asta: verifica il termine nell\'avviso' };
+    return { data: piu(a.dataAsta, -1), ora: null, nota: dubbio ? 'il termine scritto nell\'avviso non torna: qui il giorno prima dell\'asta, verificalo nell\'avviso' : 'di solito il giorno prima dell\'asta: verifica il termine nell\'avviso' };
   }
 
   // stessi ingressi di js/punteggio.js (inputCosto), con l'offerta scelta e il regime del profilo
@@ -386,12 +388,18 @@
       rischioSforamento: prof.prudenza === 'prudente' ? 0 : ultimoRischio, sogliaRischio: soglia, regola: testoRegola(prof.prudenza),
       candidati: lista.length
     };
+    // la prima e l'ultima asta per data dell'asta: le scelte sono in ordine di termine per le offerte, che può cadere giorni
+    // prima (dal Portale) e non segue la data dell'asta; con la prima e l'ultima scelta veniva "tra il 20/01/2027 e il 15/01/2027"
+    // o "il 15/01/2027" con un'asta del 20/01 in mezzo (revisione del 2/12/2026)
+    var dateAste = scelte.map(function (c) { return c.dataAsta; }).sort(), primaData = dateAste[0], ultimaData = dateAste[dateAste.length - 1];
     sintesi.testo = scelte.length
-      ? 'Piano con ' + scelte.length + (scelte.length === 1 ? ' asta' : ' aste') + ' tra il ' + dataIt(scelte[0].dataAsta) + ' e il ' + dataIt(scelte[scelte.length - 1].dataAsta) +
+      ? 'Piano con ' + scelte.length + (scelte.length === 1 ? ' asta' : ' aste') +
+        // una sola data (una sola asta, o tutte lo stesso giorno): "il …", non "tra il 02/02/2027 e il 02/02/2027"
+        (primaData === ultimaData ? ' il ' + dataIt(primaData) : ' tra il ' + dataIt(primaData) + ' e il ' + dataIt(ultimaData)) +
         // il guadagno non si scrive qui: la pagina mostra una cifra sola, la media delle simulazioni (simula), che tiene conto
         // della regola di cassa e di chi cerca una sola casa; la somma diretta (guadagnoAttesoTotale) per "ci vado a vivere"
         // contava anche le case che non servono più (caso reale del 26/10/2026: 72.160 € contro 43.516 € simulati)
-        ': vincendole tutte servirebbero ' + eur(cassaTutte) + ' di cassa su ' + eur(prof.capitale) + '.'
+        (scelte.length === 1 ? ': vincendola servirebbero ' : ': vincendole tutte servirebbero ') + eur(cassaTutte) + ' di cassa su ' + eur(prof.capitale) + '.'
       : (lista.length ? 'Nessuna delle ' + lista.length + ' aste candidate entra nel piano con le tue regole.' : 'Nessuna asta candidata') + ': meglio aspettare che forzare un piano.';
     var ordineMotivi = Object.keys(motivi).sort(function (x, y) { return motivi[y] - motivi[x]; });
     return { prudenza: prof.prudenza, scelte: scelte, escluse: escluse.slice(0, 30), motivi: motivi, motiviPrincipali: ordineMotivi.slice(0, 5), sintesi: sintesi };

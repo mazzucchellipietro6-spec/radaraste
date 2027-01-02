@@ -19,6 +19,16 @@ test('candidati: solo future, nuove da ieri o ribassate da ieri', () => {
   assert.deepEqual(c.map((x) => x.motivo).sort(), ['nuovo-tentativo', 'ribasso']);
 });
 
+test('candidati: fuori le aste con il termine per le offerte già passato, anche se l\'asta è più avanti', () => {
+  const giorno = (n) => new Date(Date.parse(OGGI + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+  // prezzo ribassato ieri, avviso di due mesi fa
+  const x = (termineOfferte, o) => ({ id: 'pvp-9', dataAsta: giorno(3), pubblicata: giorno(-60), dataRibasso: giorno(-1), termineOfferte, ...o });
+  assert.equal(K.candidati([x(giorno(-1) + 'T12:00')], OGGI).length, 0);
+  assert.equal(K.candidati([x(OGGI + 'T12:00'), x(giorno(2) + 'T12:00'), x(undefined)], OGGI).length, 3);
+  // un termine prima della pubblicazione non può essere giusto: l'asta resta
+  assert.equal(K.candidati([x(giorno(-300) + 'T12:00')], OGGI).length, 1);
+});
+
 test('analizza: affare con segnali e riassunto a regole, scadenza dichiarata se manca', () => {
   const x = K.analizza({ asta: asta({}), motivo: 'nuovo-tentativo' }, { T });
   assert.equal(x.scarto, null);
@@ -165,4 +175,19 @@ test('tentativo stimato dal prezzo di un tentativo precedente dello storico, det
   const js = require('node:fs').readFileSync(require('node:path').join(__dirname, '../scripts/cacciatore.mjs'), 'utf8');
   assert.match(js, /const schede = await leggiSchede\(fileCollegati\(fileAste\)\.dettagli\);/);
   assert.match(js, /a\.storico = s\.storico/);
+});
+
+test('analizza: prima asta a metà della stima o meno, o importi incoerenti → scartata, mai tra gli affari (controllo del 18/12/2026)', () => {
+  // come il capannone di Lodi, tra gli affari del 17/12 con sconto 70% e punteggio 80
+  const cap = K.analizza({ asta: asta({ tipo: 'Immobile industriale', prezzoBase: 95000, offertaMinima: 71250, stima: 354000, primoPrezzo: null, superficieMq: 1080, tentativo: 1, deserte: 0 }) }, { T });
+  assert.match(cap.scarto, /^valore poco affidabile: Nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti/);
+  // lo stesso al 2° tentativo
+  const sec = K.analizza({ asta: asta({ tipo: 'Immobile industriale', prezzoBase: 71250, offertaMinima: 53437.5, stima: 354000, primoPrezzo: 95000, superficieMq: 1080, tentativo: 2, deserte: 1 }) }, { T });
+  assert.match(sec.scarto, /^valore poco affidabile: La prima asta che risulta nello storico del Portale/);
+  // veicolo con 5 aste deserte e la sola stima dell'avviso (come pvp-4677790, tra gli affari del 19/12 con punteggio 87): scartato
+  const auto = K.analizza({ asta: asta({ categoria: 'auto', tipo: 'Autoveicoli e cicli', prezzoBase: 1500, offertaMinima: 1125, stima: 9000, primoPrezzo: 5000, superficieMq: null, tentativo: 6, deserte: 5 }) }, { T });
+  assert.match(auto.scarto, /^valore poco affidabile: 5 aste andate deserte: il mercato non ha confermato la stima/);
+  const inc = K.analizza({ asta: asta({ prezzoBase: 912, offertaMinima: 684000, stima: null, primoPrezzo: null, tentativo: 1, deserte: 0 }) }, { T });
+  assert.equal(inc.scarto, 'valore di mercato non stimabile');
+  assert.match(inc.nonSappiamo.join(), /uno dei due importi è sbagliato/);
 });

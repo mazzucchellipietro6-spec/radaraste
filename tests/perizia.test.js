@@ -189,6 +189,8 @@ test('«libero da pesi, vincoli e servitù» non dice chi abita il bene e non è
     assert.equal(tema(r, 'occupazione').esito, 'assente', frase);
   }
   assert.equal(tema(leggi('Il bene risulta libero da persone e cose.'), 'occupazione').esito, 'ok');
+  // negata, la formula non è più rassicurante
+  assert.equal(tema(leggi('L\'immobile non è libero da vincoli.'), 'vincoli').esito, 'assente');
 });
 
 test('occupazione: «occupato» senza dire da chi e contratto non opponibile sono problemi', () => {
@@ -211,4 +213,138 @@ test('costi: l\'importo è quello della voce, non il valore di stima citato dopo
   assert.equal(c.esito, 'info');
   assert.equal(c.problemi[0].importo, undefined);
   assert.equal(c.importi, undefined, 'nessuna somma di costi inventata');
+});
+
+// Casi del 28/11 da altre 8 perizie vere del Portale (frasi riscritte senza nomi né dati personali)
+test('ipotesi, formule generiche e domande al gerundio non sono problemi', () => {
+  const r = leggi(
+    'VI. in caso di irregolarità urbanistica o edilizia, il controllo della possibilità di sanatoria e gli eventuali costi della stessa;\n' +
+    'II. l\'individuazione dello stato di possesso degli immobili precisando se siano occupati da terzi ed a che titolo;\n' +
+    'IX. nel caso di quota indivisa, relazione in ordine al fatto che il bene risulti comodamente divisibile;\n' +
+    'Le informazioni riguardano l\'esistenza di eventuali servitù, gravami apparenti, vincoli e usi civici.\n' +
+    '4) Eventuali oneri condominiali insoluti;'
+  );
+  for (const k of ['urbanistica', 'occupazione', 'quota', 'vincoli', 'condominio']) assert.equal(tema(r, k).nProblemi, 0, k);
+});
+
+test('moduli vuoti, indice con i puntini e titoli in maiuscolo', () => {
+  const r = leggi(
+    'Spese straordinarie di gestione già deliberate ma non ancora scadute: €.\n' +
+    'Spese condominiali scadute ed insolute alla data della perizia: €.\n' +
+    'Servitù, censo, livello, usi civici' + '.'.repeat(120) + ' 7\n' +
+    '3.3.1.7 CONFORMITÀ, DIFFORMITÀ, NON DEFINIBILITÀ CATASTALE\n' +
+    'TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI'
+  );
+  for (const k of ['condominio', 'vincoli', 'catasto']) assert.equal(tema(r, k).nProblemi, 0, k);
+  assert.equal(tema(leggi('Spese condominiali scadute ed insolute alla data della perizia: € 1.850,00.'), 'condominio').problemi[0].importo, 1850);
+});
+
+test('"Servitù NO", formalità cancellabili e provenienza: non sono vincoli di oggi', () => {
+  assert.equal(tema(leggi('Servitù NO'), 'vincoli').esito, 'ok');
+  assert.equal(tema(leggi('Le trascrizioni pregiudizievoli cancellabili hanno un costo fisso di € 294,00.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('Provenienza ultraventennale: atto di donazione di nuda proprietà con riserva di usufrutto, poi ricongiuntosi alla nuda proprietà per decesso dell\'usufruttuario.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('- Il bene non rientra nella tipologia di alloggio classificato o classificabile di edilizia convenzionata o agevolata.'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('Sull\'area grava una servitù di passaggio a favore del fondo confinante, trascritta nel 1998.'), 'vincoli').esito, 'problema');
+});
+
+test('quote: ½ e ½ nella stessa frase fanno l\'intero; le note "a favore di ... contro ..." non sono la vendita', () => {
+  assert.equal(tema(leggi('In testa alla ditta, diritto di proprietà per ½ in regime di comunione dei beni e diritto di proprietà per ½ in regime di comunione dei beni.'), 'quota').nProblemi, 0);
+  assert.equal(tema(leggi('Ipoteca volontaria a favore di una banca per il diritto di proprietà della quota di 1/2 e contro il debitore.'), 'quota').nProblemi, 0);
+  assert.equal(tema(leggi('Considerato che la quota posta in vendita è pari a ½ del valore dell\'appartamento.'), 'quota').esito, 'problema');
+});
+
+test('altri falsi allarmi: glossario catastale, nome di un piano, "Costruire", contratti assenti', () => {
+  assert.equal(tema(leggi('Immobili senza rendita catastale: F/1: area urbana – F/2: unità collabenti – F/3: unità in corso di costruzione.'), 'conservazione').nProblemi, 0);
+  assert.equal(tema(leggi('Il vigente Piano di Recupero Urbanistico di Insediamenti Abusivi classifica l\'area in zona B1.'), 'urbanistica').nProblemi, 0);
+  assert.equal(tema(leggi('Permesso di Costruire in Sanatoria n. 62 del 09/03/2007;'), 'costi').nProblemi, 0);
+  assert.equal(tema(leggi('All\'accesso il lotto è risultato privo di contratti di locazione registrati.'), 'occupazione').nProblemi, 0);
+  // e i problemi veri restano
+  assert.equal(tema(leggi('Nel cortile sono presenti volumetrie realizzate in assenza di titolo edilizio, per le quali si dovrà procedere alla loro demolizione.'), 'urbanistica').esito, 'problema');
+  assert.equal(tema(leggi('L\'edificio presenta una copertura in eternit che deve essere rimossa.'), 'conservazione').esito, 'problema');
+  assert.equal(tema(leggi('Oneri di regolarizzazione urbanistica 12.803,00 €'), 'costi').problemi[0].importo, 12803);
+});
+
+test('casi veri del 01/12: problemi che restano (muffa dopo "in quanto", quota pari a ½ ripetuta, impianti non conformi, date)', () => {
+  // frasi riscritte dalle perizie 4651585, 4667515, 4665256 e 4668060
+  assert.equal(tema(leggi('Le condizioni manutentive sono precarie, gli ambienti non risultano salubri in quanto sono ben visibili tracce di muffa e umidità sulle pareti.'), 'conservazione').esito, 'problema');
+  assert.equal(tema(leggi('La quota posta in vendita è pari a ½ del valore: valore dell\'appartamento € 100.000, valore della quota pari a ½ € 50.000.'), 'quota').esito, 'problema');
+  assert.equal(tema(leggi('CONFORMITÀ IMPIANTI VERIFICATA APPARENTEMENTE NON CONFORMI'), 'impianti').esito, 'problema');
+  // titolo in maiuscolo senza esito: si salta
+  assert.equal(tema(leggi('TRASCRIZIONI PREGIUDIZIEVOLI NON CANCELLABILI'), 'vincoli').nProblemi, 0);
+  // proprietà piena tra due persone, con le date dell'atto nella stessa frase
+  assert.equal(tema(leggi('Con atto del 06/08/1982, trascritto il 10/08/1982, l\'immobile fu trasferito ad A, diritto di proprietà per ½ e B, diritto di proprietà per ½.'), 'quota').nProblemi, 0);
+});
+
+// Revisione del 01/12: le regole nuove non devono nascondere problemi veri. Frasi inventate per la revisione (nessun dato
+// vero), ognuna nascosta dalla versione del commit 339b8d4.
+const problema = (frase, k, perche) => assert.equal(tema(leggi(frase), k).esito, 'problema', perche || frase);
+
+test('revisione 01/12: ipotesi vere sì, ma "nel caso di specie", la pioggia, "eventualmente" e un importo sono fatti', () => {
+  problema('Nel caso di specie si vende la nuda proprietà del bene.', 'quota', '"nel caso di specie" è questo immobile');
+  problema('In caso di pioggia si verificano infiltrazioni d\'acqua nel soggiorno.', 'conservazione');
+  problema('Il bene, in caso di pioggia, presenta infiltrazioni dal tetto.', 'conservazione');
+  problema('In caso di aggiudicazione l\'immobile resterà occupato dal conduttore.', 'occupazione');
+  problema('La veranda, eventualmente sanabile, è abusiva.', 'urbanistica');
+  const c = tema(leggi('Eventuali spese condominiali insolute: € 1.200,00.'), 'condominio');
+  assert.equal(c.esito, 'problema');
+  assert.equal(c.problemi[0].importo, 1200);
+  problema('L\'amministratore ha comunicato eventuali spese straordinarie già deliberate per € 15.000,00 per il rifacimento della facciata.', 'condominio');
+  assert.equal(tema(leggi('Gli eventuali costi di regolarizzazione catastale sono stimati in € 1.000,00.'), 'costi').problemi[0].importo, 1000);
+  // le domande al gerundio dell'esperto che racconta restano lette
+  problema('Lo scrivente ha consultato l\'archivio comunale verificando se le opere fossero state autorizzate: la veranda risulta realizzata in assenza di titolo edilizio.', 'urbanistica');
+  problema('Il custode ha sentito l\'occupante accertando se avesse un titolo: l\'immobile è occupato da terzi senza titolo.', 'occupazione');
+});
+
+test('revisione 01/12: puntini e righe in maiuscolo con un valore o un esito restano lette', () => {
+  assert.equal(tema(leggi('Spese condominiali scadute ed insolute alla data della perizia ........ € 1.850,00'), 'condominio').problemi[0].importo, 1850);
+  problema('Stato di possesso ' + '.'.repeat(60) + ' occupato dal debitore e dalla sua famiglia, che vi risiede stabilmente, e da un conduttore con contratto di locazione registrato', 'occupazione');
+  problema('L\'IMMOBILE NON È CONFORME URBANISTICAMENTE', 'urbanistica');
+  problema('GLI IMPIANTI NON SONO A NORMA', 'impianti');
+  problema('LA PLANIMETRIA CATASTALE NON CORRISPONDE ALLO STATO DEI LUOGHI', 'catasto');
+  problema('FABBRICATO NON ACCATASTATO AL CATASTO FABBRICATI', 'catasto');
+  problema('DOMANDA GIUDIZIALE TRASCRITTA NON CANCELLABILE', 'vincoli');
+  problema('CONTRATTO DI LOCAZIONE OPPONIBILE ALLA PROCEDURA', 'occupazione');
+  problema('IMMOBILE CONCESSO IN LOCAZIONE A TERZI', 'occupazione');
+  // i titoli restano saltati
+  assert.equal(tema(leggi('3.8.2.9 CONFORMITÀ, DIFFORMITÀ, NON DEFINIBILITÀ URBANISTICA'), 'urbanistica').nProblemi, 0);
+  assert.equal(tema(leggi('Servitù, censo, livello, usi civici' + '.'.repeat(120) + ' 7'), 'vincoli').nProblemi, 0);
+});
+
+test('revisione 01/12: negazione lontana solo nella stessa proposizione; "Servitù: NO, salvo quella di passaggio…"', () => {
+  problema('Non è presente l\'ascensore e il bagno, al piano secondo dell\'edificio, presenta muffa diffusa.', 'conservazione');
+  problema('Servitù NO, salvo quella di passaggio a favore del fondo confinante.', 'vincoli');
+  problema('Servitù: NO, salvo quella di passaggio a favore del fondo confinante.', 'vincoli');
+  assert.equal(tema(leggi('Servitù: nessuna, salvo quelle risultanti dai titoli.'), 'vincoli').esito, 'ok');
+  assert.equal(tema(leggi('Servitù NO'), 'vincoli').esito, 'ok');
+});
+
+test('revisione 01/12: provenienza, decesso, "cancellabile", piano di recupero e categoria F/2 non nascondono i problemi', () => {
+  problema('Nell\'atto di provenienza è costituita una servitù di passaggio carraio a favore del fondo confinante.', 'vincoli');
+  problema('Con l\'atto di provenienza il debitore ha acquistato la nuda proprietà; l\'usufrutto è riservato alla madre, tuttora vivente.', 'vincoli');
+  problema('A seguito del decesso del proprietario, grava sull\'immobile il diritto di abitazione del coniuge superstite.', 'vincoli');
+  problema('La domanda giudiziale trascritta nel 2010 non è cancellabile con il decreto di trasferimento.', 'vincoli');
+  problema('La trascrizione del sequestro conservativo è cancellabile, mentre la domanda giudiziale trascritta nel 2009 resterà a carico dell\'aggiudicatario.', 'vincoli');
+  assert.equal(tema(leggi('Formalità cancellabili: trascrizione del sequestro conservativo.'), 'vincoli').nProblemi, 0, 'etichetta subito prima');
+  problema('Formalità cancellabili: sequestro conservativo; resta la servitù di passaggio a favore del fondo vicino.', 'vincoli');
+  problema('Il fabbricato, ricadente nel Piano di Recupero degli Insediamenti Abusivi, è stato realizzato in assenza di titolo edilizio.', 'urbanistica');
+  problema('Censito in categoria F/2: unità collabente; il fabbricato è un rudere in stato di abbandono.', 'conservazione');
+  // restano non problemi: usufrutto estinto, rimando generico all'atto
+  assert.equal(tema(leggi('Atto di donazione con riserva di usufrutto a favore del donante, usufruttuario poi deceduto il 15/02/1990 (data inventata).'), 'vincoli').nProblemi, 0);
+  assert.equal(tema(leggi('Rimarranno a carico dell\'acquirente tutte le formalità indicate nell\'atto di provenienza, compresi i vincoli, servitù, convenzioni e quant\'altro.'), 'vincoli').nProblemi, 0);
+  problema('Rimarranno a carico dell\'acquirente le formalità indicate nell\'atto di provenienza, compresa la servitù di passaggio a favore del mappale confinante.', 'vincoli');
+});
+
+test('revisione 01/12: quote "per ½ e per ½" solo se fanno l\'intero dello stesso diritto; note di pignoramento e d\'acquisto', () => {
+  problema('Il bene è di proprietà del debitore per 1/2 e del coniuge, non esecutato, per 1/2; si vende la quota di 1/2.', 'quota');
+  problema('Al debitore spetta la nuda proprietà per 1/2 e al fratello la nuda proprietà per 1/2, mentre l\'usufrutto è della madre.', 'quota');
+  problema('Trascrizione del pignoramento a favore della banca contro il debitore, per la quota di 1/2 della piena proprietà.', 'quota');
+  problema('Atto di compravendita trascritto a favore del debitore e contro il venditore, per la quota di 1/2 della piena proprietà.', 'quota');
+});
+
+test('revisione 01/12: spese condominiali con il fatto prima delle parole', () => {
+  problema('Sono presenti spese condominiali arretrate, come comunicato dall\'amministratore.', 'condominio');
+  problema('Esiste una morosità nei confronti del condominio, come riferito dall\'amministratore.', 'condominio');
+  problema('L\'amministratore ha segnalato arretrati condominiali.', 'condominio');
+  assert.equal(tema(leggi('- Spese condominiali scadute ed insolute alla data della perizia - Sono stati riscontrati i seguenti vincoli o dotazioni condominiali - Ulteriori avvertenze -'), 'condominio').nProblemi, 0);
+  assert.equal(tema(leggi('Spese condominiali insolute: ........ €'), 'condominio').nProblemi, 0, 'modulo vuoto con i puntini');
 });

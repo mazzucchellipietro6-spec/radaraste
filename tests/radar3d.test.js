@@ -236,6 +236,73 @@ test('esagoni: altezza = numero di aste, colore = sconto medio delle sole affida
   assert.equal(R.esagono([]).n, 0);
 });
 
+test('ribasso dal primo prezzo: solo dal 2° tentativo e con il primo prezzo noto', () => {
+  const r = (prezzoBase, primoPrezzo, tentativo) => R.ribassoDalPrimo({ prezzoBase, primoPrezzo, tentativo });
+  assert.equal(r(75, 100, 2), 0.25);
+  assert.equal(r('75', '100', '2'), 0.25);
+  assert.equal(r(100, 100, 2), 0);
+  for (const x of [r(75, 100, 1), r(75, 100, undefined), r(75, undefined, 2), r(75, 0, 2), r(0, 100, 2), r(undefined, 100, 2), r(120, 100, 2), R.ribassoDalPrimo(null)]) assert.equal(x, null);
+});
+
+test('esagoni per ribasso: media dei soli lotti ribassati, almeno 3, colore nel posto giusto; lo sconto resta com\'era', () => {
+  const p = (ribasso, sconto) => ({ ribasso, sconto: sconto == null ? null : sconto, affidabile: sconto != null });
+  const e = R.esagono([p(0.25), p(0.35), p(0.45), p(null, 0.1)], 'ribasso');
+  assert.equal(e.n, 4); assert.equal(e.campione, 3);
+  assert.ok(Math.abs(e.media - 0.35) < 1e-12);
+  assert.equal(e.classe, 2);
+  assert.equal(R.esagono([p(0.25), p(0.35), p(null)], 'ribasso').classe, -1, 'due lotti non bastano');
+  assert.equal(R.esagono([p(0.25), p(0.35), p(0.45), p(null, 0.1)]).campione, 1, 'senza misura: lo sconto');
+  // classi a 20, 30, 40 e 50%, i limiti nella classe sopra
+  assert.deepEqual(R.PASSI_RIBASSO, [0.2, 0.3, 0.4, 0.5]);
+  assert.deepEqual([0, 0.19, 0.2, 0.3, 0.4, 0.5, 0.9].map(R.classeRibasso), [0, 0, 1, 2, 3, 4, 4]);
+  // stesso dominio a 6 colori dell'HexagonLayer, per tutte e due le misure
+  const [d0, d1] = R.DOMINIO_ESAGONI;
+  for (const x of [0.1, 0.25, 0.35, 0.45, 0.6]) {
+    const v = R.esagono([p(x), p(x), p(x)], 'ribasso');
+    assert.equal(Math.floor((v.valore - d0) / (d1 - d0) * 6), v.classe + 1);
+  }
+});
+
+test('colori del ribasso: grigio e cinque toni della stessa tinta, sempre più vicini all\'accento', () => {
+  const scala = { grigio: [154, 151, 143], chiaro: [255, 255, 255], accento: [31, 58, 95] };
+  const c = R.coloriRibasso(scala);
+  assert.equal(c.length, 6);
+  assert.deepEqual(c[0], scala.grigio);
+  assert.deepEqual(c[5], scala.accento);
+  for (let k = 2; k < 6; k++) assert.ok(c[k][0] < c[k - 1][0], 'tono ' + k);
+});
+
+test('offerte già chiuse: il punto resta sulla mappa, ma non è mai tra i migliori affari', () => {
+  const base = R.prepara(ASTE, { oggi: OGGI }), b = R.migliore(base.punti);
+  const ieri = new Date(Date.parse(OGGI + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  const con = ASTE.map((a) => a.id === b.id ? copia(a, { dataAsta: a.dataAsta > OGGI ? a.dataAsta : OGGI, termineOfferte: ieri + 'T12:00' }) : a);
+  const D = R.prepara(con, { oggi: OGGI });
+  assert.equal(D.punti.length, base.punti.length);
+  assert.equal(D.punti.find((p) => p.id === b.id).chiusa, true);
+  assert.ok(!R.migliori(D.punti, 50).some((p) => p.id === b.id));
+  // il giorno stesso conta l'ora
+  const alle12 = ASTE.map((a) => a.id === b.id ? copia(a, { termineOfferte: OGGI + 'T12:00' }) : a);
+  const chiusaAlle = (ora) => R.prepara(alle12, { oggi: OGGI, adesso: { data: OGGI, ora } }).punti.find((p) => p.id === b.id).chiusa;
+  assert.equal(chiusaAlle('11:59'), false);
+  assert.equal(chiusaAlle('12:00'), true);
+});
+
+test('pagina: giro dei migliori, scelta del colore e numeri sulla mappa', () => {
+  const html = leggi('radar3d.html'), js = leggi('js/pages/radar3d.js');
+  for (const id of ['r3AvviaGiro', 'r3Giro', 'r3GiroPrima', 'r3GiroPausa', 'r3GiroDopo', 'r3GiroFine', 'r3GiroTesto', 'r3BloccoMigliori', 'r3BloccoLegenda']) {
+    assert.equal(html.split('id="' + id + '"').length, 2, id);
+    assert.ok(js.includes("'#" + id + "'"), id + ' usato dalla pagina');
+  }
+  // la scelta del colore è sulla mappa e nella colonna (o nel foglio, su telefono), con le stesse due misure
+  assert.equal((html.match(/data-misura="ribasso" aria-pressed="true"/g) || []).length, 2);
+  assert.equal((html.match(/data-misura="sconto" aria-pressed="false"/g) || []).length, 2);
+  // con il movimento ridotto il giro parte fermo
+  assert.match(js, /giro = \{ lista: lista, i: 0, inPausa: CALMO\.matches \}/);
+  // la home porta al giro
+  assert.match(leggi('index.html'), /href="radar3d\.html\?giro=1"/);
+  assert.match(js, /GIRO = \/\[\?&\]giro=1\(&\|\$\)\//);
+});
+
 test('misure: metri per pixel con le tile da 512 px di MapLibre', () => {
   assert.ok(Math.abs(R.metriPerPixel(0, 0) - 78271.517) < 0.01);
   assert.ok(Math.abs(R.metriPerPixel(60, 1) - 78271.517 / 4) < 0.01);

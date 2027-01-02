@@ -554,3 +554,13 @@ test('file per il browser in sintassi ES5 (niente arrow function, template liter
     assert.doesNotMatch(t, /\b(let|const)\s/, f + ': let o const');
   }
 });
+
+test('linea del tempo: offerta minima più di 5 volte il prezzo base detta come dato della fonte da verificare (controllo del 18/12/2026)', () => {
+  // dati inventati sullo schema dei casi reali: 75 volte il prezzo base (manca la virgola dei centesimi) e importi che non tornano
+  const minima = SD.lineaTempo({ ...RIMORCHIO, categoria: 'immobile', prezzoBase: 80000, offertaMinima: 6000000 }, { adesso: ADESSO });
+  assert.match(evento(minima, 'asta').nota, /offerta minima 6\.000\.000\s€ nella fonte, quasi certamente sbagliata/);
+  const incerto = SD.lineaTempo({ ...RIMORCHIO, categoria: 'immobile', prezzoBase: 912, offertaMinima: 684000 }, { adesso: ADESSO });
+  assert.match(evento(incerto, 'asta').nota, /offerta minima 684\.000\s€ nella fonte: uno dei due importi è sbagliato/);
+  const normale = SD.lineaTempo({ ...RIMORCHIO, prezzoBase: 4000, offertaMinima: 3000 }, { adesso: ADESSO });
+  assert.doesNotMatch(evento(normale, 'asta').nota, /nella fonte/);
+});

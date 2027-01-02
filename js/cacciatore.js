@@ -41,9 +41,10 @@
   /* Aste da analizzare: future, pubblicate da ieri, oppure ribassate da ieri
    * (nuovo tentativo dello stesso lotto o prezzo base sceso rispetto alla raccolta precedente). */
   function candidati(aste, oggi) {
-    var ieri = piu(oggi, -1);
+    var ieri = piu(oggi, -1), F = NODE ? require('./formato.js') : root.Formato;
     return aste.filter(function (a) {
       if (!a.dataAsta || a.dataAsta < oggi) return false;
+      if (F && F.offerteChiuse(a, { data: oggi, ora: '' })) return false;   // termine per le offerte già passato: non si può più partecipare
       var nuova = a.pubblicata ? a.pubblicata >= ieri : a.vista === oggi;
       var ribassata = (a.dataRibasso && a.dataRibasso >= ieri) || (nuova && num(a.tentativo) >= 2);
       return nuova || ribassata;
@@ -139,8 +140,9 @@
   // termineOfferte arriva come 'AAAA-MM-GG' o 'AAAA-MM-GGTHH:MM' (dal dettaglio del PVP); letto con js/formato.js, che sa
   // anche quando la data del Demanio è il termine per le offerte
   function scadenza(a) {
-    var F = NODE ? require('./formato.js') : root.Formato, te = F ? F.date(a).termine : null;
+    var F = NODE ? require('./formato.js') : root.Formato, D = F ? F.date(a) : {}, te = D.termine;
     if (te) return { data: te.data, ora: te.ora || null, testo: 'Offerte entro il ' + dataIt(te.data) + (te.ora ? ' alle ' + te.ora : '') + ' (dall\'avviso)' };
+    if (D.termineDubbio) return { data: null, ora: null, testo: 'Termine per le offerte da verificare nell\'avviso: la data indicata (' + dataIt(D.termineDubbio.data) + ') non torna (asta il ' + dataIt(a.dataAsta) + ')' };
     return { data: null, ora: null, testo: 'Termine per le offerte non letto dall\'avviso: di solito scade il giorno prima dell\'asta (asta il ' + dataIt(a.dataAsta) + '), verificalo nell\'avviso' };
   }
 
@@ -209,7 +211,7 @@
     var a = x.asta, o = {
       id: a.id, titolo: a.titolo, categoria: a.categoria, tipo: a.tipo, regione: a.regione, provincia: a.provincia, comune: a.comune,
       tribunale: a.tribunale, rge: a.rge, prezzoBase: a.prezzoBase, offertaMinima: a.offertaMinima, dataAsta: a.dataAsta, ora: a.ora,
-      termineOfferte: a.termineOfferte, stato: a.stato, linkAvviso: a.linkAvviso, nFoto: a.nFoto, copertina: a.copertina, lat: a.lat, lng: a.lng,
+      termineOfferte: a.termineOfferte, stato: a.stato, linkAvviso: a.linkAvviso, pubblicata: a.pubblicata, nFoto: a.nFoto, copertina: a.copertina, lat: a.lat, lng: a.lng,
       tentativo: a.tentativo, tentativoMinimo: x.tentativoMinimo, rischi: a.rischi, motivo: x.motivo, punteggio: x.punteggio, sconto: x.sconto, costoTotale: x.costoTotale,
       offertaMax: x.offertaMax, affidabilita: x.affidabilita, valore: x.valore, rango: Math.round(x.rango * 10) / 10, scarto: x.scarto || undefined
     };

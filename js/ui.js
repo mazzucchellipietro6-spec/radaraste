@@ -256,6 +256,8 @@
             '<a class="tutte" href="' + p.href + '">Tutti gli ' + p.nome.toLowerCase() + ' →</a></div></div></div>';
         }).join('') + '</nav>' +
         '<button class="cerca-btn" type="button" data-cerca aria-label="Cerca comune, tribunale, asta">' + icona('cerca') + '<span class="testo">Cerca comune, tribunale, asta…</span><kbd>/</kbd></button>' +
+        // l'assistente (consulente d'asta) a portata di mano da ogni pagina
+        '<a class="chiedi-btn" href="consulente.html"' + (qui === 'consulente.html' ? ' aria-current="page"' : '') + ' title="Chiedi all\'assistente: scrivi quello che vuoi">' + icona('chat') + '<span class="testo">Chiedi</span><span class="sr-only"> all\'assistente</span></a>' +
         '<button class="theme-btn" type="button"></button></div>';
     }
     // barra in basso (visibile su telefono)

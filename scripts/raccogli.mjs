@@ -59,6 +59,7 @@ export function argomenti(a = process.argv.slice(2)) {
 // I campi dopo "vista" sono quelli dell'arricchimento e del punteggio, in ordine di frequenza (i valori vuoti in fondo
 // alla riga non si scrivono):
 //   numeroLotto, rialzo (rilancio minimo), rischi (chiavi di js/estrai.js; [] = testo controllato, nessun rischio),
+//   caratteristiche (giardino, box, vista mare... scritte nell'avviso: Estrai.caratteristiche; solo immobili, se presenti),
 //   tentativo (1 = prima asta trovata nell'indice), superficieMq; valore, valoreMin, valoreMax, fonteValore ('perizia',
 //   'primo-prezzo', 'prima-asta'), affidabilita, costoTotale, sconto, offertaMax, punteggio, punteggioCompleto
 //   (js/punteggio.js); deserte, primoPrezzo, ribasso (1 − prezzo / prezzo del tentativo precedente) solo se ci sono
@@ -68,7 +69,7 @@ export function argomenti(a = process.argv.slice(2)) {
 //   raccolta precedente); anomalia ('offerta-minima-sopra-base'). I dati lunghi sono in dettagli/XX.js.
 export const CAMPI = ['id', 'titolo', 'categoria', 'tipo', 'regione', 'provincia', 'comune', 'indirizzo', 'tribunale', 'rge', 'fonte',
   'prezzoBase', 'offertaMinima', 'dataAsta', 'ora', 'stato', 'linkAvviso', 'linkPerizia', 'linkPdf', 'lat', 'lng', 'descrizione', 'altriLink', 'pubblicata', 'vista',
-  'numeroLotto', 'rialzo', 'rischi', 'tentativo', 'superficieMq',
+  'numeroLotto', 'rialzo', 'rischi', 'caratteristiche', 'tentativo', 'superficieMq',
   'valore', 'valoreMin', 'valoreMax', 'fonteValore', 'affidabilita', 'costoTotale', 'sconto', 'offertaMax', 'punteggio', 'punteggioCompleto',
   'deserte', 'primoPrezzo', 'ribasso', 'dettaglio', 'termineOfferte', 'stima', 'nFoto', 'annoProcedura', 'copertina',
   'prezzoPrecedente', 'dataRibasso', 'anomalia',
@@ -211,7 +212,7 @@ async function main() {
   const intestazione = '/* ASTE RACCOLTE DALLE FONTI UFFICIALI – file generato da scripts/raccogli.mjs il ' + dati.aggiornato + '.\n * Non modificarlo a mano: viene riscritto a ogni raccolta. Ogni asta ha il link all\'avviso originale (linkAvviso). */\n';
   await scriviAtomico(file, intestazione + 'window.ASTE_RACCOLTE = ' + JSON.stringify(dati) + ';\n');
   // riepilogo leggero per la home e la mappa (stessa cartella del file delle aste)
-  const riepilogo = { aggiornato: dati.aggiornato, fonti: statoFonti.map((f) => ({ nome: f.nome, stato: f.stato })), ...Riepilogo.calcola(uniche, oggi), agenti: statoAgenti(uniche, dati) };
+  const riepilogo = { aggiornato: dati.aggiornato, fonti: statoFonti.map((f) => ({ nome: f.nome, stato: f.stato })), ...Riepilogo.calcola(uniche, oggi, { adesso: adessoRoma() }), agenti: statoAgenti(uniche, dati) };
   await scriviAtomico(collegati.riepilogo, '/* Riepilogo per la home, generato da scripts/raccogli.mjs il ' + dati.aggiornato + '. */\nwindow.RIEPILOGO = ' + JSON.stringify(riepilogo) + ';\n');
   // Combinazioni d'oro (lotti della stessa procedura che insieme valgono di più)
   try {

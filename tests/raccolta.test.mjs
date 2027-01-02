@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analizzaRobots, consentito, richiesta, FonteBloccata, ATTESE } from '../scripts/lib/http.mjs';
+import { analizzaRobots, consentito, richiesta, FonteBloccata, ATTESE, ROBOTS_RETE } from '../scripts/lib/http.mjs';
 import { provincia, titolo } from '../scripts/lib/luoghi.mjs';
 
 test('robots.txt: regole per tutti gli agenti', () => {
@@ -39,16 +39,47 @@ test('robots.txt: un errore di rete si riprova, non ferma la fonte (raccolta del
   const f = fetchFinto({
     'https://rete.prova.invalid/robots.txt': [timeout(), { stato: 404, corpo: 'HTTP Status 404 – Not Found' }],
     'https://rete.prova.invalid/vendite': [{ stato: 200, corpo: 'ok' }],
-    'https://giu.prova.invalid/robots.txt': [timeout(), timeout(), timeout()]
+    'https://giu.prova.invalid/robots.txt': [timeout(), timeout(), timeout(), timeout(), timeout(), timeout()],
+    // caso ipotetico: il sito non risponde per qualche minuto, poi torna (non sappiamo quanto è durata l'interruzione del 24 e del 30/12)
+    'https://torna.prova.invalid/robots.txt': [timeout(), timeout(), timeout(), timeout(), timeout(), { stato: 200, corpo: 'User-agent: *\nDisallow:\n' }],
+    'https://torna.prova.invalid/aste': [{ stato: 200, corpo: 'tornato' }]
   });
   try {
     assert.equal(await richiesta('https://rete.prova.invalid/vendite', { intervalloMs: 0 }), 'ok');
     assert.equal(f.chiesti.filter((u) => u.endsWith('/robots.txt')).length, 2);
-    // sempre irraggiungibile: dopo 3 tentativi la fonte si ferma con lo stesso messaggio di prima
+    // sempre irraggiungibile: dopo 6 tentativi la fonte si ferma con lo stesso messaggio di prima, senza chiedere le pagine
     await assert.rejects(richiesta('https://giu.prova.invalid/vendite', { intervalloMs: 0 }),
       (e) => e instanceof FonteBloccata && e.stato === 'errore' && e.message === 'sito non raggiungibile (UND_ERR_CONNECT_TIMEOUT)');
-    assert.equal(f.chiesti.filter((u) => u.startsWith('https://giu.')).length, 3);
+    assert.deepEqual(f.chiesti.filter((u) => u.startsWith('https://giu.')), Array(6).fill('https://giu.prova.invalid/robots.txt'));
+    // irraggiungibile per 5 tentativi, poi risponde: la fonte si raccoglie
+    assert.equal(await richiesta('https://torna.prova.invalid/aste', { intervalloMs: 0 }), 'tornato');
+    assert.equal(f.chiesti.filter((u) => u === 'https://torna.prova.invalid/robots.txt').length, 6);
   } finally { f.ripristina(); Object.assign(ATTESE, attese); }
+});
+
+// attese davvero usate: setTimeout spiato (pausa lo legge a ogni chiamata) e saltato, con le ATTESE vere (test proposto dal Revisore)
+test('robots.txt, errori di rete: attese di 5 s, 10 s, 1, 3 e 6 minuti; casi misti con errori 5xx', async () => {
+  assert.deepEqual(ATTESE, { reteMs: 5000, sitoMs: 10000 });
+  assert.equal(ROBOTS_RETE.length, 5);
+  const vero = globalThis.setTimeout, attese = [];
+  globalThis.setTimeout = (fn, ms, ...a) => { attese.push(ms); return vero(fn, 0, ...a); };
+  const f = fetchFinto({
+    'https://attese.prova.invalid/robots.txt': Array.from({ length: 6 }, timeout),
+    // dopo 3 errori di rete un 503 ferma subito la fonte, con il messaggio dei 5xx (il contatore dei tentativi è uno solo)
+    'https://misto.prova.invalid/robots.txt': [timeout(), timeout(), timeout(), { stato: 503 }],
+    // 503, 503, poi la rete: le attese dei 5xx restano 10 e 20 s, poi 1, 3 e 6 minuti
+    'https://misto2.prova.invalid/robots.txt': [{ stato: 503 }, { stato: 503 }, timeout(), timeout(), timeout(), timeout()]
+  });
+  try {
+    await assert.rejects(richiesta('https://attese.prova.invalid/x', { intervalloMs: 0 }), (e) => e.message === 'sito non raggiungibile (UND_ERR_CONNECT_TIMEOUT)');
+    assert.deepEqual(attese.splice(0), [5000, 10000, 60000, 180000, 360000]);
+    await assert.rejects(richiesta('https://misto.prova.invalid/x', { intervalloMs: 0 }), (e) => e.http === 503 && e.message === 'robots.txt non disponibile (HTTP 503)');
+    assert.deepEqual(attese.splice(0), [5000, 10000, 60000]);
+    await assert.rejects(richiesta('https://misto2.prova.invalid/x', { intervalloMs: 0 }), (e) => e.message === 'sito non raggiungibile (UND_ERR_CONNECT_TIMEOUT)');
+    assert.deepEqual(attese.splice(0), [10000, 20000, 60000, 180000, 360000]);
+    assert.equal(f.chiesti.length, 16);
+    assert.ok(f.chiesti.every((u) => u.endsWith('/robots.txt')), 'nessuna pagina senza regole');
+  } finally { f.ripristina(); globalThis.setTimeout = vero; }
 });
 
 test('robots.txt in errore 5xx: si riprova, e se resta in errore la fonte si ferma (regole sconosciute)', async () => {

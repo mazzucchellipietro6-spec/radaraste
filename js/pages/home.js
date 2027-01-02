@@ -25,7 +25,27 @@
     try { return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR', notation: 'compact', maximumFractionDigits: 1 }).format(n); }
     catch (e) { return U.eur(n); }
   }
-  function percento(f) { return U.pct(f, 0); }
+  // percentuale intera; un valore che arrotonda a zero (-0,4%) si scrive «0%», non «-0%»
+  function percento(f) { return U.pct(Math.round(f * 100) === 0 ? 0 : f, 0); }
+
+  /* Riquadro "Sconto medio sul valore". Lo sconto è quello reale: valore di mercato contro costo totale, cioè prezzo base più imposte
+   * e spese (js/punteggio.js, config/tariffe.js). Nei lotti piccoli imposte e spese superano il valore (pvp-4679198, un fondino:
+   * stima e prezzo base 2.100 €, costo totale 7.700 € con la liberazione ipotizzata perché occupato) e alla prima asta il prezzo
+   * base è di solito la stima (27/12: uguale in 116 prime aste su 136, con meno dell'1% di differenza in altre 6): la media può
+   * essere negativa. Il 27/12 era -4% su 257 aste, -26% alla prima asta e +25% dal 2° tentativo in poi (96 aste). Per questo il
+   * numero è verde solo se è positivo dopo l'arrotondamento, la nota dice che le spese sono comprese e, se ci sono almeno 3 aste
+   * (come per la mappa, js/calore.js), aggiunge la media dal 2° tentativo. «Valore affidabile» (non «con il valore di mercato»):
+   * il valore c'è nella maggior parte delle aste (27/12: 18.834 su 22.180), ma nella media entrano solo quelle con affidabilità
+   * media o alta. */
+  var MINIMO_DAL_SECONDO = 3;
+  function positivo(f) { return Math.round(f * 100) > 0; }
+  function notaSconto(R) {
+    if (!R.sconto) return NON_DISPONIBILE + ': serve il valore di mercato (stima del perito)';
+    var d2 = R.scontoDalSecondo;
+    // spazi non divisibili: «2° tentativo: +25%» non si spezza su due righe
+    return 'spese comprese, su ' + R.sconto.campione.toLocaleString('it-IT') + ' aste con valore affidabile' +
+      (d2 && d2.campione >= MINIMO_DAL_SECONDO ? ' · dal 2°\u00a0tentativo:\u00a0' + (positivo(d2.medio) ? '+' : '') + percento(d2.medio) : '');
+  }
 
   function tile(etichetta, nota, tono) {
     var t = document.createElement('div');
@@ -58,7 +78,7 @@
     var tot = R.valoreTotale > 0 ? R.valoreTotale : R.prezziBase && R.prezziBase.totale > 0 ? R.prezziBase.totale : null;
     var pb = tot ? { totale: tot } : null;
     var t3 = tile('Valore totale dei prezzi base', pb ? 'somma dei prezzi base delle aste attive (dove indicato)' : NON_DISPONIBILE + ': arriva con il prossimo aggiornamento dei dati');
-    var t4 = tile('Sconto medio sul valore', R.sconto ? 'su ' + R.sconto.campione.toLocaleString('it-IT') + ' aste con il valore di mercato' : NON_DISPONIBILE + ': serve il valore di mercato (stima del perito)', R.sconto ? 'good' : '');
+    var t4 = tile('Sconto medio sul valore', notaSconto(R), R.sconto && positivo(R.sconto.medio) ? 'good' : '');
     [t1, t2, t3, t4].forEach(function (t) { box.appendChild(t); });
     conta(t1.querySelector('.t-val'), R.attive, intero);
     conta(t2.querySelector('.t-val'), R.nuove.totale, intero);
@@ -98,11 +118,15 @@
       ' da ' + U.esc(attive.join(', ') || 'nessuna fonte') + noteFerme(R).map(function (t) { return '. ' + U.esc(t); }).join('') + ' · <a href="fonti.html">fonti</a>';
     kpi(R);
 
+    // la raccolta è di qualche ora fa: via anche le aste con il termine per le offerte passato nel frattempo
+    var adesso = window.Formato.adessoRoma();
+    function aperta(a) { return !(a.dataAsta && a.dataAsta < adesso.data) && !window.Formato.offerteChiuse(a, adesso); }
     // classifica solo con aste che hanno davvero un punteggio (calcolato dalla raccolta con js/punteggio.js)
-    var migliori = (R.migliori && R.migliori.lista || []).filter(function (a) { return a.punteggio != null && isFinite(a.punteggio); }).slice(0, 6);
+    var migliori = (R.migliori && R.migliori.lista || []).filter(function (a) { return a.punteggio != null && isFinite(a.punteggio) && aperta(a); }).slice(0, 10);
     if (migliori.length) {
-      $('#migliori').className = 'cards';
-      schede(migliori, '#migliori', '');
+      var seguite = S.idSeguite();
+      $('#migliori').innerHTML = '<ol class="classifica">' + migliori.map(function (a, i) { a.origine = 'raccolta'; return window.Schede.riga(a, { posto: i + 1, seguita: !!seguite[a.id] }); }).join('') + '</ol>';
+      if (migliori.length > 1) $('#h-migliori').textContent = 'Le ' + migliori.length + ' aste migliori';
       $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile.';
       var f = JSON.stringify({ ordina: 'punteggio' });
       $('#linkMigliori').href = 'aste.html?filtri=' + encodeURIComponent(f);
@@ -113,9 +137,10 @@
     }
 
     schede(R.nuove.lista.slice(0, 8), '#nuove', 'Nessuna asta nuova nelle ultime 24 ore.');
-    linkTutte('#linkNuove', R.nuove.totale, R.nuove.lista.length);
-    schede(R.inScadenza.lista.slice(0, 8), '#scadenza', 'Nessuna asta nei prossimi 7 giorni.');
-    linkTutte('#linkScadenza', R.inScadenza.totale, R.inScadenza.lista.length);
+    linkTutte('#linkNuove', R.nuove.totale, Math.min(8, R.nuove.lista.length));
+    var vicine = R.inScadenza.lista.filter(aperta).slice(0, 8);
+    schede(vicine, '#scadenza', R.inScadenza.totale ? 'Le aste più vicine hanno le offerte già chiuse: le altre sono nell\'elenco completo.' : 'Nessuna asta nei prossimi 7 giorni.');
+    linkTutte('#linkScadenza', R.inScadenza.totale, vicine.length);
 
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-segui]'); if (!b) return;

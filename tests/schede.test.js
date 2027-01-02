@@ -7,13 +7,22 @@ const vm = require('node:vm');
 
 const RADICE = path.join(__dirname, '..');
 
+// giorno e ora fissi: le card dicono "offerte entro" o "offerte chiuse" a seconda del momento, le prove no
+function dataFissa(quando) {
+  const t = new Date(quando).getTime();
+  return class extends Date {
+    constructor(...a) { if (a.length) super(...a); else super(t); }
+    static now() { return t; }
+  };
+}
+
 // js/schede.js è solo per il browser: si esegue con la UI vera in un contesto finto
-function schede() {
+function schede(adesso = '2026-10-28T09:00:00Z') {
   const ascolti = [];
   const finto = {
     location: { pathname: '/aste.html', search: '' }, navigator: { userAgent: 'node' }, matchMedia: () => ({ matches: false }), addEventListener() {},
     document: { getElementById: () => null, addEventListener(tipo, f, cattura) { ascolti.push({ tipo, f, cattura }); }, querySelector: () => null, querySelectorAll: () => [], documentElement: { setAttribute() {}, getAttribute: () => null } },
-    console, Intl, Date, Math, JSON, Number, String, isFinite, isNaN, encodeURIComponent
+    console, Intl, Date: dataFissa(adesso), Math, JSON, Number, String, isFinite, isNaN, encodeURIComponent
   };
   finto.window = finto;
   const ctx = vm.createContext(finto);
@@ -200,4 +209,31 @@ test('anteprima della mappa: foto solo da resource-pvp.giustizia.it, alt vuoto e
   assert.match(carica, /'error', function \(\) \{\s*link\.remove\(\);/);
   // nessun gestore scritto nell'HTML (la CSP di _headers non permette script in linea)
   for (const f of ['js/ui.js', 'js/schede.js', 'js/affari.js', 'js/pages/mappa.js']) assert.doesNotMatch(fs.readFileSync(path.join(RADICE, f), 'utf8'), /\son(?:error|load)\s*=/i, f);
+});
+
+test('card: con il termine per le offerte passato si legge "Offerte chiuse", all\'ora italiana e al minuto', () => {
+  const box = { id: 'pvp-k', titolo: 'Box', categoria: 'immobile', fonte: 'Portale Vendite Pubbliche', dataAsta: '2026-11-20', ora: '15:00', termineOfferte: '2026-11-19T12:00', prezzoBase: 10000 };
+  // 11:59 e 12:00 a Roma (a novembre un'ora avanti rispetto a UTC)
+  const prima = schede('2026-11-19T10:59:00Z').S.card(box, {}), dopo = schede('2026-11-19T11:00:00Z').S.card(box, {});
+  assert.match(prima, /<span>Offerte entro il 19 nov 2026, 12:00<\/span>/);
+  assert.doesNotMatch(prima, /Offerte chiuse/);
+  assert.match(dopo, /<span class="chiuse">Offerte chiuse il 19 nov 2026, 12:00<\/span>/);
+  assert.doesNotMatch(dopo, /Offerte entro/);
+  // Demanio con il solo termine, già passato lo stesso giorno
+  const dem = { ...VENETO, dataAsta: '2026-11-06', ora: '12:00', termineOfferte: '2026-11-06T12:00' };
+  assert.match(schede('2026-11-06T12:00:00Z').S.card(dem, {}), /<span>Offerte chiuse il 6 nov 2026, 12:00<\/span>/);
+});
+
+test('riga della classifica: posto, punteggio, titolo protetto con il link, prezzo; lo sconto solo con un valore affidabile', () => {
+  const { S } = schede();
+  const a = { id: 'pvp-1', titolo: 'Casa <b>bella</b>', categoria: 'immobile', comune: 'Roma', provincia: 'RM', dataAsta: '2026-11-01', prezzoBase: 12000, sconto: 0.4, affidabilita: 'media', punteggio: 88, punteggioCompleto: true };
+  const h = S.riga(a, { posto: 3, seguita: true });
+  assert.match(h, /^<li class="riga-top"><span class="posto" aria-hidden="true">3<\/span>/);
+  assert.match(h, /<a href="scheda\.html\?id=pvp-1" data-passa="id:pvp-1">Casa &lt;b&gt;bella&lt;\/b&gt;<\/a>/);
+  assert.match(h, /Roma \(RM\) · asta 1 nov 2026 <b class="presto">tra 4 giorni<\/b>/);
+  assert.match(h, /<b>12\.000\u00a0€<\/b><span class="pill p-[a-z]+">Sconto 40%<\/span>/);
+  assert.match(h, /data-segui="pvp-1" aria-pressed="true"/);
+  for (const aff of ['bassa', undefined]) assert.doesNotMatch(S.riga({ ...a, affidabilita: aff }, { posto: 1 }), /Sconto/);
+  const senza = S.riga({ id: 'x', categoria: 'beni' }, { posto: 1 });
+  assert.match(senza, /Asta senza titolo/); assert.match(senza, /Luogo non indicato/); assert.match(senza, /vedi l'avviso/);
 });
