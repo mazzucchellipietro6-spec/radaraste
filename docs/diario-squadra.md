@@ -4,6 +4,25 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
 
 ---
 
+## 02/01/2027 – Collaudo del sito: tutte le pagine senza errori, anche dopo il cambio d'anno
+
+- **Sito pubblicato:** aggiornato. La raccolta n. 86 dell'1/1 è partita alle 12:54 UTC ed è riuscita alle 12:58 UTC:
+  - Portale 22.965 aste future, Demanio 11. 22.976 aste scritte;
+  - è durata 4 minuti perché a Capodanno le aste nuove erano pochissime: 14 dettagli da leggere, 22.950 già in archivio. La solita vendita (4653808) rifiutata dal Portale e saltata;
+  - Cacciatore: 3 affari su 63 aste. Tra questi c'è ancora la quota di ¼ a Rodi Garganico con lo sconto falso del 72%, che le regole della #6 fermano.
+- **Pull request #6:** ancora aperta, non unita. `main` è fermo al 28/11. Aspetto la tua risposta: faccio io il Merge?
+- **Dati locali di stamattina:** 22.977 aste da 2 fonti (Portale 22.966, Demanio 11), 300 dettagli letti senza errori, 348 richieste al Portale e 23 al Demanio. Cacciatore locale: 2 affari su 7 aste nuove (l'ufficio di Umbertide e un terreno a Guardamiglio).
+- **Collaudo del sito (sabato, fatto dal capo squadra):**
+  - tutte le 28 pagine su computer e telefono, in tema chiaro e scuro: nessun errore, nessun file mancante, nessun link rotto, nessuna pagina oltre i 3 secondi. Nessun problema con le date del nuovo anno;
+  - percorsi principali su computer (chiaro) e telefono (scuro): cerca «Milano» (580 aste), apri la scheda, «Segui», l'asta compare in «Le mie aste», due domande al consulente con risposta;
+  - test automatici: 557, tutti verdi.
+- **Nessun cambiamento al codice e nessun agente.**
+- **Aspetta te:**
+  - il Merge della pull request #6, oppure il tuo sì perché lo faccia io;
+  - le decisioni aperte nella ROADMAP;
+  - cosa intendevi con «Riprova» il 2/12;
+  - se ridurre o fermare i giri del mattino finché non torni.
+
 ## 01/01/2027 – Controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 85 del 31/12 è partita alle 12:26 UTC ed è riuscita alle 12:55 UTC. Il Portale rispondeva di nuovo:

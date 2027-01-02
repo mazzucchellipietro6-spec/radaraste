@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 01/01/2027 (raccolta n. 85 riuscita; controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%, che le regole della #6 fermano; la #6 aspetta il Merge).
+Ultimo aggiornamento: 02/01/2027 (raccolta n. 86 riuscita; collaudo di tutte le pagine senza errori anche dopo il cambio d'anno; la #6 aspetta il Merge).
 
 ---
 
