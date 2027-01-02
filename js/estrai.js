@@ -22,7 +22,7 @@
   var MQ = /(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:mq\b|m\.q\.?|m2\b|m²|metri\s+quadr[ia]?|mt\.?\s?q\.?)/gi;
   // unità prima del numero: "mq. 145", "MQ 208 CATASTALI", "m.q. 95,50"
   // anche "metri quadrati 17" (pvp-4649281), "mq lordi 210" (pvp-4653123), "mq. convenzionali di 126,48" (pvp-4653660)
-  var MQ_PRIMA = /(?:\bmq\b|\bm\.q\.|\bm2\b|m²|\bmetri\s+quadr\w*|\bmt\.?\s?q\.)\.?\s*(?:(?:lord[ie]|commercial[ie]|convenzional[ie]|catastal[ie]|complessiv[ie])\s+)?(?:di\s+|circa\s+|:\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:,\d{1,2})?)(?![\d.,]*\s*(?:%|\/|mq\b|m2\b))/gi;
+  var MQ_PRIMA = /(?:\bmq\b|\bm\.q\.|\bm2\b|m²|\bmetri\s+quadr\w*|\bmt\.?\s?q\.)\.?\s*(?:(?:lord[ie]|commercial[ie]|convenzional[ie]|catastal[ie]|complessiv[ie]|nett[ie]|util[ie]|cat\.)\s*)?(?:di\s+|circa\s+|:\s*)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2}(?!\d))?)(?![\d.,]*\s*(?:%|\/|mq\b|m2\b))/gi;
   var SUP_ETICHETTA = /superficie\s+(?:commerciale|lorda|complessiva|convenzionale|catastale|utile|netta|calpestabile)?[^.;\d]{0,40}?(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d{1,5}(?:[.,]\d{1,2})?)\s*(?:mq|m\.q\.?|m2|m²|metri\s+quadr)/i;
   var PERTINENZA_ETICHETTA = /(giardin|cortil|corte\b|terrazz|balcon|lastric|cantin|box\b|garage|autorimess|posto auto|soffitt|portico|loggia|veranda)/i;
   // dopo la misura: "1.000 mq di terreno", "mq 300 di giardino"
@@ -48,7 +48,7 @@
   var TOTALE = [
     new RegExp('(?:complessiv\\w*|in\\s+totale|totale)\\s+(?:di\\s+)?(?:circa\\s+)?' + UNITA + '\\.?\\s*(?:di\\s+)?(?:circa\\s+)?' + NUM, 'i'),
     new RegExp(NUM + '\\s*' + UNITA + '\\.?\\s*(?:circa\\s*)?\\(?\\s*(?:complessiv\\w*|di\\s+superficie\\s+commerciale|superficie\\s+commerciale|commerciali)', 'i'),
-    new RegExp('superficie\\s+(?:commerciale|lorda|complessiva|convenzionale)[^.;\\d]{0,30}?' + UNITA + '\\.?\\s*(?:di\\s+)?(?:circa\\s+)?' + NUM, 'i')
+    new RegExp('(?:superficie|sup\\.)\\s+(?:commerciale|comm\\.|lorda|complessiva|convenzionale)[^.;\\d]{0,30}?' + UNITA + '\\.?\\s*(?:di\\s+)?(?:circa\\s+)?' + NUM, 'i')
   ];
   var ABITAZIONE = /\b(appartament\w*|abitazion\w*|alloggi\w*|villa|villett\w*|villin\w*|casa\b|attico|mansard\w*|bilocal\w*|trilocal\w*|quadrilocal\w*)/i;
   var ACCESSORIO_UNITA = /\b(garage|box\b|autorimess\w*|posto auto|posti auto|cantin\w*|magazzin\w*|deposit\w*|soffitt\w*|C\s*\/\s*[2367]\b)/i;
@@ -127,7 +127,7 @@
   var STATI = [
     // "diruto", "unità collabenti" (catasto F/2), "allo stato grezzo", "al rustico avanzato": casi reali del PVP (22/10/2026)
     ['rudere', /\b(rude(?:re|ri)\b|crollat|inagibil|non agibil|pericolant|fatiscent|dirut|collabent)/i],
-    ['grezzo', /\b(al grezzo|stato grezzo|grezzo avanzato|al rustico\b|rustico avanzato|non ultimat|incomplet|in corso di costruzione|mancante di (?:impianti|infissi|finiture))/i],
+    ['grezzo', /\b(al grezzo|stato grezzo|grezzo avanzato|al rustico\b|rustico avanzato|non ultimat|incomplet|in (?:corso|fase|via) di costruzione|(?:immobil[ei]|fabbricat[oi]|edifici[oi]?|appartament[oi]|vill[ae]) in costruzione|mancante di (?:impianti|infissi|finiture))/i],
     ['da ristrutturare', /\b(da ristrutturare|necessit\w* di (?:importanti |radicali |consistenti )?(?:lavori|interventi|ristrutturazion)|pessim\w* stato|stato (?:di conservazione )?pessim|scadente|degradat|in abbandono|stato di abbandono)/i],
     ['mediocre', /\b(mediocr|discreto stato|stato discreto|sufficient\w* stato|manutenzione ordinaria (?:da|necessaria))/i],
     ['buono', /\b(buono stato|buone condizioni|stato buono|ben tenut|ristrutturat|rifinit|abitabile)/i],
@@ -140,6 +140,54 @@
       if (m) return { stato: STATI[i][0], prova: prova(t, m.index, m.index + m[0].length) };
     }
     return null;
+  }
+
+  /* ---------- Libero o occupato, quando il Portale non lo indica ----------
+   * Solo frasi chiare ("stato di occupazione: libero", "risulta occupato dal debitore", "libero da persone"). Non contano "libero su
+   * tre lati", "libero da ipoteche", "occupato da mobilia", "collocato", né le frasi negate. Se il testo dice tutte e due le cose
+   * (più unità, o libero solo dopo il decreto) vale "occupato", come fa la raccolta con i campi del Portale: è la scelta prudente.
+   * Restituisce { stato: 'libero' | 'occupato', prova } oppure null. */
+  var ETICHETTA_OCC = '(?:occupazion\\w*|occupativ\\w*|possesso|detentiv\\w*|detenzione|disponibilit\\S*)';
+  var VERBO_OCC = '(?:risult\\w*|\u00e8|e\\\'|sono|essere|attualmente|considerars\\w*|trova(?:no|si)?)';
+  var LIBERO = [
+    new RegExp('\\b(?:stato|titolo|situazione)?\\s*(?:di\\s+|del\\s+)?' + ETICHETTA_OCC + '\\s*(?:dell\\S*\\s*\\S+\\s*)?[:\\-\u2013,]\\s*(?:(?!non\\b)[^\\s.;]+\\s+){0,7}?(liber[oaie])(?![a-z])', 'gi'),
+    new RegExp('(?:^|[\\s,;:(])' + VERBO_OCC + '\\s+(?:(?:essere|stat[oaie]|attualmente|ad\\s+oggi|oggi|inoltre|completamente|totalmente|interamente)\\s+){0,2}(liber[oaie])(?![a-z])', 'gi'),
+    /\b(liber[oaie])\s+(?:da\s+(?:persone|occupant|locazion|affitt|contratt|inquilin|vincoli\s+locativ)|al\s+(?:momento\s+del\s+)?decreto|e\s+disponibil|nella\s+disponibilit|ai\s+fini\s+della\s+procedura)/gi,
+    /\bimmobil[ei]\s+(liber[oaie])\s*(?=[.,;)]|$)/gi
+  ];
+  var NON_LIBERO = /^\s*(?:su\b|sui\b|sul\b|sulla\b|ai\s+lati|(?:e\s+)?(?:da|dai|da\s+ogni|da\s+qualsiasi|da\s+tutti\s+i)\s+(?:[^\s.;,]+\s+){0,2}?(?:ipotec|pes[oi]\b|gravam|trascrizion|formalit|servit|vincoli\s+(?!locativ)|oneri|costruzion|edific|fabbricat|piant|colture|tre\b|quattro\b|due\b)|mercat|profession|accesso|circolazion)/i;
+  var OCCUPATO = [
+    new RegExp('\\b(?:stato|titolo|situazione)?\\s*(?:di\\s+|del\\s+)?' + ETICHETTA_OCC + '\\s*(?:dell\\S*\\s*\\S+\\s*)?[:\\-\u2013,]\\s*(?:(?!non\\b)[^\\s.;]+\\s+){0,7}?(occupat[oaie]|locat[oaie]|affittat[oaie]|detenut[oaie])(?![a-z])', 'gi'),
+    new RegExp('(?:^|[\\s,;:(])' + VERBO_OCC + '\\s+(?:(?:essere|stat[oaie]|attualmente|ad\\s+oggi|oggi|inoltre|parzialmente|in\\s+parte|regolarmente)\\s+){0,2}(occupat[oaie]|locat[oaie]|affittat[oaie])(?![a-z])', 'gi'),
+    /\b(occupat[oaie])\s+(?:(?:dal|dall[ao']|dagli|dai|da)\s*(?:debitor|esecutat|propriet|terz|inquilin|conduttor|famigli|coniug|parent|figli|nucle|person|comproprietar|soggett|locatari|un\s|una\s)|con\s+contratt|con\s+titolo|senza\s+titolo|in\s+(?:forza|virt)|sine\s+titulo)/gi,
+    /\b(in\s+corso\s+di\s+liberazione|concess[oaie]\s+in\s+(?:locazione|affitto|comodato)|locat[oaie]\s+a\s+terzi|detenut[oaie]\s+da\s+terzi)/gi
+  ];
+  // "occupato da mobilia", "locato al piano primo" (al posto di "ubicato") non sono un'occupazione
+  var NON_OCCUPATO = /^\s*(?:(?:da|dal|dalla|dai|dagli|dalle|con|per)\s+(?:[^\s.;,]+\s+){0,2}?(?:mobil|tettoi|impiant|piscin|struttur|cumul|costruzion|manufatt|arred|vegetazion|beni\b|cose\b|material|attrezzatur|masserizi|sterpagli|macchinar|rifiut|alber|piant|fabbricat|edific|strad|scal[ae]\b|cortil)|(?:al|in|nel|nella|sul|sulla|presso|alla)\s+(?:\S+\s+)?(?:pian[oi]|via|viale|piazza|zona|comune|localit|contrada|centro))/i;
+  function trovaOcc(t, lista, escluso) {
+    for (var i = 0; i < lista.length; i++) {
+      var re = lista[i], m;
+      re.lastIndex = 0;
+      while ((m = re.exec(t))) {
+        var parola = m.index + m[0].toLowerCase().lastIndexOf(m[1].toLowerCase()), fine = parola + m[1].length;
+        if (re.lastIndex <= m.index) re.lastIndex = m.index + 1;
+        if (escluso.test(t.slice(fine, fine + 60))) continue;
+        var prima = t.slice(Math.max(0, parola - 60), parola);
+        if (/\b(?:non|n\u00e9|mai|se)\s+(?:\S+\s+){0,2}$/i.test(prima)) continue;
+        // "trasferirà il bene libero da persone e cose", "sarà consegnato libero": è una promessa, non lo stato di oggi
+        if (/\b(?:trasferir|consegn|sar[\u00e0a]|verr[\u00e0a]|render)\S*\s+(?:\S+\s+){0,4}$/i.test(prima)) continue;
+        // "area già occupata da...", "la superficie è occupata...": lo spazio, non le persone
+        if (escluso === NON_OCCUPATO && /\b(?:are[ae]|superfici\S*|suolo|spazio|sedime)\s+(?:[^\s.;:,]+\s+){0,4}$/i.test(prima)) continue;
+        return { inizio: m.index, fine: fine };
+      }
+    }
+    return null;
+  }
+  function occupazione(s) {
+    var t = testo(s);
+    if (!t) return null;
+    var o = trovaOcc(t, OCCUPATO, NON_OCCUPATO), x = o || trovaOcc(t, LIBERO, NON_LIBERO);
+    return x ? { stato: o ? 'occupato' : 'libero', prova: prova(t, x.inizio, x.fine) } : null;
   }
 
   /* ---------- Caratteristiche dell'immobile (ricerche come "con giardino", "vista mare", "da ristrutturare") ----------
@@ -306,7 +354,7 @@
     { chiave: 'superficie', etichetta: 'Diritto di superficie (proprietà superficiaria, spesso a tempo)', re: /\b(diritt\w* di superficie|propriet(?:\u00e0|a'|\w*)\s+superficiari\w*)/i },
     { chiave: 'condominio', etichetta: 'Spese condominiali arretrate', test: condominio },
     { chiave: 'vincoli', etichetta: 'Vincoli, servitù o edilizia convenzionata', re: /\b(vincol\w*|servit[uù]|prelazione|edilizia (?:convenzionata|economica e popolare)|peep|erp\b|convenzion\w* (?:ex )?art)/i },
-    { chiave: 'degrado', etichetta: 'Immobile al grezzo, inagibile o degradato', re: /\b(al grezzo|stato grezzo|grezzo avanzato|al rustico\b|rustico avanzato|inagibil\w*|non agibil\w*|fatiscent\w*|rude(?:re|ri)\b|dirut\w*|collabent\w*|pericolant\w*|crollat\w*|non ultimat\w*|in corso di costruzione)/i },
+    { chiave: 'degrado', etichetta: 'Immobile al grezzo, inagibile o degradato', re: /\b(al grezzo|stato grezzo|grezzo avanzato|al rustico\b|(?:allo\s+)?stato\s+rustico|rustico avanzato|inagibil\w*|non agibil\w*|fatiscent\w*|rude(?:re|ri)\b|dirut\w*|collabent\w*|pericolant\w*|crollat\w*|non ultimat\w*|in (?:corso|fase|via) di (?:costruzione|ultimazione|realizzazione|edificazione)(?!\s+(?:sono|\u00e8|e'|era|furono|venne|ma\s+non))|(?:immobil[ei]|fabbricat[oi]|edifici[oi]?|appartament[oi]|vill[ae]|villett[ae]|unit[\u00e0a]\s+(?:immobiliar[ei]\s+)?) in costruzione|(?:totalmente|ancora|interamente|immobil[ei]|fabbricat[oi]) da (?:ultimare|completare)|(?:cat(?:egoria|\.)?|categ\.)\s*F\s*\/?\s*[234]\b)/i },
     { chiave: 'occupazione', etichetta: 'Occupato o locato', re: /\b(occupat\w* (?:dal|da|con|senza)|locat\w* (?:a|con)|contratto di locazione|in corso di liberazione|comodato)/i },
     { chiave: 'agricolo', etichetta: 'Terreno agricolo o fabbricato rurale', re: /\b(terren\w* agricol\w*|fabbricat\w* rural\w*|uso agricolo|seminativo|uliveto|vigneto|bosco)/i },
     // veicoli
@@ -343,6 +391,10 @@
     var nuda = t.match(/nuda propriet\w*/i), usuf = t.match(/\busufrutto\b/i);
     if (nuda && !usuf) return nuda;
     if (usuf && !nuda) return usuf;
+    // quota scritta in percentuale: "quota pari al 50%", "per la sola quota del 50%" (il 100% è la proprietà piena). Casi reali
+    // del 2/1/2027: pvp-4680364 (Roma) e pvp-4680223, senza il rischio «quota» perché la frazione non c'era
+    var perc = /(?:\bquot\w*|\bpropriet(?:\u00e0|a'|\w*)|\bdiritt\w*)\s+(?:indivis\w*\s+)?(?:pari\s+(?:al|a|ad)\s*|del(?:l')?\s*|nella\s+misura\s+del\s*|di\s+)(\d{1,2}(?:[.,]\d{1,4})?)\s*%(?!\s*(?:dell[ae]\s+(?:parti|spese|corte|cabina|strad)|del\s+(?:valore|prezzo)))/gi, mp;
+    while ((mp = perc.exec(t))) { var pc = numero(mp[1]); if (pc > 0 && pc < 100) return mp; }
     return t.match(/quota indivisa/i);
   }
 
@@ -358,7 +410,7 @@
     return out;
   }
 
-  var Estrai = { superficie: superficie, conservazione: conservazione, caratteristiche: caratteristiche, veicolo: veicolo, rischi: rischi, numero: numero,
+  var Estrai = { superficie: superficie, conservazione: conservazione, occupazione: occupazione, caratteristiche: caratteristiche, veicolo: veicolo, rischi: rischi, numero: numero,
     RISCHI: RISCHI.map(function (r) { return { chiave: r.chiave, etichetta: r.etichetta }; }), CARATTERISTICHE: CARATTERISTICHE.map(function (c) { return c.chiave; }).concat(['ristrutturare']) };
   if (typeof module !== 'undefined' && module.exports) module.exports = Estrai;
   else root.Estrai = Estrai;

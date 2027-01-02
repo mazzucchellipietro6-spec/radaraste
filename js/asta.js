@@ -291,7 +291,8 @@
     else if (r.valuta && r.valuta.punteggio != null) r.punteggio = { valore: r.valuta.punteggio, parti: r.valuta.parti, completo: r.valuta.completo };
     else if (a.punteggio != null) r.punteggio = { valore: Math.round(a.punteggio), parti: null, completo: a.punteggioCompleto !== false };
     else r.punteggio = null;
-    r.mancanti = pre && Array.isArray(a.mancanti) ? a.mancanti.slice() : r.valuta ? r.valuta.mancanti.slice() : base ? [] : ['prezzo base'];
+    // il dettaglio c'è (parti) ma senza elenco: non manca niente. Il ricalcolo fatto qui non conosce i prezzi della zona
+    r.mancanti = pre && (Array.isArray(a.mancanti) || a.parti) ? (a.mancanti || []).slice() : r.valuta ? r.valuta.mancanti.slice() : base ? [] : ['prezzo base'];
     return r;
   }
 

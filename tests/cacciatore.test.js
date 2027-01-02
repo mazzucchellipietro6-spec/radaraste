@@ -32,7 +32,7 @@ test('candidati: fuori le aste con il termine per le offerte già passato, anche
 test('analizza: affare con segnali e riassunto a regole, scadenza dichiarata se manca', () => {
   const x = K.analizza({ asta: asta({}), motivo: 'nuovo-tentativo' }, { T });
   assert.equal(x.scarto, null);
-  assert.ok(x.punteggio >= 80);
+  assert.ok(x.punteggio >= 65 && x.punteggio < 75, String(x.punteggio));   // una sola fonte per il valore: mai "Ottimo affare"
   assert.match(x.segnaliAffare.join(' | '), /Sconto reale del 50%/);
   assert.match(x.segnaliAffare.join(' | '), /3° tentativo \(2 aste andate deserte\): prezzo sceso del 44% dal primo/);
   assert.match(x.segnaliAffare.join(' | '), /Immobile libero/);

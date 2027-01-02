@@ -20,7 +20,7 @@
 (function (root) {
   'use strict';
   var NODE = typeof module !== 'undefined' && module.exports;
-  var FILE = { Calcoli: './calcoli.js', Mutuo: './mutuo.js', Punteggio: './punteggio.js', GEO: '../data/geo.js', Estrai: './estrai.js', Formato: './formato.js' };
+  var FILE = { Calcoli: './calcoli.js', Mutuo: './mutuo.js', Punteggio: './punteggio.js', GEO: '../data/geo.js', Estrai: './estrai.js', Formato: './formato.js', Filtri: './filtri.js' };
   var moduli = {};
   // nel browser i moduli si leggono al momento dell'uso (gli script possono arrivare dopo questo)
   function modulo(nome) {
@@ -177,7 +177,7 @@
         'Registrazione, trascrizione e cancellazioni le cura di solito il delegato (art. 591-bis c.p.c.): chi paga le spese di cancellazione lo dice l\'avviso.',
       fonti: [fCpc('586', 'decreto di trasferimento'), fCpc('591bis', 'compiti del delegato')] },
     { id: 'liberazione', fase: 'Liberazione', titolo: 'Se l\'immobile è occupato',
-      domande: ['Chi libera l\'immobile se è occupato?', 'liberazione', 'liberare l immobile', 'occupato', 'occupante', 'inquilino', 'sfratto', 'custode',
+      domande: ['Chi libera l\'immobile se è occupato?', 'liberazione', 'liberare l immobile', 'occupato', 'e occupata', 'se e occupata', 'ci abita qualcuno', 'ci vive qualcuno', 'mandare via', 'occupante', 'inquilino', 'sfratto', 'custode',
         // "liberazione dell immobile" più lunga di "serve un avvocato": "serve un avvocato per la liberazione dell'immobile?" resta qui (revisione del 2/12/2026)
         'liberano', 'liberare la casa', 'restare in casa', 'puo ancora vivere', 'tempi di liberazione', 'liberazione dell immobile'],
       testo: 'Se l\'immobile è occupato dal debitore o da chi non ha un titolo valido, la liberazione la cura il custode giudiziario su ordine del giudice (art. 560 c.p.c.), senza che tu debba avviare una causa: chiedi al custode tempi e modalità. ' +
@@ -238,11 +238,11 @@
       testo: function (ctx) {
         var P = modulo('Punteggio'), W = P ? P.PESI : null, ob = ctx && ctx.T && ctx.T.giudizio ? ctx.T.giudizio.scontoObiettivo : null;
         return 'Sono stime del sito, fatte con regole fisse sui dati dell\'avviso. Il valore di mercato viene dalla stima del perito, dal prezzo della prima asta o dalle quotazioni OMI dell\'Agenzia delle Entrate; ' +
-          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta, bassa con una stima indiretta, con fonti molto diverse o con una sola fonte non confermata. ' +
+          'l\'affidabilità dice quanto è solida: alta se due fonti indipendenti concordano (quotazione OMI della zona e stima del perito), media con una sola fonte diretta o con il prezzo della prima asta confermato dai prezzi al metro quadro della zona, bassa con una stima indiretta, con fonti molto diverse o con una sola fonte non confermata. ' +
           'Lo sconto reale confronta il valore di mercato con il costo totale al prezzo base, imposte e spese comprese' +
             (ob != null ? '; l\'offerta massima consigliata è la più alta con cui il costo totale resta almeno il ' + pct(ob) + ' sotto il valore di mercato più prudente. ' : '. ') +
-          (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per l\'affitto della zona (quotazioni OMI), ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi; ' +
-            'con un valore di mercato poco affidabile resta al massimo ' + P.TETTO_INCERTO + '. ' : '') +
+          (W ? 'Il punteggio da 0 a 100 somma fino a ' + W.sconto + ' punti per lo sconto, ' + W.rischi + ' per i rischi trovati nel testo dell\'avviso, ' + W.zona + ' per il prezzo rispetto alla zona (costo al metro quadro o affitto OMI), ' + W.occupazione + ' per lo stato di occupazione e ' + W.tentativo + ' per il numero di tentativi (i punti salgono fino alla terza asta e poi scendono: se nessuno compra, spesso c\'è un motivo); ' +
+            'con un valore di mercato poco affidabile resta al massimo ' + P.TETTO_INCERTO + ', e senza una seconda fonte che confermi il valore al massimo ' + P.TETTO_SENZA_CONFERMA + ' (mai «Ottimo affare»). ' : '') +
           'Dalla scheda di ogni asta vedi come è stato calcolato.';
       },
       fonti: [{ nome: 'Metodo di Radar Aste Italia: valore, sconto e punteggio (js/punteggio.js), imposte con fonte e data (pagina Tariffe e tasse)' }] }
@@ -251,6 +251,9 @@
   var ESEMPI = [
     'Appartamenti a Bari sotto 150.000 €, solo liberi',
     'Case con giardino in provincia di Torino sotto 200 mila',
+    'Case a meno di 500 € al metro quadro in Toscana',
+    'Dove costa meno comprare casa?',
+    'Case senza rischi entro 30 km da Torino',
     'Quanto costano in media gli appartamenti a Milano?',
     'Ho 80 mila euro, cosa mi consigli?',
     'Buoni affari in Lombardia entro novembre',
@@ -692,7 +695,7 @@
   }
   var RE_NUMERO = /(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(\s*(?:mila|mln|milioni|milione|k)(?![a-z]))?(\s*(?:€|euro|eur)(?![a-z0-9]))?/g;
   var UNITA = [
-    ['pct', /^\s*(%|per ?cento\b)/], ['anni', /^\s*ann[oi]\b/], ['mesi', /^\s*mes[ei]\b/], ['giorni', /^\s*(giorni|giorno|gg)\b/],
+    ['euromq', /^\s*(?:euro\s*|€\s*)?(?:al|a|per|\/|ogni)\s*(?:metro(?:\s+(?:quadro|quadrato))?|mq|m2|m²|metroquadro)(?![a-z])/], ['pct', /^\s*(%|per ?cento\b)/], ['anni', /^\s*ann[oi]\b/], ['mesi', /^\s*mes[ei]\b/], ['giorni', /^\s*(giorni|giorno|gg)\b/],
     ['settimane', /^\s*settiman[ae]\b/], ['mq', /^\s*(mq|m2|m²|metri quadr\w*|metri\b|mt\b)/], ['kw', /^\s*(kw|kilowatt)\b/], ['cv', /^\s*cv\b/],
     ['ordinale', /^\s*(°|º|esim[oa]\b)/], ['rate', /^\s*rate\b/]
   ];
@@ -708,7 +711,9 @@
       if (mult === 'mila' || mult === 'k') v *= 1000; else if (mult) v *= 1000000;
       var dopo = n.slice(j, j + 40), prima = n.slice(Math.max(0, i - 40), i).replace(/€\s*$/, '');
       var unita = null;
-      if (valuta || mult) unita = 'euro';
+      // "500 € al metro quadro" e "prezzo al mq sotto 400 euro"
+      if (UNITA[0][1].test(dopo) || (v < 30000 && /\b(?:al|per|a) (?:metro(?: quadro| quadrato)?|mq|m2)\b[^,;.]{0,25}$/.test(prima))) unita = 'euromq';
+      else if (valuta || mult) unita = 'euro';
       else for (var k = 0; k < UNITA.length; k++) if (UNITA[k][1].test(dopo)) { unita = UNITA[k][0]; break; }
       var periodo = null;
       if (/^\s*(?:€|euro)?\s*(?:netti\s+)?(?:al mese|mensil\w*|\/\s*mese|a mese|ogni mese)/.test(dopo) || /\b(mensil\w*|al mese)\s*(?:di|da)?\s*$/.test(prima)) periodo = 'mese';
@@ -789,6 +794,11 @@
     m = s.match(/(?:^|\s)(\d{6,8})(?:\s|$|[?.!])/);
     if (m && ctx && trovaAsta('pvp-' + m[1], ctx.aste)) return 'pvp-' + m[1];
     return null;
+  }
+  function idTutti(testo, ctx) {
+    var out = [], m, re = /\b(?:pvp[-\s]?)?(\d{6,8})\b/gi;
+    while ((m = re.exec(String(testo)))) if (trovaAsta('pvp-' + m[1], ctx && ctx.aste)) out.push('pvp-' + m[1]);
+    return unici(out);
   }
   var cacheId = { aste: null, n: -1, indice: null };
   function trovaAsta(id, aste) {
@@ -960,7 +970,7 @@
     var car = caratteristicheDa(w2);
     var concetti = concettiDa(car.resto), categoria = categoriaDa(car.resto, concetti);
     function primo(unita, max) { var x = tutti.filter(function (y) { return y.unita === unita && (!max || y.v <= max); })[0]; return x ? x.v : null; }
-    var tasso = primo('pct', 25);
+    var tasso = /\b(scont\w*|ribass\w*)\b/.test(w) ? null : primo('pct', 25);
     if (tasso == null && (m = w.match(/\btasso (?:del |di |al |fisso (?:del |al )?|variabile (?:del |al )?)?(\d+(?: \d+)?)\b/))) { var tv = parseFloat(m[1].replace(' ', '.')); if (tv < 25) tasso = tv; }
     var anni = primo('anni', 50);
     if (anni == null && (m = w.match(/\b(dieci|quindici|venti|venticinque|trenta|quaranta) anni\b/))) anni = NUMERI_PAROLA[m[1]];
@@ -968,14 +978,17 @@
     var mq = tutti.filter(function (x) { return x.unita === 'mq'; })[0];
     var kw = primo('kw'), cv = primo('cv');
     var pMin = null;
-    if ((m = w.match(/\bpunteggio (?:almeno |minimo |sopra |oltre |di almeno |superiore a |maggiore di |da )?(\d{1,3})\b/))) pMin = Math.min(100, +m[1]);
+    if ((m = w.match(/\b(?:punteggio|voto) (?:almeno |minimo |sopra |oltre |di almeno |superiore a |maggiore di |da )?(?:il |i |a |di )?(\d{1,3})\b/))) pMin = Math.min(100, +m[1]);
+    else if (/\b(?:voto|punteggio) (?:molto |piu )?(?:alto|buono|ottimo)\b|\b(?:buon|bel) (?:voto|punteggio)\b/.test(w)) pMin = 55;
     else if (RE.ottimi.test(w)) pMin = 75;
     else if (/\b(buon[ie]? affar[ei]|affar[ei]|buon[ei] occasion[ei]|occasion[ei]|conveniente|convenienti|affare)\b/.test(w)) pMin = 55;
     var ordina = null;
-    if (/\b(piu economic\w*|meno car\w*|prezzo piu basso|prezzi piu bassi|ordina\w* per prezzo|dal prezzo piu basso|costano meno|economic\w*|a poco prezzo|a poco|che costano poco|costa poco|low cost|prezzi bassi|prezzo basso|a buon mercato|meno costos\w*)\b/.test(w)) ordina = 'prezzo';
+    if (/\b(piu economic\w*|meno car\w*|prezzo piu basso|prezzi piu bassi|ordina\w* per prezzo|dal prezzo piu basso|costano meno|costa (?:di )?meno|economic\w*|a poco prezzo|a poco|che costano poco|costa poco|low cost|prezzi bassi|prezzo basso|a buon mercato|meno costos\w*)\b/.test(w)) ordina = 'prezzo';
     else if (/\b(piu vicin\w* (nel tempo|come data)|per data|prima data|ordina\w* per data|in scadenza|scadono prima|le prossime aste)\b/.test(w)) ordina = 'data';
-    else if (/\b(piu scontat\w*|sconto maggiore|sconto piu alto|maggiore sconto|per sconto|ordina\w* per sconto)\b/.test(w)) ordina = 'sconto';
-    else if (/\b(per punteggio|ordina\w* per punteggio|punteggio piu alto|le migliori)\b/.test(w)) ordina = 'punteggio';
+    else if (/\b(piu scontat\w*|sconto maggiore|sconto piu alto|maggiore sconto|maggior sconto|(?:miglior|migliore|piu) sconto|sconti (?:migliori|maggiori|piu alti)|migliori sconti|per sconto|ordina\w* per sconto)\b/.test(w)) ordina = 'sconto';
+    else if (/\b(per punteggio|ordina\w* per punteggio|punteggio piu alto|le migliori|(?:la|l) asta migliore|migliori? ast[ae])\b/.test(w)) ordina = 'punteggio';
+    else if (/\b(piu grand[ei]|piu metri|dal piu grande)\b/.test(w)) ordina = 'mq';
+    else if (/\b(?:prezzo al m(?:etro|q)\w*|costo al m(?:etro|q)\w*|al metro quadro) (?:piu basso|minore|migliore)\b/.test(w)) ordina = 'euromq';
     var ordinale = null;
     if ((m = w.match(/\b(?:la|il|l)\s+(prima|primo|seconda|secondo|terza|terzo|quarta|quarto|quinta|quinto|sesta|sesto|ultima|ultimo)\b(?!\s+(casa|asta|offerta|rata))/))) ordinale = m[1];
     else if ((m = w.match(/\b(?:numero|n)\s*([1-6])\b/))) ordinale = +m[1];
@@ -984,15 +997,51 @@
       concetti: concetti, categoria: categoria, tasso: tasso != null ? tasso / 100 : null, anni: anni, mq: mq, kw: kw != null ? kw : cv != null ? Math.round(cv * 0.7355) : null,
       daCv: kw == null && cv != null, punteggioMin: pMin, ordina: ordina, regime: regimeDa(' ' + w + ' '), id: idDa(grezzo, ctx), ordinale: ordinale,
       caratteristiche: car.chiavi, inAffitto: /\b(in affitto|affittasi|prendere in affitto|da prendere in affitto|cerco in affitto)\b/.test(w),
+      piu: inPiu(w, tutti), paesaggio: (w2.match(/\b(montagna|collina|campagna|pianura)\b/) || [])[1] || null,
       locali: /\b(\d+|una|un|due|tre|quattro|cinque|sei) (camer[ae]|stanz[ae]|local[ei]|van[oi]|bagn[oi])\b|\bcamer[ae] da letto\b|\b(bilocal|trilocal|quadrilocal|monolocal)\w*/.test(w)
     };
   }
 
-  function parametriCerca(x) {
+  /* Filtri che si dicono a parole (js/filtri.js): prezzo al metro quadro, sconto minimo, numero di asta, rischi da evitare, novità. */
+  var ORDINALI_ASTA = { prima: 1, primo: 1, seconda: 2, secondo: 2, terza: 3, terzo: 3, quarta: 4, quarto: 4, quinta: 5, quinto: 5, sesta: 6, sesto: 6 };
+  var SENZA = [['abusi', /(abus\w*|difformita|irregolarita)/], ['quota', /(quot[ae]|diritti parziali|comproprietari?)/], ['vincoli', /(vincol\w*|servitu)/],
+    ['condominio', /(debiti (?:di |con il )?condomini\w*|(?:spese |debiti |arretrati )(?:condominiali|di condominio)(?: arretrat[ei])?|arretrati)/], ['degrado', /(lavori da (?:fare|finire)|degrado|rudere|ruderi)/], ['superficie', /diritto di superficie/]];
+  function inPiu(w, nums) {
+    var o = {}, m;
+    var e = nums.filter(function (x) { return x.unita === 'euromq'; })[0];
+    if (e) o.euroMqMax = e.v;
+    var s = /\b(scont\w*|ribass\w*)\b/.test(w) ? nums.filter(function (x) { return x.unita === 'pct' && x.v < 100; })[0] : null;
+    if (s) o.scontoMin = Math.round(s.v);
+    if ((m = w.match(/\b(?:al|alla|dal|dalla|almeno al?|almeno)?\s*(seconda|secondo|terza|terzo|quarta|quarto|quinta|quinto|sesta|sesto) (?:asta|tentativo|vendita|ribasso)\b/))) o.tentativoMin = ORDINALI_ASTA[m[1]];
+    else if ((m = w.match(/\b(\d{1,2}|due|tre|quattro|cinque) (?:volte|tentativi|aste) (?:andat[ei] )?(?:desert[ei]|a vuoto)\b/)) || (m = w.match(/\b(?:desert[ei]|a vuoto) (\d{1,2}|due|tre|quattro|cinque) volte\b/))) o.tentativoMin = quanti(m[1]) + 1;
+    else if (/\b(?:aste|immobili|case|appartamenti|lotti|terreni|ville|quali|quelle)\b.*\b(desert[ei]|a vuoto|invendut[ei]|ribassat[ei])\b/.test(w) && !/\b(cosa|che) succede\b|\bse \b/.test(w)) o.tentativoMin = /\b(tante|piu|molte|diverse|parecchie) volte\b/.test(w) ? 4 : 2;
+    if (/\b(?:senza|zero|nessun|nessuno|niente|no) (?:\w+ )?(?:rischi\w*|problem\w*|sorpres\w*|criticita|fregatur\w*|guai|grane|rogne)\b|\b(?:pulit[aeio]|sicur[aeio] da comprare|tranquill[aeio])\b/.test(w)) o.pulite = true;
+    var no = SENZA.filter(function (x) { return new RegExp('\\b(?:senza|niente|no|non|nessun\\w*) (?:avere |con |una |un |di |alcun\\w* )?' + x[1].source + '\\b').test(w); }).map(function (x) { return x[0]; });
+    if (/\b(?:intera|piena|tutta la) proprieta\b|\bproprieta (?:intera|piena)\b/.test(w) && no.indexOf('quota') < 0) no.push('quota');
+    if (no.length) o.senza = no;
+    if (/\b(novita|di nuovo|appena (?:pubblicat|arrivat|uscit|inserit)\w*|nuov[ei] aste|aste nuove|ultime (?:arrivate|aste|pubblicate|uscite|novita)|ultimi (?:arrivi|annunci)|nuovi (?:annunci|immobili|arrivi|lotti)|nuove (?:uscite|vendite)|pubblicat[ei] (?:oggi|ieri|da poco|di recente))\b/.test(w)) o.nuove = true;
+    return o;
+  }
+
+  /* Luoghi: uno, più d'uno ("a Como o Lecco", "a Bari, Lecce e Taranto") oppure una distanza ("entro 30 km da Firenze"). */
+  function luoghiCerca(x, p, aste) {
+    var l = x.luoghi.map(function (y) { return luogoDa(y.voce); });
+    if (!l.length) return;
+    var km = x.n.match(/(\d{1,3})\s*(?:km|chilometri|kilometri)\b/), vicino = /\b(vicin\w* a|vicino|nei dintorni|dintorni di|intorno a|attorno a|nei pressi|zona di)\b/.test(x.w) && !/\bvicin\w* (?:al|alla) (?:mare|lago|stazione|centro)\b/.test(x.w);
+    var pos = (km || vicino) && !l[0].regione ? modulo('Filtri').posizione(l[0], aste) : null;
+    if (!pos && (km || vicino) && l[0].comune) pos = modulo('Filtri').posizione(l[0], aste);
+    if (pos) { p.vicino = { lat: pos[0], lng: pos[1], km: km ? Math.min(300, +km[1]) : 20, nome: nomeLuogo(l[0]).replace(/^(a|ad|in|nelle|nella) /, '') }; return; }
+    if (l.length > 1) { p.luoghi = l; return; }
+    for (var k in l[0]) if (l[0][k]) p[k] = l[0][k];
+  }
+
+  function parametriCerca(x, aste) {
     var p = {};
     if (x.categoria) p.categoria = x.categoria;
     if (x.concetti.length) p.parole = x.concetti.slice();
-    if (x.luoghi.length) { var l = luogoDa(x.luoghi[0].voce); for (var k in l) if (l[k]) p[k] = l[k]; }
+    luoghiCerca(x, p, aste);
+    for (var h in x.piu) p[h] = x.piu[h];
+    if (p.tentativoMin && !x.ordina && !x.piu.scontoMin && /\bvolte\b/.test(x.w)) p.ordina = 'tentativo';
     var lim = limitiPrezzo(x.soldi);
     if (lim.min) p.prezzoMin = lim.min;
     if (lim.max) p.prezzoMax = lim.max;
@@ -1000,13 +1049,12 @@
     if (x.punteggioMin) p.punteggioMin = x.punteggioMin;
     if (x.date.dal) p.dal = x.date.dal;
     if (x.date.al) { p.al = x.date.al; p.entroGiorni = x.date.entroGiorni; }
-    if (x.date.oggi && !RE.affari.test(x.w)) { p.dal = p.al = x.oggi; p.entroGiorni = 0; }
+    if (x.date.oggi && !RE.affari.test(x.w) && !p.nuove) { p.dal = p.al = x.oggi; p.entroGiorni = 0; }
     if (x.ordina) p.ordina = x.ordina;
     if (x.mq) {
       if (/(fino a|sotto|meno di|massimo|max|al massimo|non oltre)\s*(i\s*)?$/.test(x.mq.prima)) p.mqMax = x.mq.v; else p.mqMin = x.mq.v;
     }
     if (x.caratteristiche && x.caratteristiche.length) p.caratteristiche = x.caratteristiche.slice();
-    if (x.luoghi.length > 1) p.altriLuoghi = x.luoghi.slice(1).map(function (l) { return l.voce.nome; });
     return p;
   }
 
@@ -1018,6 +1066,7 @@
     if (/\b(qualsiasi|ogni|senza) punteggio\b|\banche (con )?punteggio bass\w*\b|\banche senza punteggio\b/.test(w)) o.punteggio = true;
     if (/\b(qualsiasi|ogni) data\b|\bsenza (limit\w* di )?data\b|\bin qualsiasi momento\b/.test(w)) o.data = true;
     if (/\b(qualsiasi|ogni) (superficie|metratura|dimensione)\b/.test(w)) o.mq = true;
+    if (/\bsenza (?:altri|questi|gli altri) filtri\b/.test(w)) o.inPiu = true;
     if (/\btutta la provincia\b/.test(w)) o.provincia = true;
     if (/\btutta la regione\b/.test(w)) o.regione = true;
     if (/\b(tutta italia|in italia|ovunque|qualsiasi zona|ogni zona|in tutta italia)\b/.test(w)) o.luogo = true;
@@ -1035,12 +1084,12 @@
   function unisciCerca(vecchi, nuovi, w) {
     var p = copia(vecchi), k;
     var al = allarga(w);
-    if (nuovi.comune || nuovi.provincia || nuovi.regione) { delete p.comune; delete p.provincia; delete p.regione; }
+    if (nuovi.comune || nuovi.provincia || nuovi.regione || nuovi.luoghi || nuovi.vicino) { delete p.comune; delete p.provincia; delete p.regione; delete p.luoghi; delete p.vicino; }
     if (nuovi.parole) delete p.categoria;
     if (nuovi.prezzoMin || nuovi.prezzoMax) { delete p.prezzoMin; delete p.prezzoMax; }
     if (nuovi.dal || nuovi.al) { delete p.dal; delete p.al; delete p.entroGiorni; }
     if (nuovi.mqMin || nuovi.mqMax) { delete p.mqMin; delete p.mqMax; }
-    for (k in nuovi) if (k !== 'altriLuoghi') p[k] = nuovi[k];
+    for (k in nuovi) p[k] = nuovi[k];
     if (al.soloLibere) delete p.soloLibere;
     if (al.prezzo) { delete p.prezzoMin; delete p.prezzoMax; }
     if (al.punteggio) delete p.punteggioMin;
@@ -1048,7 +1097,8 @@
     if (al.mq) { delete p.mqMin; delete p.mqMax; }
     if (al.provincia && p.comune) delete p.comune;
     if (al.regione) { delete p.comune; delete p.provincia; }
-    if (al.luogo) { delete p.comune; delete p.provincia; delete p.regione; }
+    if (al.luogo) { delete p.comune; delete p.provincia; delete p.regione; delete p.luoghi; delete p.vicino; }
+    if (al.inPiu) { ['euroMqMax', 'scontoMin', 'tentativoMin', 'pulite', 'senza', 'nuove'].forEach(function (k) { delete p[k]; }); }
     if (al.tipo) delete p.parole;
     if (al.caratt && p.caratteristiche) {
       p.caratteristiche = al.caratt.indexOf('tutte') >= 0 ? [] : p.caratteristiche.filter(function (k) { return al.caratt.indexOf(k) < 0; });
@@ -1084,7 +1134,9 @@
 
     // 1. un'asta precisa (anche il solo codice, "pvp-1234567", come suggerisce l'aiuto: prima era "aiuto")
     if (x.id) {
-      if (RE.costi.test(w) || /\bquanto costa\b/.test(w)) return esito('costi', costiDa(x, { id: x.id }));
+      var due = idTutti(x.grezzo, ctx);
+      if (due.length > 1) return esito('confronto', { ids: due.slice(0, 4) });
+      if (RE.costi.test(w.replace(/ (?:mi )?conviene /g, ' ')) || /\bquanto costa\b/.test(w)) return esito('costi', costiDa(x, { id: x.id }));
       if (RE.rendimento.test(x.w2)) return esito('rendimento', rendimentoDa(x, { id: x.id }));
       return esito('spiega', { id: x.id });
     }
@@ -1120,12 +1172,13 @@
 
     // 3. guida alla procedura (domande sul "come", senza importi; cauzione e offerta minima anche con un importo);
     //    domande generali (SAPERE) solo se è davvero una domanda o non c'è altro da cercare
-    var cercaP = parametriCerca(x);
+    var cercaP = parametriCerca(x, ctx.aste);
     var g = voceGuida(w);
     // con un filtro da ricerca (prezzo, punteggio, libere, date, ordine, caratteristiche) è una ricerca anche con il "?":
     // "aste con il punteggio più alto a Milano?" non chiede come funziona il punteggio
     var filtriRicerca = cercaP.punteggioMin || cercaP.prezzoMin || cercaP.prezzoMax || cercaP.soloLibere || cercaP.dal || cercaP.al || cercaP.ordina ||
-      cercaP.mqMin || cercaP.mqMax || cercaP.caratteristiche;
+      cercaP.mqMin || cercaP.mqMax || cercaP.caratteristiche || cercaP.euroMqMax || cercaP.scontoMin || cercaP.nuove || cercaP.vicino || cercaP.luoghi ||
+      ((cercaP.tentativoMin || cercaP.pulite || cercaP.senza) && (x.concetti.length || x.luoghi.length || /\b(?:aste|immobili)\b/.test(w)));
     if (g && SAPERE.indexOf(g) >= 0 && (filtriRicerca || !(RE.domanda.test(w) || /\?/.test(x.grezzo) || vuoto(cercaP)))) g = null;
     // "dove conviene comprare?" chiede un consiglio, "mi conviene il mutuo?" il mutuo, non se l'asta conviene
     if (g && g.id === 'conviene' && (/\bdove conviene\b/.test(w) || RE.mutuo.test(w) || soldi.length)) g = null;
@@ -1152,6 +1205,14 @@
     }
     if (memoria.ultimaAsta && (segue || /^\s*(quanto costa|e quanto costa|quanto costerebbe|costi)\b/.test(w)) && (RE.costi.test(w) || !vuoto(x.regime)) && !soldi.length) {
       return esito('costi', costiDa(x, { id: memoria.ultimaAsta }), { seguito: true });
+    }
+
+    // 4a. classifica delle province: dove costa meno, dove ci sono più aste o più affari
+    var mc = w.match(/\b(?:dove|in che (?:zona|citta|provincia|regione)|in qual[ei] (?:zona|citta|provincia|regione)|qual(?:e|i| e)? (?:sono |e )?(?:le |la )?(?:zon[ae]|citta|provinc[ei]a?|region[ei])) (.*)$/);
+    if (mc && !RE.mutuo.test(w) && !soldi.length && !x.id) {
+      var q = mc[1], per = /\b(cost\w* (?:di )?meno|meno car\w*|piu economic\w*|prezz\w* piu bass\w*|si spende (?:di )?meno|piu conveniente)\b/.test(q) ? 'euromq' : /\b(cost\w* (?:di )?piu|piu car\w*|prezz\w* piu alt\w*)\b/.test(q) ? 'caro' :
+        /\b(piu|maggior numero di|tant[ei]) (?:buon[ie]? )?(?:affari|occasioni)\b/.test(q) ? 'affari' : /\bpiu (?:aste|case|immobili|vendite)\b/.test(q) ? 'numero' : null;
+      if (per) return esito('classifica', copiaCon(cercaP, { per: per, perRegione: /\bregion[ei]\b/.test(mc[0]) }));
     }
 
     // 4b. quante aste e prezzi medi ("quante case ci sono a Napoli?", "quanto costano in media gli appartamenti a Roma?");
@@ -1220,7 +1281,7 @@
   }
   function consiglioDa(x, prec) {
     var c = copia(prec), nuovo = false, w = x.w;
-    var lim = limitiPrezzo(x.soldi.filter(function (y) { return ['stipendio', 'altreRate', 'canone', 'spese', 'condominio', 'imu', 'rendita'].indexOf(y.ruolo) < 0; }));
+    var lim = limitiPrezzo(x.soldi.filter(function (y) { return ['stipendio', 'altreRate', 'canone', 'spese', 'condominio', 'imu', 'rendita'].indexOf(y.ruolo) < 0 || (y.ruolo === 'canone' && y.v >= 5000 && !y.periodo); }));
     if (lim.max) { c.budget = lim.max; nuovo = true; }
     if (x.luoghi.length) { c.luogo = luogoDa(x.luoghi[0].voce); nuovo = true; }
     else if (RE_OVUNQUE.test(w)) { c.luogo = {}; nuovo = true; }
@@ -1394,11 +1455,8 @@
     if (p.prezzoMin && !(a.prezzoBase >= p.prezzoMin)) return false;
     if (p.prezzoMax && !(a.prezzoBase <= p.prezzoMax)) return false;
     if (p.soloLibere && a.stato !== 'libero') return false;
-    if (p.punteggioMin && !(a.punteggio >= p.punteggioMin)) return false;
     if (p.dal && !(a.dataAsta >= p.dal)) return false;
     if (p.al && !(a.dataAsta <= p.al)) return false;
-    if (p.mqMin && !(a.superficieMq >= p.mqMin)) return false;
-    if (p.mqMax && !(a.superficieMq <= p.mqMax)) return false;
     if (p.caratteristiche && p.caratteristiche.length) {
       var ca = caratteristicheAsta(a);
       for (var j = 0; j < p.caratteristiche.length; j++) if (ca.indexOf(p.caratteristiche[j]) < 0) return false;
@@ -1410,7 +1468,25 @@
     }
     return true;
   }
-  function filtra(aste, p, oggi) { return (aste || []).filter(function (a) { return a && passa(a, p, oggi); }); }
+  // i filtri in più nel formato comune alle altre pagine (js/filtri.js): stessi risultati nell'elenco e sulla mappa
+  function extraPagina(p) {
+    var f = {}, X = modulo('Filtri');
+    if (p.mqMin) f.mqMin = p.mqMin;
+    if (p.mqMax) f.mqMax = p.mqMax;
+    if (p.euroMqMax) f.euroMqMax = p.euroMqMax;
+    if (p.tentativoMin) f.tentativo = p.tentativoMin;
+    if (p.scontoMin) f.scontoMin = p.scontoMin;
+    if (p.punteggioMin) f.voto = p.punteggioMin;
+    if (p.pulite) f.pulite = '1';
+    if (p.senza && p.senza.length) f.senza = p.senza.join(',');
+    if (p.luoghi && p.luoghi.length) f.luoghi = X.scriviLuoghi(p.luoghi);
+    if (p.vicino) f.vicino = [p.vicino.lat, p.vicino.lng, p.vicino.km, p.vicino.nome].join(',');
+    return f;
+  }
+  function filtra(aste, p, oggi) {
+    var inPiu = modulo('Filtri').prepara(extraPagina(p), aste || []), ieri = p.nuove ? piu(oggi, -1) : null;
+    return (aste || []).filter(function (a) { return a && passa(a, p, oggi) && inPiu(a) && (!ieri || (a.pubblicata || a.vista || '') >= ieri); });
+  }
   // 0 = valore affidabile (media/alta), 1 = valore poco affidabile, 2 = senza punteggio
   function gruppo(a) { return a.punteggio == null || !isFinite(a.punteggio) ? 2 : (a.affidabilita === 'media' || a.affidabilita === 'alta') ? 0 : 1; }
   function cmp(x, y) { return x < y ? -1 : x > y ? 1 : 0; }
@@ -1422,6 +1498,8 @@
       if (ordina === 'prezzo') { var pa = a.prezzoBase > 0 ? a.prezzoBase : Infinity, pb = b.prezzoBase > 0 ? b.prezzoBase : Infinity; return cmp(pa, pb) || fine(a, b); }
       if (ordina === 'data') return perData(a, b) || gruppo(a) - gruppo(b) || (b.punteggio || 0) - (a.punteggio || 0) || cmp(a.id, b.id);
       if (ordina === 'sconto') { var na = a.sconto == null ? 1 : 0, nb = b.sconto == null ? 1 : 0; return na - nb || gruppo(a) - gruppo(b) || sc(b) - sc(a) || fine(a, b); }
+      if (ordina === 'mq' || ordina === 'tentativo') { var c = ordina === 'mq' ? 'superficieMq' : 'tentativo'; return (b[c] || 0) - (a[c] || 0) || fine(a, b); }
+      if (ordina === 'euromq') { var ea = modulo('Filtri').euroMq(a), eb = modulo('Filtri').euroMq(b); return cmp(ea === null ? Infinity : ea, eb === null ? Infinity : eb) || fine(a, b); }
       return gruppo(a) - gruppo(b) || (b.punteggio || 0) - (a.punteggio || 0) || sc(b) - sc(a) || fine(a, b);
     });
   }
@@ -1437,10 +1515,12 @@
     if (p.prezzoMin) f.min = p.prezzoMin;
     if (p.prezzoMax) f.max = p.prezzoMax;
     if (p.soloLibere) f.stato = 'libero';
+    var ex = extraPagina(p); for (var k in ex) f[k] = ex[k];
+    if (p.nuove) f.nuove = true;
     if (p.punteggioMin) { f.punteggioMin = p.punteggioMin; f.soloConPunteggio = true; }
     if (p.dal) f.dal = p.dal;
     if (p.al) f.al = p.al;
-    f.ordina = { punteggio: 'punteggio', prezzo: 'prezzo-asc', data: 'data', sconto: 'sconto' }[p.ordina || 'punteggio'];
+    f.ordina = { punteggio: 'punteggio', prezzo: 'prezzo-asc', data: 'data', sconto: 'sconto', mq: 'mq', euromq: 'euromq', tentativo: 'tentativo' }[p.ordina || 'punteggio'];
     return f;
   }
   function soggetto(p) {
@@ -1453,28 +1533,47 @@
   function femminile(p) { return p.parole && p.parole.length ? !!CONCETTI[p.parole[0]].femminile : !p.categoria; }
   function descriviCerca(p) {
     var parti = [soggetto(p)];
-    var luogo = nomeLuogo(p); if (luogo) parti[0] += ' ' + luogo;
+    var luogo = p.luoghi ? p.luoghi.map(nomeLuogo).join(' o ') : p.vicino ? 'entro ' + p.vicino.km + ' km da ' + p.vicino.nome : nomeLuogo(p);
+    if (luogo) parti[0] += ' ' + luogo;
     if (p.caratteristiche && p.caratteristiche.length) parti.push(testoCaratt(p.caratteristiche));
     if (p.prezzoMin && p.prezzoMax) parti.push('con prezzo base da ' + eur(p.prezzoMin) + ' a ' + eur(p.prezzoMax));
     else if (p.prezzoMax) parti.push('sotto ' + eur(p.prezzoMax));
     else if (p.prezzoMin) parti.push('sopra ' + eur(p.prezzoMin));
     if (p.mqMin) parti.push('di almeno ' + p.mqMin + ' mq');
     if (p.mqMax) parti.push('fino a ' + p.mqMax + ' mq');
+    if (p.euroMqMax) parti.push('fino a ' + eur(p.euroMqMax) + ' al metro quadro');
+    if (p.scontoMin) parti.push('con sconto stimato di almeno il ' + p.scontoMin + '%');
+    if (p.tentativoMin) parti.push('dalla ' + p.tentativoMin + 'ª asta in poi');
+    if (p.pulite) parti.push('senza rischi trovati nel testo');
+    if (p.senza && p.senza.length) parti.push('senza ' + p.senza.map(function (k) { return modulo('Filtri').RISCHI[k]; }).join(' e '));
+    if (p.nuove) parti.push('pubblicate nelle ultime 24 ore');
     if (p.soloLibere) parti.push(femminile(p) ? 'solo libere' : 'solo liberi');
     if (p.punteggioMin) parti.push('con punteggio di almeno ' + p.punteggioMin + ' (' + modulo('Punteggio').fascia(p.punteggioMin).etichetta.toLowerCase() + ' o meglio)');
     if (p.dal && p.al && p.dal === p.al) parti.push('con asta il ' + dataIt(p.al));
     else if (p.dal && p.al) parti.push('con asta dal ' + dataIt(p.dal) + ' al ' + dataIt(p.al));
     else if (p.al) parti.push('con asta entro il ' + dataIt(p.al));
     else if (p.dal) parti.push('con asta dal ' + dataIt(p.dal));
-    var ord = { prezzo: 'ordinate dal prezzo più basso', data: 'ordinate per data dell\'asta', sconto: 'ordinate per sconto', punteggio: 'ordinate per punteggio' }[p.ordina || 'punteggio'];
+    var ord = { prezzo: 'ordinate dal prezzo più basso', data: 'ordinate per data dell\'asta', sconto: 'ordinate per sconto', punteggio: 'ordinate per punteggio', mq: 'dalla più grande', euromq: 'dal prezzo al metro quadro più basso', tentativo: 'prima quelle andate deserte più volte' }[p.ordina || 'punteggio'];
     return 'Ho capito: ' + parti.join(', ') + '; ' + ord + '.';
+  }
+
+  // le prime 6: in ordine di punteggio una sola per procedura, se ce ne sono abbastanza (i lotti dello stesso palazzo si somigliano)
+  function prime(lista, ordina) {
+    if (lista.length <= 6 || (ordina && ordina !== 'punteggio')) return lista.slice(0, 6);
+    var viste = {}, out = [];
+    for (var i = 0; i < lista.length && out.length < 6; i++) {
+      var a = lista[i], k = a.rge ? a.tribunale + '|' + a.rge + '|' + (a.annoProcedura || '') : a.id;
+      if (gruppo(a) > 0 && gruppo(lista[0]) === 0 && out.length) break;
+      if (!viste[k]) { viste[k] = 1; out.push(a); }
+    }
+    for (var j = 0; j < lista.length && out.length < 6; j++) if (out.indexOf(lista[j]) < 0) out.push(lista[j]);
+    return out;
   }
 
   function rispondiCerca(p, ctx, mem, seguito) {
     var oggi = ctx.oggi, aste = ctx.aste || [];
     var lista = ordinaAste(filtra(aste, p, oggi), p.ordina);
-    var top = lista.slice(0, 6), blocchi = [testo(descriviCerca(p))], sugg = [];
-    if (p.altriLuoghi && p.altriLuoghi.length) blocchi.push(testo('Ho usato solo il primo luogo che hai scritto. Per gli altri chiedimi per esempio "e ' + nomeLuogo(luogoDa(indiceLuoghi(aste).mappa[piatto(p.altriLuoghi[0])] ? indiceLuoghi(aste).mappa[piatto(p.altriLuoghi[0])][0] : null)).replace(/^in provincia di /, 'in provincia di ') + '?".'));
+    var top = prime(lista, p.ordina), blocchi = [testo(descriviCerca(p))], sugg = [];
     var nuovaMem = { intento: 'cerca', cerca: p, ids: top.map(function (a) { return a.id; }) };
     if (!aste.length) {
       blocchi.push(testo('Non ho le aste da consultare: il file delle aste raccolte non è stato caricato. Riprova tra poco o apri la pagina Aste.'));
@@ -1492,6 +1591,7 @@
       if (p.caratteristiche && p.caratteristiche.length) prova('Senza il filtro «' + testoCaratt(p.caratteristiche) + '»', function (q) { delete q.caratteristiche; }, 'E senza le caratteristiche?');
       if (p.soloLibere) prova('Anche occupate o con stato non indicato', function (q) { delete q.soloLibere; }, 'E anche occupati?');
       if (p.prezzoMin || p.prezzoMax) prova('Senza limite di prezzo', function (q) { delete q.prezzoMin; delete q.prezzoMax; }, 'E senza limite di prezzo?');
+      if (p.euroMqMax || p.scontoMin || p.tentativoMin || p.pulite || p.senza || p.nuove) prova('Senza gli altri filtri (prezzo al metro, sconto, ribassi, rischi, novità)', function (q) { ['euroMqMax', 'scontoMin', 'tentativoMin', 'pulite', 'senza', 'nuove'].forEach(function (k) { delete q[k]; }); }, 'E senza questi filtri?');
       if (p.punteggioMin) prova('Con qualsiasi punteggio', function (q) { delete q.punteggioMin; }, 'E con qualsiasi punteggio?');
       if (p.dal || p.al) prova('In qualsiasi data', function (q) { delete q.dal; delete q.al; delete q.entroGiorni; }, 'E in qualsiasi data?');
       if (p.mqMin || p.mqMax) prova('Di qualsiasi superficie', function (q) { delete q.mqMin; delete q.mqMax; }, 'E di qualsiasi superficie?');
@@ -1512,7 +1612,10 @@
       if (bassa) note.push(migliaia(String(bassa)) + ' hanno un valore di mercato poco affidabile e sono messe dopo le altre');
       if (senza) note.push(migliaia(String(senza)) + ' sono senza punteggio (valore di mercato non stimabile) e sono in fondo');
     }
-    if (p.mqMin || p.mqMax) note.push('il filtro sui metri quadri non c\'è nella pagina Aste: lì vedrai anche le aste di altre superfici');
+    if (p.mqMin || p.mqMax || p.euroMqMax) note.push('ci sono solo le aste con i metri quadri scritti nell\'avviso');
+    if (p.scontoMin) note.push('lo sconto si conta solo dove il valore di mercato è affidabile');
+    if (p.pulite || p.senza) note.push('i rischi li cerco nel testo dell\'avviso: la perizia può dirne altri');
+    if (p.vicino) note.push('la distanza è in linea d\'aria; per le aste senza posizione vale il centro del comune');
     if (p.caratteristiche && p.caratteristiche.length) note.push('le caratteristiche le leggo nel titolo e nella descrizione dell\'avviso: un\'asta che non le scrive non compare, e nell\'elenco la ricerca per parola può trovarne qualcuna in più');
     if (p.prezzoMax || p.prezzoMin) note.push('il limite vale sul prezzo base; l\'offerta minima è il 75% del prezzo base');
     blocchi.push(blocco('aste', { titolo: top.length < lista.length ? 'Le prime ' + top.length + ' di ' + migliaia(String(lista.length)) : (lista.length === 1 ? 'L\'asta trovata' : 'Le ' + lista.length + ' aste trovate'),
@@ -1587,7 +1690,7 @@
       (num(a.tentativo) === 1 ? 'nello storico del Portale degli ultimi 3 anni non ci sono aste precedenti, ma il prezzo base è la metà' : 'la prima asta che risulta nello storico del Portale degli ultimi 3 anni aveva un prezzo base pari alla metà') + ' della stima del perito o meno. Di solito l\'avviso o l\'ordinanza del giudice spiegano perché (costi di bonifica o di demolizione a carico di chi compra, solo una quota della proprietà, una procedura vecchia): leggili prima di fidarti dello sconto' :
       P.asteDeserteVeicolo && P.asteDeserteVeicolo(a) ? 'ci sono state ' + P.asteDeserteVeicolo(a) + ' aste andate deserte, quindi il mercato non ha confermato la stima indicata nell\'avviso, che per auto e moto non sempre è una perizia e invecchia in fretta' :
       'fonte indiretta o fonti in disaccordo') + ', per prudenza il punteggio resta al massimo ' + P.TETTO_INCERTO + '.';
-    else if (haValore && a.affidabilita === 'media') perche += ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
+    else if (haValore && a.affidabilita === 'media') perche += a.fonteValore === 'primo-prezzo' || a.fonteValore === 'prima-asta' ? ' Affidabilità media: è in linea con i prezzi al metro quadro di altre case della zona all\'asta.' : ' Affidabilità media: una sola fonte o fonti non del tutto concordi.';
     else if (haValore && a.affidabilita === 'alta') perche += ' Affidabilità alta: due fonti indipendenti concordano.';
     b.push(blocco('conti', { titolo: 'I numeri dell\'asta', righe: righe, totale: tot, affidabilita: haValore ? a.affidabilita || 'bassa' : 'bassa',
       perche: haValore ? perche : 'Senza valore di mercato non si possono stimare costo totale, sconto e offerta massima.', ipotesi: haValore ? ipotesi : [] }));
@@ -1967,6 +2070,53 @@
     return { blocchi: chiudi(b, fonti, sugg), memoria: { intento: 'statistiche', cerca: p, ids: top.map(function (a) { return a.id; }) } };
   }
 
+  /* --- Classifica delle province: conteggi e mediane sui dati raccolti --- */
+
+  function rispondiClassifica(p, ctx) {
+    var per = p.per, reg = p.perRegione, q = copia(p); delete q.per; delete q.perRegione; delete q.ordina; if (per === 'affari') q.punteggioMin = 55;
+    if ((per === 'euromq' || per === 'caro') && !q.parole) { q.parole = ['casa']; delete q.categoria; }
+    var X = modulo('Filtri'), G = modulo('GEO'), g = {}, prezzo = per === 'euromq' || per === 'caro', minimo = prezzo ? 10 : 1, lista = filtra(ctx.aste || [], q, ctx.oggi);
+    lista.forEach(function (a) {
+      var v = prezzo ? X.euroMq(a) : 1;
+      var k = reg ? a.regione : a.provincia;
+      if (!k || v === null) return;
+      (g[k] = g[k] || []).push(v);
+    });
+    var righe = Object.keys(g).filter(function (k) { return g[k].length >= minimo; }).map(function (k) { return { k: k, n: g[k].length, v: prezzo ? mediana(g[k]) : g[k].length }; })
+      .sort(function (a, b) { return (per === 'euromq' ? a.v - b.v : b.v - a.v) || b.n - a.n || cmp(a.k, b.k); }).slice(0, 8);
+    function nomeP(k) { return !reg && G && G.province[k] ? G.province[k].nome : k; }
+    var primo = reg ? 'al primo posto ' : 'al primo posto la provincia di ', zona = reg ? 'regione' : 'provincia';
+    if (!righe.length) return rispondiStatistiche(q, ctx);
+    var sogg = soggetto(q) + (q.regione ? ' ' + nomeLuogo({ regione: q.regione }) : '');
+    var b = [testo(prezzo ? 'Dove il prezzo base al metro quadro è più ' + (per === 'caro' ? 'alto' : 'basso') + ' (' + sogg + '): ' + primo + nomeP(righe[0].k) + '.'
+      : 'Dove ci sono più ' + (per === 'affari' ? 'buoni affari (punteggio da 55 in su)' : sogg) + ': ' + primo + nomeP(righe[0].k) + '.')];
+    b.push(blocco('conti', { titolo: prezzo ? 'Prezzo base al metro quadro, a metà della fila' : 'Aste per ' + zona, righe: righe.map(function (r) { return [nomeP(r.k) + (prezzo ? ' (' + r.n + ' aste)' : ''), prezzo ? Math.round(r.v) : migliaia(String(r.n))]; }), affidabilita: 'alta',
+      perche: prezzo ? 'Mediana dei prezzi base delle aste con i metri quadri nell\'avviso, solo dove ci sono almeno ' + minimo + ' aste. È il prezzo d\'asta, non quello di mercato: conta anche lo stato delle case.' : 'Conteggio delle aste raccolte con la data da oggi in poi.', ipotesi: [] }));
+    var mem = copia(q); if (reg) mem.regione = righe[0].k; else { mem.provincia = righe[0].k; delete mem.regione; }
+    return { blocchi: chiudi(b, fontiAste(ctx, lista), ['Case ' + (reg ? nomeLuogo({ regione: righe[0].k }) : 'in provincia di ' + nomeP(righe[0].k)), 'Dove ci sono più affari?', 'Case sotto 500 € al metro quadro'].filter(function (s) { return per !== 'affari' || !/affari/.test(s); })), memoria: { intento: 'statistiche', cerca: mem } };
+  }
+
+  /* --- Confronto di due o più aste (codici nella domanda) --- */
+
+  function rispondiConfronto(p, ctx) {
+    var l = p.ids.map(function (id) { return trovaAsta(id, ctx.aste); }).filter(Boolean), X = modulo('Filtri'), b = [], lettere = ['A', 'B', 'C', 'D'];
+    l.forEach(function (a, i) { b.push(testo(lettere[i] + ': ' + a.titolo + (a.comune ? ' – ' + a.comune + (a.provincia ? ' (' + a.provincia + ')' : '') : '') + '.')); });
+    function riga(nome, f) { var v = l.map(function (a, i) { var t = f(a); return lettere[i] + ' ' + (t == null || t === '' ? 'non noto' : t); }); return [nome, v.join(' · ')]; }
+    b.push(blocco('conti', { titolo: 'A confronto', affidabilita: l.some(function (a) { return a.affidabilita === 'bassa' || a.affidabilita == null; }) ? 'bassa' : 'media', ipotesi: [],
+      perche: 'Prezzi dagli avvisi; valore, sconto e punteggio sono stime del sito: dove l\'affidabilità è bassa vanno verificati.', righe: [
+        riga('Punteggio', function (a) { return a.punteggio == null ? null : a.punteggio + '/100'; }), riga('Prezzo base', function (a) { return num(a.prezzoBase) > 0 ? eur(a.prezzoBase) : null; }),
+        riga('Costo totale stimato', function (a) { return num(a.costoTotale) > 0 ? eur(a.costoTotale) : null; }), riga('Valore stimato', function (a) { return num(a.valore) > 0 ? eur(a.valore) + ' (affidabilità ' + (a.affidabilita || 'bassa') + ')' : null; }),
+        riga('Sconto stimato', function (a) { return a.sconto == null ? null : pct(a.sconto); }), riga('Metri quadri', function (a) { return num(a.superficieMq) > 0 ? a.superficieMq : null; }),
+        riga('Prezzo al metro quadro', function (a) { var e = X.euroMq(a); return e ? eur(Math.round(e)) : null; }), riga('Stato', function (a) { return a.categoria === 'immobile' ? STATI[a.stato] : 'non si applica'; }),
+        riga('Rischi nel testo', function (a) { return Array.isArray(a.rischi) ? (a.rischi.length ? a.rischi.map(etichettaRischio).join(', ').toLowerCase() : 'nessuno') : null; }), riga('Asta', function (a) { return dataIt(a.dataAsta) + (a.tentativo ? ', ' + a.tentativo + '° tentativo' : ''); })] }));
+    // un verdetto solo se le due stime sono affidabili: altrimenti si dice cosa manca
+    var ord = ordinaAste(l, 'punteggio'), x = ord[0], y = ord[1];
+    if (gruppo(x) === 0 && gruppo(y) === 0) b.push(testo(x.punteggio - y.punteggio >= 5 ? 'Sui numeri è messa meglio ' + lettere[l.indexOf(x)] + ' (' + x.punteggio + ' contro ' + y.punteggio + ').' : 'I punteggi sono vicini (' + x.punteggio + ' e ' + y.punteggio + '): decidono la perizia, la zona e lo stato.'));
+    else b.push(testo('Non posso dire quale conviene: ' + l.filter(function (a) { return gruppo(a) > 0; }).map(function (a) { return lettere[l.indexOf(a)]; }).join(' e ') + ' non ' + (l.filter(function (a) { return gruppo(a) > 0; }).length > 1 ? 'hanno' : 'ha') + ' un valore di mercato affidabile. Guarda la stima nella perizia.'));
+    b.push(blocco('aste', { titolo: 'Le aste a confronto', totale: l.length, ids: l.map(function (a) { return a.id; }), filtri: {}, nota: 'Apri le schede per avviso, perizia e mappa.' }));
+    return { blocchi: chiudi(b, fontiAste(ctx, l).concat(fontiValori(l, ctx)), ['Spiegami la prima', 'Spiegami la seconda', 'Cosa controllare prima di offrire?']), memoria: { intento: 'confronto', ids: l.map(function (a) { return a.id; }) } };
+  }
+
   /* --- Consiglio guidato: budget, zona e scopo, poi una ricerca con i criteri spiegati --- */
 
   function rispondiConsiglio(c, ctx) {
@@ -2088,6 +2238,8 @@
     else if (c.intento === 'affari') r = rispondiAffari(c.parametri, ctx);
     else if (c.intento === 'guida') r = rispondiGuida(c.parametri, ctx);
     else if (c.intento === 'statistiche') r = rispondiStatistiche(c.parametri, ctx);
+    else if (c.intento === 'classifica') r = rispondiClassifica(c.parametri, ctx);
+    else if (c.intento === 'confronto') r = rispondiConfronto(c.parametri, ctx);
     else if (c.intento === 'consiglio') r = rispondiConsiglio(c.parametri, ctx);
     else if (c.intento === 'non-capito') r = rispondiNonCapito(c.analisi);
     else r = rispondiSemplice(c.intento);
@@ -2108,6 +2260,7 @@
       else if (nuove.length) r.blocchi.splice(r.blocchi.length - (r.blocchi.length && r.blocchi[r.blocchi.length - 1].tipo === 'fonti' ? 1 : 0), 0, blocco('suggerimenti', { voci: nuove }));
     }
     if (c.analisi && c.analisi.locali && (c.intento === 'cerca' || c.intento === 'statistiche')) pre.push(testo('Il numero di camere, locali o bagni non è nei dati dell\'elenco, quindi non posso usarlo come filtro: lo trovi nella descrizione di ogni asta.'));
+    if (c.analisi && c.analisi.paesaggio && c.intento === 'cerca') pre.push(testo('Negli avvisi non c\'è scritto se una casa è in ' + c.analisi.paesaggio + ': questo non posso usarlo come filtro. Scrivimi una provincia o una regione e cerco lì.'));
     if (c.analisi && c.analisi.inAffitto && (c.intento === 'cerca' || c.intento === 'statistiche')) pre.push(testo('Qui ci sono solo vendite all\'asta, non case in affitto. Se vuoi comprare per affittare, chiedimi il rendimento, per esempio "affitto 600 € al mese su 100.000 €".'));
     if (c.mappa) {
       var conMappa = r.blocchi.filter(function (b) { return b.tipo === 'aste' && b.mappa && b.totale > 0; });

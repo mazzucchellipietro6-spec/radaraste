@@ -430,3 +430,46 @@ test('spiega un\'asta con importi incoerenti o con la prima asta a metà della s
   assert.match(riga[0], /Offerta minima \(75% del prezzo base: la fonte indica 6\.000\.000 €, quasi certamente sbagliato\)/);
   assert.equal(riga[1], 60000);
 });
+
+/* ---------- 2/1/2027: domande più naturali (prezzo al metro, sconto, ribassi, rischi, distanza, classifiche, confronti) ---------- */
+test('filtri detti a parole: prezzo al metro quadro, sconto, tentativi, rischi, novità', () => {
+  const p = (q) => K.capisci(q, ctx).parametri;
+  assert.deepEqual([p('case a meno di 500 euro al metro quadro a Bari').euroMqMax, p('case a meno di 500 euro al metro quadro a Bari').prezzoMax], [500, undefined]);
+  assert.equal(p('case con prezzo al mq sotto 400 euro').euroMqMax, 400);
+  assert.equal(p('immobili a meno di 300 €/mq').euroMqMax, 300);
+  assert.equal(p('immobili con sconto oltre il 40%').scontoMin, 40);
+  assert.equal(p('case al terzo tentativo a Bari').tentativoMin, 3);
+  assert.equal(p('case già ribassate a Bari').tentativoMin, 2);
+  assert.equal(p('case senza problemi a Bari').pulite, true);
+  assert.deepEqual(p('appartamenti senza abusi a Bari').senza, ['abusi']);
+  assert.equal(p('case libere a Bari con voto alto').punteggioMin, 55);
+  const n = p('quali sono le novità di oggi');
+  assert.deepEqual([n.nuove, n.dal], [true, undefined]);
+  assert.equal(K.capisci('cosa succede se l\'asta va deserta?', ctx).intento, 'guida');
+  assert.equal(K.capisci('cosa rischio se la casa è occupata?', ctx).parametri.voce, 'liberazione');
+});
+
+test('luoghi: più d\'uno insieme, o una distanza; "e a Lecce?" li sostituisce', () => {
+  const r = K.rispondi('case a Bari o Lecce', ctx);
+  assert.deepEqual(r.parametri.luoghi.map((l) => l.comune), ['Bari', 'Lecce']);
+  assert.match(blocco(r, 'aste').filtri.luoghi, /^c:Bari:BA,c:Lecce:LE$/);
+  const s = K.capisci('e a Lecce?', ctx, r.memoria).parametri;
+  assert.deepEqual([s.comune, s.luoghi], ['Lecce', undefined]);
+  const d = K.capisci('case entro 30 km da Bari', ctx).parametri;
+  assert.deepEqual([d.vicino.km, d.comune], [30, undefined]);
+});
+
+test('consiglio con importo e scopo nella stessa frase: il budget non si perde', () => {
+  assert.equal(K.capisci('voglio investire 100 mila euro per affittare a Bari', ctx).parametri.budget, 100000);
+});
+
+test('classifica delle province e confronto di due aste', () => {
+  const c = K.rispondi('dove ci sono più aste?', ctx);
+  assert.equal(c.intento, 'classifica');
+  assert.match(testi(c), /al primo posto la provincia di/);
+  const ids = ctx.aste.filter((a) => /^pvp-\d{6,8}$/.test(a.id)).slice(0, 2).map((a) => a.id);
+  const f = K.rispondi('confronta ' + ids[0] + ' e ' + ids[1], ctx);
+  assert.equal(f.intento, 'confronto');
+  assert.deepEqual(blocco(f, 'aste').ids, ids);
+  assert.match(JSON.stringify(blocco(f, 'conti').righe), /Prezzo base.*A .*B /);
+});

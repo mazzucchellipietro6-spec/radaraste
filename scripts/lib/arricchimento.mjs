@@ -33,8 +33,8 @@ export const DAL_DETTAGLIO = ['descrizione', 'foto', 'fotoKb', 'fotoTotali', 'al
   'contoSpese', 'contoSpesePerc', 'modalita', 'tipoVendita', 'rialzo', 'stima', 'termineOfferte', 'rge', 'annoProcedura', 'rito', 'esito'];
 // dati lunghi della scheda (oltre ai campi corti dell'elenco); i campi del punteggio si ricalcolano ogni volta
 export const LUNGHI = ['descrizione', 'foto', 'fotoKb', 'fotoTotali', 'allegati', 'catasto', 'vani', 'piano', 'cauzione', 'cauzionePerc', 'contoSpese',
-  'contoSpesePerc', 'modalita', 'tipoVendita', 'rito', 'esito', 'rge', 'rischi', 'superficieDa', 'superficieProva', 'storico', 'storicoNota'];
-export const DAL_PUNTEGGIO = ['valoreEtichetta', 'parti', 'mancanti', 'controlli', 'zona', 'omi', 'limitato'];
+  'contoSpesePerc', 'modalita', 'tipoVendita', 'rito', 'esito', 'rge', 'rischi', 'superficieDa', 'superficieProva', 'statoDa', 'statoProva', 'storico', 'storicoNota'];
+export const DAL_PUNTEGGIO = ['valoreEtichetta', 'parti', 'mancanti', 'controlli', 'zona', 'omi', 'limitato', 'ridottoDa'];
 // campi corti del punteggio (Punteggio.compatto)
 export const CAMPI_PUNTEGGIO = ['valore', 'valoreMin', 'valoreMax', 'fonteValore', 'affidabilita', 'costoTotale', 'sconto', 'offertaMax', 'punteggio', 'punteggioCompleto', 'rendimento'];
 // campi corti delle quotazioni OMI (js/omi.js): valore e affitto per la superficie indicata, come è stata trovata la zona
@@ -128,17 +128,11 @@ export function daVecchia(v) {
   return d;
 }
 
-// Calcola scheda (dati lunghi) e campi corti di un'asta del PVP (funzione pura: tests/dettaglio.test.mjs).
-//   a: asta convertita (con a._pvp); vecchiaScheda: record salvato in precedenza nel pezzo; nuovoDettaglio: corpo /restricted
-//   letto ora; prima: la stessa asta nel file precedente (campi corti); storia: risultato di catena() o null.
-export function componi(a, { vecchiaScheda = null, nuovoDettaglio = null, prima = null, storia = null, oggi }) {
-  const x = a._pvp || {};
-  const det = nuovoDettaglio ? estrai(nuovoDettaglio, { oggi, descLotto: x.descLotto }) : daVecchia(vecchiaScheda);
-  const scheda = {};
-  if (det) for (const k of DAL_DETTAGLIO) if (det[k] !== undefined) scheda[k] = det[k];
-  if (!scheda.descrizione) scheda.descrizione = descrizione(x.descLotto) || undefined;
-  const testo = scheda.descrizione || '';
-  const corti = {};
+// Quello che si legge nel testo dell'avviso: rischi, caratteristiche, metri quadri e, se il Portale non lo indica, libero o
+// occupato. mqScheda: superficie della scheda del Portale, che ha la precedenza sul testo (funzione pura, usata anche da ricalcola).
+export function dalTesto(a, testo, mqScheda = null) {
+  const scheda = {}, corti = {};
+  let vani = null;
   // rischi: solo se c'è un testo da controllare (elenco vuoto = controllato, nessun rischio trovato)
   if (testo) {
     const ammessi = RISCHI_PER[a.categoria] || RISCHI_PER.beni;
@@ -149,13 +143,36 @@ export function componi(a, { vecchiaScheda = null, nuovoDettaglio = null, prima 
     if (a.categoria === 'immobile') corti.caratteristiche = Estrai.caratteristiche((a.titolo || '') + '. ' + testo);
   }
   if (a.categoria === 'immobile') {
-    if (det && det.mqScheda) { corti.superficieMq = det.mqScheda; scheda.superficieDa = 'scheda'; }
+    if (mqScheda) { corti.superficieMq = mqScheda; scheda.superficieDa = 'scheda'; }
     else {
       const s = Estrai.superficie(testo);
       if (s && s.mq) { corti.superficieMq = s.mq; scheda.superficieDa = 'testo'; scheda.superficieProva = s.prova; }
-      if (s && s.vani && !scheda.vani) scheda.vani = s.vani;
+      if (s && s.vani) vani = s.vani;
+    }
+    // libero o occupato: il campo del Portale vale sempre; il testo solo quando il campo manca. Controllo del 2/1/2027 sui 368
+    // avvisi che hanno sia il campo sia una frase chiara: il testo dice la stessa cosa in 354 (96%)
+    if (!a.stato || a.stato === 'nd') {
+      const o = Estrai.occupazione(testo);
+      if (o) { corti.stato = o.stato; scheda.statoDa = 'testo'; scheda.statoProva = o.prova; }
     }
   }
+  return { scheda, corti, vani };
+}
+
+// Calcola scheda (dati lunghi) e campi corti di un'asta del PVP (funzione pura: tests/dettaglio.test.mjs).
+//   a: asta convertita (con a._pvp); vecchiaScheda: record salvato in precedenza nel pezzo; nuovoDettaglio: corpo /restricted
+//   letto ora; prima: la stessa asta nel file precedente (campi corti); storia: risultato di catena() o null.
+export function componi(a, { vecchiaScheda = null, nuovoDettaglio = null, prima = null, storia = null, oggi }) {
+  const x = a._pvp || {};
+  const det = nuovoDettaglio ? estrai(nuovoDettaglio, { oggi, descLotto: x.descLotto }) : daVecchia(vecchiaScheda);
+  const scheda = {};
+  if (det) for (const k of DAL_DETTAGLIO) if (det[k] !== undefined) scheda[k] = det[k];
+  if (!scheda.descrizione) scheda.descrizione = descrizione(x.descLotto) || undefined;
+  const testo = scheda.descrizione || '';
+  const letti = dalTesto(a, testo, det && det.mqScheda);
+  const corti = letti.corti;
+  Object.assign(scheda, letti.scheda);
+  if (letti.vani && !scheda.vani) scheda.vani = letti.vani;
   if (storia && !storia.ambigua) {
     corti.tentativo = storia.tentativo;
     if (storia.tentativo > 1 || storia.storico.length) {
@@ -294,6 +311,7 @@ export function valutaTutte(aste, T, opz = {}) {
     if (r.affitto) d.affitto = r.affitto;
     if (r.parti) d.parti = r.parti;
     if (r.limitato) d.limitato = true;
+    if (r.ridottoDa) d.ridottoDa = r.ridottoDa;
     if (r.mancanti && r.mancanti.length) d.mancanti = r.mancanti;
     dettagli.set(a.id, d);
   }

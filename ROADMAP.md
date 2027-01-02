@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 02/01/2027 (widget per iPad con le 10 aste migliori; Radar 3D con numeri, giro guidato e colore per ribasso; classifica in home; offerte chiuse. La #6 aspetta il Merge).
+Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabella, assistente che capisce prezzo al metro, sconto, ribassi, rischi e distanza. La #6 è pubblicata).
 
 ---
 
@@ -19,7 +19,7 @@ Ultimo aggiornamento: 02/01/2027 (widget per iPad con le 10 aste migliori; Radar
 
 **Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC e il 3/12 la n. 57 alle 03:56 UTC, tutte e due riuscite: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
 
-**Da pubblicare:** la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6), con il **Merge**. Contiene:
+**Pubblicata il 2/1/2027**, su tua richiesta («rendilo pubblico, cioè aggiornalo»): la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6). Lo stesso giorno, con la stessa richiesta, anche i punteggi nuovi, la tabella e l'assistente più capace (vedi il diario del 2/1). La #6 contiene:
 - la posizione che non va più nei link verso l'elenco;
 - le foto degli annunci nella mappa;
 - dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;

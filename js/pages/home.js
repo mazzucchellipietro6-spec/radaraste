@@ -78,12 +78,15 @@
     var tot = R.valoreTotale > 0 ? R.valoreTotale : R.prezziBase && R.prezziBase.totale > 0 ? R.prezziBase.totale : null;
     var pb = tot ? { totale: tot } : null;
     var t3 = tile('Valore totale dei prezzi base', pb ? 'somma dei prezzi base delle aste attive (dove indicato)' : NON_DISPONIBILE + ': arriva con il prossimo aggiornamento dei dati');
-    var t4 = tile('Sconto medio sul valore', notaSconto(R), R.sconto && positivo(R.sconto.medio) ? 'good' : '');
+    // riepiloghi generati prima del 2/1/2027: senza il conteggio dei buoni affari resta lo sconto medio
+    var b = R.buoni, t4 = b ? tile('Buoni affari, voto da 55 in su', b.totale ? (b.ottimi ? b.ottimi.toLocaleString('it-IT') + (b.ottimi === 1 ? ' ottimo' : ' ottimi') + ' (da 75 in su) · ' : '') +
+        '<a href="aste.html?vista=tabella&amp;filtri=' + encodeURIComponent('{"voto":"55","ordina":"punteggio"}') + '">vedili in tabella</a>' : 'Oggi nessuna asta ha un valore abbastanza affidabile', b.totale ? 'good' : '')
+      : tile('Sconto medio sul valore', notaSconto(R), R.sconto && positivo(R.sconto.medio) ? 'good' : '');
     [t1, t2, t3, t4].forEach(function (t) { box.appendChild(t); });
     conta(t1.querySelector('.t-val'), R.attive, intero);
     conta(t2.querySelector('.t-val'), R.nuove.totale, intero);
     if (pb) conta(t3.querySelector('.t-val'), pb.totale, euroBreve); else t3.querySelector('.t-val').innerHTML = '<span aria-hidden="true">—</span><span class="sr-only">' + NON_DISPONIBILE + '</span>';
-    if (R.sconto) conta(t4.querySelector('.t-val'), R.sconto.medio, percento); else t4.querySelector('.t-val').innerHTML = '<span aria-hidden="true">—</span><span class="sr-only">' + NON_DISPONIBILE + '</span>';
+    if (b) conta(t4.querySelector('.t-val'), b.totale, intero); else if (R.sconto) conta(t4.querySelector('.t-val'), R.sconto.medio, percento); else t4.querySelector('.t-val').innerHTML = '<span aria-hidden="true">—</span><span class="sr-only">' + NON_DISPONIBILE + '</span>';
   }
 
   // testo d'esempio della domanda: il più lungo che entra intero nel campo (su telefono il più corto), mai tagliato a metà parola
@@ -127,9 +130,10 @@
       var seguite = S.idSeguite();
       $('#migliori').innerHTML = '<ol class="classifica">' + migliori.map(function (a, i) { a.origine = 'raccolta'; return window.Schede.riga(a, { posto: i + 1, seguita: !!seguite[a.id] }); }).join('') + '</ol>';
       if (migliori.length > 1) $('#h-migliori').textContent = 'Le ' + migliori.length + ' aste migliori';
-      $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile.';
+      $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile. Al massimo una per procedura e due per comune.';
       var f = JSON.stringify({ ordina: 'punteggio' });
-      $('#linkMigliori').href = 'aste.html?filtri=' + encodeURIComponent(f);
+      $('#linkMigliori').href = 'aste.html?vista=tabella&filtri=' + encodeURIComponent(f);
+      $('#linkMigliori').firstChild.nodeValue = 'Vedi tutto in tabella ';
       $('#linkMigliori').setAttribute('data-passa', 'filtri:' + f);
     } else {
       $('#migliori').className = '';

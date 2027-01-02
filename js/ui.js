@@ -467,4 +467,13 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
+  // una scheda del browser lasciata aperta da ore (su iPad capita spesso) mostrerebbe le aste di ieri: quando si torna a guardarla,
+  // home, elenco e affari si ricaricano. Le altre pagine no: possono avere conti o domande a metà
+  if (/(^|\/)((index|aste|affari)\.html)?$/.test(location.pathname)) {
+    var aperta = Date.now();
+    document.addEventListener('visibilitychange', function () {
+      var c = document.activeElement, scrive = c && /^(INPUT|TEXTAREA|SELECT)$/.test(c.tagName);
+      if (document.visibilityState === 'visible' && Date.now() - aperta > 3 * 3600000 && !scrive && navigator.onLine !== false) location.reload();
+    });
+  }
 })(window);

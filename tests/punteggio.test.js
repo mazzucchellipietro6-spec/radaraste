@@ -26,10 +26,12 @@ test('stima del perito, terza asta, libero e senza rischi: punteggio alto e forc
   assert.equal(r.costoTotale, 99700);
   assert.ok(Math.abs(r.sconto - 0.5015) < 0.001);
   assert.equal(r.parti.sconto, 40);
-  assert.equal(r.parti.tentativo, 9);
+  assert.equal(r.parti.tentativo, 12);
   assert.equal(r.parti.occupazione, 13);
   assert.equal(r.parti.rischi, 20);
-  assert.equal(r.punteggio, 89);
+  // 92 sulla carta, ma il valore ha una sola fonte: 55 + 37 × 19/45 = 71, "Buon affare" e non "Ottimo"
+  assert.equal(r.ridottoDa, 92);
+  assert.equal(r.punteggio, 71);
   // offerta massima: costo totale entro l'80% del valore minimo (180.000 × 0,8 = 144.000)
   assert.ok(r.offertaMax > 120000 && r.offertaMax < 132000, String(r.offertaMax));
 });
@@ -68,7 +70,7 @@ test('rischi gravi tolgono punti, occupato vale zero', () => {
   const occ = P.valuta({ ...base, stato: 'occupato', prezzoBase: 90000, stima: 200000, superficieMq: 100, tentativo: 3, rischi: ['occupazione'] }, { T });
   assert.equal(occ.parti.occupazione, 0);
   assert.equal(occ.parti.rischi, 20); // l'occupazione non si conta due volte
-  assert.ok(quota.punteggio < sano.punteggio && occ.punteggio < sano.punteggio);
+  assert.ok(quota.punteggio < sano.punteggio && occ.punteggio < sano.punteggio, [sano, quota, occ].map((x) => x.punteggio).join());
 });
 
 test('rischi non controllati: punti neutri e segnalati come mancanti', () => {
@@ -207,7 +209,7 @@ test('beni mobili: la sola stima del perito dà affidabilità bassa e il puntegg
     const r = P.valuta(a, { T });
     assert.equal(r.valore.fonte, 'perizia', a.id);
     assert.equal(r.valore.affidabilita, 'bassa', a.id);
-    assert.equal(r.punteggio, P.TETTO_INCERTO, a.id);
+    assert.ok(r.punteggio <= P.TETTO_INCERTO && r.ridottoDa > r.punteggio, a.id);
     assert.equal(r.limitato, true, a.id);
     assert.notEqual(P.fascia(r.punteggio).chiave, 'ottimo', a.id);
     assert.equal(r.completo, false, a.id);
@@ -231,7 +233,8 @@ test('caso del 29/10/2026, lotto uno di Sant\'Elpidio a Mare (pvp-4566904): valo
   assert.equal(r.valore.affidabilita, 'alta');
   assert.equal(r.sconto, 0.616);
   assert.equal(r.offertaMax, 308400);
-  assert.equal(r.punteggio, 90);
+  assert.equal(r.punteggio, 93);
+  assert.equal(r.ridottoDa, undefined);   // due fonti concordi: nessuna riduzione
   // lo sconto viene dai ribassi, non dal valore: il prezzo base è la prima asta con quattro ribassi del 25%
   // (534.800 × 0,75⁴ = 169.214,06), anche se l'indice del portale ha solo due tentativi precedenti (tentativo 3)
   assert.equal(Math.round(534800 * Math.pow(0.75, 4) * 100) / 100, a.prezzoBase);
@@ -263,7 +266,7 @@ test('tentativo minimo dai prezzi quando nell\'indice del Portale mancano aste i
   assert.equal(P.tentativoMinimo({ categoria: 'immobile', tentativo: 6, primoPrezzo: 398872.12, prezzoBase: 70990.66 }), null);
   // il punteggio non cambia: la stima si dice, non entra nei calcoli
   const a = { provincia: 'FM', tipo: 'Immobile industriale', stato: 'nd', rischi: [], superficieMq: 828, omiMin: 422280, omiMax: 546480, omiMetodo: 'indirizzo', ...base };
-  assert.equal(P.valuta(a, { T }).parti.tentativo, 9);
+  assert.equal(P.valuta(a, { T }).parti.tentativo, 12);
 });
 
 test('tentativo minimo: conta anche i prezzi dei tentativi precedenti dello storico, mai oltre quello che dimostrano (revisione del 2/11/2026)', () => {
@@ -300,7 +303,7 @@ test('tentativo minimo: conta anche i prezzi dei tentativi precedenti dello stor
   // il punteggio non cambia: la stima si dice, non entra nei calcoli
   const a = { provincia: 'MC', tipo: 'Immobile residenziale', stato: 'nd', rischi: [], superficieMq: 100, omiMin: 150000, omiMax: 200000, omiMetodo: 'indirizzo' };
   assert.deepEqual(P.valuta({ ...a, ...pr }, { T }).parti, P.valuta({ ...a, ...pr, storico: undefined }, { T }).parti);
-  assert.equal(P.valuta({ ...a, ...pr }, { T }).parti.tentativo, 12);
+  assert.equal(P.valuta({ ...a, ...pr }, { T }).parti.tentativo, 8);
 });
 
 // Controllo dei dati del 18/12/2026: valori e sconti che non dicono la verità (dati inventati, sullo schema dei casi reali)
@@ -431,4 +434,69 @@ test('veicoli con almeno 3 aste andate deserte: la stima dell\'avviso non basta,
   assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'immobile' }), 0);
   assert.equal(P.asteDeserteVeicolo({ ...auto, categoria: 'beni' }), 0);
   assert.equal(P.asteDeserteVeicolo({ ...auto, stima: undefined }), 0);
+});
+
+/* ---------- regole del 2/1/2027: la zona conferma il valore, tetti in proporzione, tentativi ---------- */
+// procedure inventate a Genova, una casa di 100 mq ciascuna, da 1.800 €/mq in su
+const procedure = (n, extra = {}) => Array.from({ length: n }, (_, i) => ({ ...base, id: 'g' + i, tribunale: 'Genova', rge: String(100 + i),
+  prezzoBase: 180000 + i * 2000, superficieMq: 100, tentativo: 1, ...extra }));
+const terza = { ...base, id: 'x', tribunale: 'Genova', rge: '900', prezzoBase: 90000, primoPrezzo: 180000, superficieMq: 100, tentativo: 3 };
+
+test('prezzo della prima asta: affidabilità media solo se i prezzi di altre procedure della zona lo confermano', () => {
+  const senza = P.valuta(terza, { T });
+  assert.equal(senza.valore.affidabilita, 'bassa');
+  assert.ok(senza.limitato && senza.punteggio <= P.TETTO_INCERTO);
+  const con = P.valuta(terza, { T, zone: P.indiceZone([...procedure(9), terza]) });
+  assert.equal(con.valore.affidabilita, 'media');
+  assert.equal(con.valore.zona.livello, 'comune');
+  assert.equal(con.valore.zona.n, 9);              // la propria procedura non conta
+  assert.match(con.valore.etichetta, /in linea con i prezzi al metro quadro della zona/);
+  assert.ok(con.punteggio >= 75 && con.ridottoDa === undefined, String(con.punteggio));
+  // valore molto sopra la zona (il rischio vero: uno sconto gonfiato), quota o testo non letto: resta bassa
+  const zone = P.indiceZone(procedure(9));
+  assert.equal(P.valore({ ...terza, primoPrezzo: 260000 }, zone).affidabilita, 'bassa');
+  assert.equal(P.valore({ ...terza, rischi: ['quota'] }, zone).affidabilita, 'bassa');
+  assert.equal(P.valore({ ...terza, rischi: undefined }, zone).affidabilita, 'bassa');
+  assert.equal(P.valore({ ...terza, titolo: 'Box auto al piano interrato' }, zone).affidabilita, 'bassa');
+  // troppo poche procedure nel comune e nella provincia
+  assert.equal(P.valore(terza, P.indiceZone(procedure(6))).affidabilita, 'bassa');
+});
+
+test('i lotti della stessa procedura non si confermano a vicenda (caso di Roccella Ionica del 2/1/2027)', () => {
+  const palazzo = procedure(16, { rge: '900' });
+  const zone = P.indiceZone([...palazzo, terza]);
+  assert.equal(zone.comune['Genova|GE'].n, 1);
+  const r = P.valuta(terza, { T, zone });
+  assert.equal(r.valore.affidabilita, 'bassa');
+  assert.ok(r.punteggio <= P.TETTO_INCERTO);
+});
+
+test('solo i prezzi della provincia: affidabilità media ma mai "Ottimo affare"', () => {
+  const zone = P.indiceZone(procedure(14, { comune: 'Rapallo' }));
+  const r = P.valuta(terza, { T, zone });
+  assert.equal(r.valore.zona.livello, 'provincia');
+  assert.equal(r.valore.affidabilita, 'media');
+  assert.ok(r.ridottoDa > r.punteggio && r.punteggio <= P.TETTO_SENZA_CONFERMA, String(r.punteggio));
+  assert.notEqual(P.fascia(r.punteggio).chiave, 'ottimo');
+});
+
+test('tetti in proporzione: tra due aste con lo stesso limite resta davanti la migliore', () => {
+  const a = P.valuta({ ...base, prezzoBase: 90000, stima: 200000, superficieMq: 100, tentativo: 3 }, { T });
+  const b = P.valuta({ ...base, prezzoBase: 120000, stima: 200000, superficieMq: 100, tentativo: 3 }, { T });
+  assert.ok(a.ridottoDa && b.ridottoDa && a.punteggio > b.punteggio, a.punteggio + ' ' + b.punteggio);
+  const c = P.valuta({ ...terza, prezzoBase: 90000 }, { T }), d = P.valuta({ ...terza, prezzoBase: 130000 }, { T });
+  assert.ok(c.limitato && c.punteggio > d.punteggio, c.punteggio + ' ' + d.punteggio);
+});
+
+test('tentativi: il punteggio sale fino al terzo, poi tante aste deserte non sono più un pregio', () => {
+  const punti = [1, 2, 3, 4, 5, 8].map((t) => P.valuta({ ...base, prezzoBase: 90000, stima: 200000, superficieMq: 100, tentativo: t }, { T }).parti.tentativo);
+  assert.deepEqual(punti, [0, 8, 12, 8, 4, 4]);
+});
+
+test('zona senza affitto OMI: conta il costo totale al metro quadro rispetto alla mediana', () => {
+  const zone = P.indiceZone(procedure(9));
+  const r = P.valuta(terza, { T, zone });
+  assert.equal(r.valore.zona.costoMq, Math.round(r.costoTotale / 100));
+  assert.equal(r.parti.zona, 12);                  // circa 1.000 €/mq su una mediana di 1.880
+  assert.doesNotMatch(r.mancanti.join(), /affitto/);
 });

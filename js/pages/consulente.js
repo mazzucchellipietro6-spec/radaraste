@@ -174,7 +174,7 @@
   function benvenuto() {
     return { chi: 'lui', blocchi: [
       { tipo: 'testo', testo: 'Ciao, sono il consulente d\'asta di Radar Aste. Rispondo con i dati delle aste in corso e con i calcoli del sito: per ogni numero ti dico da dove viene e quanto è affidabile.' },
-      { tipo: 'testo', testo: 'Scrivimi con parole tue, anche con qualche errore: posso cercare aste (zona, tipo, prezzo, giardino, box, vista mare…), dirti quante sono e che prezzi hanno, spiegarne una, fare i conti di un acquisto o del mutuo, consigliarti con qualche domanda o spiegarti come funziona un\'asta.' },
+      { tipo: 'testo', testo: 'Scrivimi con parole tue, anche con qualche errore: posso cercare aste (zona o distanza, tipo, prezzo anche al metro quadro, sconto, ribassi, rischi, giardino, vista mare…), confrontarne due, dirti quante sono e che prezzi hanno, spiegarne una, fare i conti di un acquisto o del mutuo, consigliarti con qualche domanda o spiegarti come funziona un\'asta.' },
       { tipo: 'suggerimenti', voci: (K && K.ESEMPI || []).slice(0, 4) }
     ] };
   }

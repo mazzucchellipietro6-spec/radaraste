@@ -10,6 +10,7 @@
   var AFFIDABILITA = { alta: ['p-good', 'Affidabilità alta'], media: ['p-info', 'Affidabilità media'], bassa: ['p-warn', 'Affidabilità bassa'] };
   var FONTE_VALORE = { omi: 'quotazioni OMI della zona', 'omi-comune': 'quotazioni OMI del comune', perizia: 'stima del perito', 'primo-prezzo': 'prezzo della prima asta', 'prima-asta': 'prezzo base della prima asta' };
 
+  function titolo(a) { return (root.Formato ? root.Formato.titoloBreve(a) : a.titolo) || 'Asta senza titolo'; }
   function luogoBreve(a) {
     var p = a.provincia && root.GEO && root.GEO.province[a.provincia];
     if (a.comune) return a.comune + (a.provincia ? ' (' + a.provincia + ')' : '');
@@ -141,7 +142,7 @@
     return '<article class="card cat-' + cat + (foto ? ' con-foto' : '') + (opz.nuova ? ' nuova' : '') + (opz.compatta ? ' compatta' : '') + '">' + foto + copertina +
       '<div class="corpo">' + top +
       // h3: le card stanno sotto un h2 (home, elenco aste); l'aspetto è quello di prima (.card-titolo in style.css)
-      '<h3 class="card-titolo"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '"' + passa + '>' + U.esc(a.titolo || 'Asta senza titolo') + '</a></h3>' +
+      '<h3 class="card-titolo"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '"' + passa + '>' + U.esc(titolo(a)) + '</a></h3>' +
       (sotto ? '<div class="where">' + U.esc(sotto) + '</div>' : '') +
       prezzi + quando(a) + metriche(a, opz) + linkEsterni(a, opz) + azioni + '</div></article>';
   }
@@ -153,7 +154,7 @@
     var sconto = a.sconto != null && isFinite(a.sconto) && (a.affidabilita === 'media' || a.affidabilita === 'alta') ? a.sconto : null;
     var cat = ICONE_CAT[a.categoria] ? a.categoria : 'beni';
     return '<li class="riga-top"><span class="posto" aria-hidden="true">' + opz.posto + '</span>' + anello(a, 46) +
-      '<div class="riga-testo"><h3 class="card-titolo"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + id + '">' + U.esc(a.titolo || 'Asta senza titolo') + '</a></h3>' +
+      '<div class="riga-testo"><h3 class="card-titolo"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + id + '">' + U.esc(titolo(a)) + '</a></h3>' +
       '<p class="where">' + U.icona(ICONE_CAT[cat]) + '<span>' + U.esc(luogoBreve(a) || 'Luogo non indicato') + (x ? ' · ' + (D.asta ? 'asta ' : 'offerte entro ') + U.dataIt(x.data) + (g !== null && g >= 0 && g <= 7 ? ' <b class="presto">' + U.quando(x.data) + '</b>' : '') : '') + '</span></p></div>' +
       '<div class="riga-prezzo"><b>' + (a.prezzoBase ? U.eur(a.prezzoBase) : 'vedi l\'avviso') + '</b>' + (sconto == null ? '' : '<span class="pill p-' + C.giudizio(sconto, T).tono + '">Sconto ' + U.pct(sconto, 0) + '</span>') + '</div>' +
       stella(a.id, opz.seguita) + '</li>';
@@ -162,5 +163,5 @@
   // segnaposto durante il caricamento dei dati
   function scheletri(n) { var h = ''; for (var i = 0; i < (n || 6); i++) h += '<div class="scheletro" aria-hidden="true"></div>'; return h; }
 
-  root.Schede = { card: card, riga: riga, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
+  root.Schede = { card: card, riga: riga, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, stella: stella, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
 })(window);

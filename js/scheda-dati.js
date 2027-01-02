@@ -296,10 +296,10 @@
       var dove = p.livello === 'comune' ? 'nel comune di ' + p.nome : 'nella provincia di ' + p.nome;
       var questa = num(a.valore) > 0 && num(a.superficieMq) > 0 ? Math.round(a.valore / a.superficieMq) : null;
       out.perizie = { livello: p.livello, nome: p.nome, mediana: num(p.mediana), n: num(p.n), rapporto: p.rapporto != null ? num(p.rapporto) : null, questa: questa,
-        testo: 'Mediana delle stime dei periti per le abitazioni all\'asta ' + dove + ': ' + cifre(p.mediana) + '\u00a0€/m² su ' + p.n + ' perizie' +
+        testo: 'Mediana delle stime dei periti (o dei prezzi della prima asta) per le abitazioni all\'asta ' + dove + ': ' + cifre(p.mediana) + '\u00a0€/m² su ' + p.n + ' procedure' +
           (questa ? '; questa asta: ' + cifre(questa) + '\u00a0€/m²' + (p.rapporto != null ? ' (' + cifre(p.rapporto, 2) + ' volte la mediana)' : '') : '') + '.' };
     } else if (/residenzial/i.test(a.tipo || '')) {
-      out.mancanti.push('Confronto con le perizie della zona: non disponibile (servono almeno 5 perizie con stima e superficie nello stesso comune o provincia).');
+      out.mancanti.push('Confronto con le case della zona: non disponibile (servono almeno 5 procedure con valore e superficie nello stesso comune o provincia).');
     }
     out.sintesi = out.omi ? out.omi.sintesi : null;
     return out;

@@ -105,3 +105,11 @@ test('in scadenza: la lista non si svuota durante il giorno, anche se i termini 
   assert.deepEqual(r.inScadenza.lista.map((x) => x.dataAsta), r.inScadenza.lista.map((x) => x.dataAsta).sort());
   assert.equal(new Set(r.inScadenza.lista.map((x) => x.id)).size, 20);
 });
+
+test('migliori: al massimo un lotto per procedura e due per comune, ma il totale e i buoni affari contano tutto', () => {
+  const a = (id, punteggio, rge, comune) => ({ id, punteggio, punteggioCompleto: true, rge, tribunale: 'Prova', comune, provincia: 'GE', categoria: 'immobile', prezzoBase: 1000, dataAsta: '2027-02-01', sconto: 0.3, affidabilita: 'media' });
+  const r = R.calcola([a('1', 80, '1/20', 'Genova'), a('2', 79, '1/20', 'Genova'), a('3', 78, '2/20', 'Genova'), a('4', 77, '3/20', 'Genova'), a('5', 40, '4/20', 'Savona')], '2027-01-02');
+  assert.deepEqual(r.migliori.lista.map((x) => x.id), ['1', '3', '5']);
+  assert.equal(r.migliori.totale, 5);
+  assert.deepEqual(r.buoni, { totale: 4, ottimi: 4 });
+});

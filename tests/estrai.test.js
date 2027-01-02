@@ -166,3 +166,28 @@ test('caratteristiche: apostrofo attaccato, "non" fino alla virgola, comuni "al 
   assert.deepEqual(E.caratteristiche('Terreno a circa 16 km dal mare e a 5 km dal lago'), []);
   assert.deepEqual(E.caratteristiche('Appartamento a 300 metri dal mare'), ['mare']);
 });
+
+/* ---------- regole del 2/1/2027 (frasi inventate, sul modello degli avvisi veri) ---------- */
+test('occupazione: solo frasi chiare, niente "libero su tre lati" o "occupato da mobilia"', () => {
+  const stato = (t) => { const r = E.occupazione(t); return r && r.stato; };
+  for (const t of ['Stato di occupazione: libero.', 'Il bene risulta libero nella disponibilità del custode', 'Appartamento al primo piano. Libero da persone e cose.',
+    'Immobili liberi.', 'Libero al decreto di trasferimento.', 'risulta libero da persone. Il fabbricato risulta occupato da mobilia']) assert.equal(stato(t), 'libero', t);
+  for (const t of ['Stato occupativo: occupato dai debitori esecutati', 'L\'appartamento è occupato dal debitore', 'Occupato da terzi con contratto di locazione',
+    'ad oggi è locato con contratto', 'Detenuto da terzi senza titolo', 'Giuridicamente libero, di fatto occupato dal debitore.']) assert.equal(stato(t), 'occupato', t);
+  for (const t of ['villetta libera su tre lati', 'complesso collocato all\'interno del paese', 'non risulta occupato', 'è libera da ipoteche', 'area già occupata da una tettoia',
+    'trasferirà il bene libero da persone e cose', 'la superficie è occupata dalle fondazioni', 'locale di sgombero', '']) assert.equal(stato(t), null, t);
+  assert.match(E.occupazione('Piena proprietà. Stato di occupazione: libero.').prova, /Stato di occupazione: libero/);
+});
+
+test('quota scritta in percentuale, immobili non finiti, metri quadri scritti in altri modi', () => {
+  const chiavi = (t) => E.rischi(t).map((r) => r.chiave);
+  assert.ok(chiavi('Quota pari al 50% dell\'unità immobiliare').includes('quota'));
+  assert.ok(chiavi('venduti per la sola quota del 33,33%').includes('quota'));
+  assert.ok(!chiavi('Quota di proprietà del 100% di un immobile').includes('quota'));
+  assert.ok(!chiavi('balconi calcolati nella misura del 30%').includes('quota'));
+  for (const t of ['IMMOBILE IN COSTRUZIONE', 'sottotetto allo stato rustico', 'Categoria F/3', 'fabbricato da ultimare']) assert.ok(chiavi(t).includes('degrado'), t);
+  for (const t of ['casa rustica ristrutturata', 'in fase di costruzione sono state realizzate le rifiniture', 'foglio 3 particella 4']) assert.ok(!chiavi(t).includes('degrado'), t);
+  assert.equal(E.superficie('appartamento al primo piano con cantina - sup. commerciale mq 153,07.').mq, 153.07);
+  assert.equal(E.superficie('appartamento, consistenza 4 vani mq cat. 128, rendita').mq, 128);
+  assert.equal(E.superficie('appartamento per complessivi mq netti 82,98').mq, 82.98);
+});
