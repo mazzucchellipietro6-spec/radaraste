@@ -23,6 +23,20 @@ Un paragrafo per ogni giro del mattino, il più recente in alto: come sta il sit
   - cosa intendevi con «Riprova» il 2/12;
   - se ridurre o fermare i giri del mattino finché non torni.
 
+### Dopo il giro: il widget e il Radar migliore
+
+Due richieste dell'utente: «Creami un widget che mi dà le aste più importanti in un widget, magari 10 aste» e «Rendi migliore anche tutto il sito, tutto il radar del sito, rendilo incredibile».
+
+- **Widget «Aste migliori»** per la schermata Home di iPad e iPhone: creato, privato. Mostra fino a 10 aste con prezzo, sconto, luogo e data, e un tocco apre la scheda. Legge la classifica del sito pubblicato. Il sorgente è in `widget-ipad/`. Le misure sono calcolate: non è stato provato su un iPad vero.
+- **Radar 3D:** i 10 migliori numerati sulla mappa, il «Giro dei 10 migliori», gli esagoni colorati per ribasso dal primo prezzo noto (5.888 aste) o per sconto (204 aste).
+- **Home:** classifica delle 10 aste migliori, con il pulsante per vederle in 3D.
+- **Offerte chiuse:** le aste con il termine per le offerte già passato vanno in fondo all'elenco e fuori dalle classifiche, e la scheda lo dice. Il conto alla rovescia va al termine per le offerte, quando è noto.
+- **Revisore indipendente (1 agente):** due errori seri, corretti.
+  - In 30 avvisi su 5.713 il termine per le offerte non può essere giusto: di solito è sbagliato l'anno. Il sito avrebbe detto «offerte chiuse» su aste ancora aperte. Ora dice «da verificare nell'avviso». Le aste davvero chiuse sono 45, non 75.
+  - Verso mezzogiorno la home poteva scrivere «Nessuna asta nei prossimi 7 giorni» con migliaia di aste in arrivo. Ora la lista ne tiene abbastanza fino a domani sera.
+- **Trovato rifacendo le prove:** su iPad in orizzontale l'avviso sullo sfondo della mappa copriva il pulsante del giro. Corretto e misurato su nove schermi.
+- **Prove:** 571 test verdi, anche con l'orologio avanti di 90 giorni; collaudo delle 28 pagine su computer e telefono, chiaro e scuro, senza errori; Radar provato su iPad, telefono e computer.
+
 ## 01/01/2027 – Controllo dei dati: tra gli affari pubblicati c'è una quota di ¼ con uno sconto falso del 72%
 
 - **Sito pubblicato:** aggiornato. La raccolta n. 85 del 31/12 è partita alle 12:26 UTC ed è riuscita alle 12:55 UTC. Il Portale rispondeva di nuovo:

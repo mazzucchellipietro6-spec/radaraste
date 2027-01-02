@@ -256,7 +256,8 @@ Ultimo aggiornamento: 02/01/2027 (widget per iPad con le 10 aste migliori; Radar
 
 19. ✅ (2/1) Sito e Radar migliori, chiesti dall'utente («rendilo incredibile»). Vale solo dopo il Merge della #6.
     - **Radar 3D**: quasi tutti gli esagoni erano grigi, perché lo sconto affidabile c'è per 204 aste su 12.167 con posizione. Ora il colore di partenza è il ribasso medio dal primo prezzo noto al Portale, che c'è per 5.888 aste. Lo sconto resta a scelta.
-    - **Offerte chiuse**: 75 aste su 22.977 avevano il termine per le offerte già passato ma l'asta ancora da fare; 10 erano tra le prime 24 dell'elenco. Ora sono in fondo, fuori dalle classifiche, e la scheda lo dice.
+    - **Offerte chiuse**: 45 aste su 22.977 avevano il termine per le offerte già passato ma l'asta ancora da fare. Ora sono in fondo, fuori dalle classifiche, e la scheda lo dice.
+    - **Termini impossibili**: in 30 avvisi su 5.713 il termine è prima della pubblicazione o più di 120 giorni prima dell'asta (di solito l'anno sbagliato). Non si usa: la scheda dice «da verificare nell'avviso».
     - **Home**: classifica delle 10 aste migliori.
 20. ✅ (2/1) Widget «Aste migliori» per la schermata Home di iPad e iPhone, chiesto dall'utente. Il sorgente è in `widget-ipad/`; legge `data/riepilogo.js` del sito pubblicato, quindi mostra la classifica di `main`. ⬜ Da provare su un iPad vero: qui le misure sono calcolate, non viste.
 
