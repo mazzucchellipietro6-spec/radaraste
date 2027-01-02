@@ -34,7 +34,7 @@
       '</div>' +
       '<dl class="kv" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:12px">' +
         '<div><dt>' + (soloTermine ? 'Termine offerte' : 'Data asta') + '</dt><dd>' + (x ? U.dataIt(x.data) : '—') + '</dd></div>' +
-        (D.asta && D.termine && D.termine.data !== D.asta.data ? '<div><dt>Offerte entro</dt><dd>' + U.dataIt(D.termine.data) + (D.termine.ora ? ' ' + U.esc(D.termine.ora) : '') + '</dd></div>' : '') +
+        (D.asta && D.termine && D.termine.data !== D.asta.data ? '<div><dt>' + (window.Formato.offerteChiuse(a) ? 'Offerte chiuse il' : 'Offerte entro') + '</dt><dd>' + U.dataIt(D.termine.data) + (D.termine.ora ? ' ' + U.esc(D.termine.ora) : '') + '</dd></div>' : '') +
         '<div><dt>Prezzo base</dt><dd>' + U.eur(a.prezzoBase) + '</dd></div>' +
         '<div><dt>Offerta minima</dt><dd>' + U.eur(a.offertaMinima || (a.prezzoBase ? C.offertaMinima(a.prezzoBase, T) : NaN)) + '</dd></div>' +
         (v ? '<div><dt>Costo totale stimato</dt><dd>' + U.eur(v.totale) + '</dd></div><div><dt>Offerta max consigliata</dt><dd>' + U.eur(v.offertaMax) + '</dd></div>' : '') +

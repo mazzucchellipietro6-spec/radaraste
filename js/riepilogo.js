@@ -9,6 +9,7 @@
  *   perRegione: { regione: { n, scontoMedio, campione, migliore: { id, titolo, punteggio } } } */
 (function (root) {
   'use strict';
+  var Formato = typeof module !== 'undefined' && module.exports ? require('./formato.js') : root.Formato;
   var CAMPI = ['id', 'titolo', 'categoria', 'tipo', 'regione', 'comune', 'provincia', 'tribunale', 'fonte', 'prezzoBase', 'offertaMinima', 'dataAsta', 'ora', 'stato',
     'linkAvviso', 'pubblicata', 'vista', 'lat', 'lng', 'superficieMq', 'tentativo', 'rischi', 'nFoto', 'stima', 'valore', 'valoreMin', 'valoreMax', 'fonteValore',
     'affidabilita', 'sconto', 'costoTotale', 'offertaMax', 'punteggio', 'punteggioCompleto', 'prezzoPrecedente', 'dataRibasso', 'ribasso', 'termineOfferte',
@@ -27,15 +28,19 @@
   function perPunteggio(x, y) { return y.punteggio - x.punteggio || (y.sconto || 0) - (x.sconto || 0) || (x.dataAsta || '').localeCompare(y.dataAsta || ''); }
 
   // aste: elenco completo (già senza doppioni); oggi: 'AAAA-MM-GG'
+  // opz.adesso: { data, ora } italiane, per togliere dalle liste le aste con il termine per le offerte già passato
+  // (restano nei conteggi e nell'elenco completo: l'asta c'è ancora, ma non si può più partecipare)
   function calcola(aste, oggi, opz) {
     opz = opz || {};
+    var adesso = opz.adesso || { data: oggi, ora: '' };
     var attive = aste.filter(function (a) { return a.dataAsta && a.dataAsta >= oggi; });
+    var aperte = attive.filter(function (a) { return !Formato.offerteChiuse(a, adesso); });
     var ieri = piu(oggi, -1), fra7 = piu(oggi, 7), due = piu(oggi, -2);
     var nuove = attive.filter(function (a) { return (a.pubblicata && a.pubblicata >= ieri) || a.vista === oggi && !a.pubblicata; })
       .sort(function (x, y) { return (y.pubblicata || y.vista || '').localeCompare(x.pubblicata || x.vista || '') || (y.punteggio || 0) - (x.punteggio || 0); });
-    var scadenza = attive.filter(function (a) { return a.dataAsta <= fra7; })
+    var scadenza = aperte.filter(function (a) { return a.dataAsta <= fra7; })
       .sort(function (x, y) { return x.dataAsta.localeCompare(y.dataAsta) || (x.ora || '').localeCompare(y.ora || ''); });
-    var migliori = attive.filter(function (a) { return a.punteggio != null && a.punteggioCompleto; }).sort(perPunteggio);
+    var migliori = aperte.filter(function (a) { return a.punteggio != null && a.punteggioCompleto; }).sort(perPunteggio);
     // ribassi recenti: prezzo base sceso da un giorno all'altro, o nuovo tentativo (2° o successivo) pubblicato da poco
     var ribassi = attive.filter(function (a) {
       return (a.dataRibasso && a.dataRibasso >= due) || (a.tentativo >= 2 && a.pubblicata && a.pubblicata >= due);
@@ -67,7 +72,7 @@
       valoreTotale: Math.round(valoreTotale),
       nuove: { totale: nuove.length, dal: ieri, lista: nuove.slice(0, opz.quanteNuove || 12).map(compatta) },
       inScadenza: { totale: scadenza.length, al: fra7, lista: scadenza.slice(0, opz.quanteScadenza || 12).map(compatta) },
-      migliori: { totale: migliori.length, lista: migliori.slice(0, opz.quanteMigliori || 10).map(compatta) },
+      migliori: { totale: migliori.length, lista: migliori.slice(0, opz.quanteMigliori || 14).map(compatta) },
       ribassi: { totale: ribassi.length, dal: due, lista: ribassi.slice(0, opz.quantiRibassi || 12).map(compatta) },
       sconto: sconti.length ? { medio: tonda(media(sconti)), campione: sconti.length } : null,
       scontoDalSecondo: scontiDal2.length ? { medio: tonda(media(scontiDal2)), campione: scontiDal2.length } : null,

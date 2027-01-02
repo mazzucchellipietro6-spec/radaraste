@@ -118,11 +118,15 @@
       ' da ' + U.esc(attive.join(', ') || 'nessuna fonte') + noteFerme(R).map(function (t) { return '. ' + U.esc(t); }).join('') + ' · <a href="fonti.html">fonti</a>';
     kpi(R);
 
+    // la raccolta è di qualche ora fa: via anche le aste con il termine per le offerte passato nel frattempo
+    var adesso = window.Formato.adessoRoma();
+    function aperta(a) { return !window.Formato.offerteChiuse(a, adesso); }
     // classifica solo con aste che hanno davvero un punteggio (calcolato dalla raccolta con js/punteggio.js)
-    var migliori = (R.migliori && R.migliori.lista || []).filter(function (a) { return a.punteggio != null && isFinite(a.punteggio); }).slice(0, 6);
+    var migliori = (R.migliori && R.migliori.lista || []).filter(function (a) { return a.punteggio != null && isFinite(a.punteggio) && aperta(a); }).slice(0, 10);
     if (migliori.length) {
-      $('#migliori').className = 'cards';
-      schede(migliori, '#migliori', '');
+      var seguite = S.idSeguite();
+      $('#migliori').innerHTML = '<ol class="classifica">' + migliori.map(function (a, i) { a.origine = 'raccolta'; return window.Schede.riga(a, { posto: i + 1, seguita: !!seguite[a.id] }); }).join('') + '</ol>';
+      if (migliori.length > 1) $('#h-migliori').textContent = 'Le ' + migliori.length + ' aste migliori';
       $('#notaMigliori').textContent = 'Per punteggio affare (0–100) tra ' + R.migliori.totale.toLocaleString('it-IT') + ' aste con il punteggio completo e un valore di mercato affidabile.';
       var f = JSON.stringify({ ordina: 'punteggio' });
       $('#linkMigliori').href = 'aste.html?filtri=' + encodeURIComponent(f);
@@ -134,7 +138,7 @@
 
     schede(R.nuove.lista.slice(0, 8), '#nuove', 'Nessuna asta nuova nelle ultime 24 ore.');
     linkTutte('#linkNuove', R.nuove.totale, R.nuove.lista.length);
-    schede(R.inScadenza.lista.slice(0, 8), '#scadenza', 'Nessuna asta nei prossimi 7 giorni.');
+    schede(R.inScadenza.lista.filter(aperta).slice(0, 8), '#scadenza', 'Nessuna asta nei prossimi 7 giorni.');
     linkTutte('#linkScadenza', R.inScadenza.totale, R.inScadenza.lista.length);
 
     document.addEventListener('click', function (e) {

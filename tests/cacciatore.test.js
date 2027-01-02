@@ -19,6 +19,13 @@ test('candidati: solo future, nuove da ieri o ribassate da ieri', () => {
   assert.deepEqual(c.map((x) => x.motivo).sort(), ['nuovo-tentativo', 'ribasso']);
 });
 
+test('candidati: fuori le aste con il termine per le offerte già passato, anche se l\'asta è più avanti', () => {
+  const x = (termineOfferte) => ({ id: 'pvp-9', dataAsta: '2099-01-10', pubblicata: OGGI, termineOfferte });
+  const ieri = new Date(Date.parse(OGGI + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+  assert.equal(K.candidati([x(ieri + 'T12:00')], OGGI).length, 0);
+  assert.equal(K.candidati([x(OGGI + 'T12:00'), x('2099-01-09T12:00'), x(undefined)], OGGI).length, 3);
+});
+
 test('analizza: affare con segnali e riassunto a regole, scadenza dichiarata se manca', () => {
   const x = K.analizza({ asta: asta({}), motivo: 'nuovo-tentativo' }, { T });
   assert.equal(x.scarto, null);

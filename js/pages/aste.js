@@ -7,7 +7,7 @@
   var VUOTI = { cat: '', testo: '', regione: '', provincia: '', comune: '', tribunale: '', min: '', max: '', dal: '', al: '', stato: '', passate: false, nuove: false, bbox: null, ordina: 'data' };
   var ORDINI = ['data', 'prezzo-asc', 'prezzo-desc', 'punteggio', 'sconto'];
   var filtri = vuoti();
-  var PASSO = 60, mostrate = PASSO, seguite = {};
+  var PASSO = 60, mostrate = PASSO, seguite = {}, nChiuse = 0, F = window.Formato;
   var R = window.Ricerche, nuoveDal = R.visitaPrecedente(), ricercaAperta = null;
 
   /* ---------- Filtri ---------- */
@@ -106,7 +106,15 @@
     }
     return null;
   }
+  // qualunque sia l'ordine scelto, le aste con il termine per le offerte già passato vanno in fondo: si vedono ancora, ma non
+  // si può più partecipare. Il 2/1/2027 erano 10 delle prime 24 in ordine di data.
   function ordina(lista) {
+    var adesso = F.adessoRoma(), aperte = [], chiuse = [];
+    ordinaPer(lista).forEach(function (a) { (F.offerteChiuse(a, adesso) ? chiuse : aperte).push(a); });
+    nChiuse = chiuse.length;
+    return aperte.concat(chiuse);
+  }
+  function ordinaPer(lista) {
     var f = filtri.ordina, verso = f === 'prezzo-asc' ? 1 : -1;
     function perData(a, b) { return (a.dataAsta || '9999').localeCompare(b.dataAsta || '9999'); }
     if (f === 'data') return lista.sort(perData);
@@ -194,7 +202,8 @@
     var tutte = S.aste();
     var lista = ordina(tutte.filter(filtro(filtri, nuoveDal)));
     renderRicerche(tutte);
-    $('#conteggio').textContent = lista.length.toLocaleString('it-IT') + ' di ' + tutte.length.toLocaleString('it-IT') + (tutte.length === 1 ? ' asta' : ' aste');
+    $('#conteggio').textContent = lista.length.toLocaleString('it-IT') + ' di ' + tutte.length.toLocaleString('it-IT') + (tutte.length === 1 ? ' asta' : ' aste') +
+      (nChiuse ? ' · ' + nChiuse.toLocaleString('it-IT') + ' con offerte già chiuse, in fondo' : '');
     $('#mostraRisultati').textContent = lista.length ? 'Mostra ' + lista.length.toLocaleString('it-IT') + (lista.length === 1 ? ' asta' : ' aste') : 'Nessuna asta: cambia i filtri';
     $('#elenco').removeAttribute('aria-busy');
     chipFiltri();

@@ -41,9 +41,10 @@
   /* Aste da analizzare: future, pubblicate da ieri, oppure ribassate da ieri
    * (nuovo tentativo dello stesso lotto o prezzo base sceso rispetto alla raccolta precedente). */
   function candidati(aste, oggi) {
-    var ieri = piu(oggi, -1);
+    var ieri = piu(oggi, -1), F = NODE ? require('./formato.js') : root.Formato;
     return aste.filter(function (a) {
       if (!a.dataAsta || a.dataAsta < oggi) return false;
+      if (F && F.offerteChiuse(a, { data: oggi, ora: '' })) return false;   // termine per le offerte già passato: non si può più partecipare
       var nuova = a.pubblicata ? a.pubblicata >= ieri : a.vista === oggi;
       var ribassata = (a.dataRibasso && a.dataRibasso >= ieri) || (nuova && num(a.tentativo) >= 2);
       return nuova || ribassata;

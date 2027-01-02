@@ -77,11 +77,12 @@
     if (!x) return '<div class="quando">' + U.icona('calendario') + '<span>' + et + ': data non indicata nell\'avviso</span></div>';
     var q = U.quando(x.data), g = U.giorniA(x.data), presto = g !== null && g >= 0 && g <= 7;
     // solo il termine (Demanio senza il giorno dell'asta): la scritta si vede, altrimenti la data sembra il giorno dell'asta
-    var prima = D.asta ? '<span class="sr-only">Asta: </span>' : 'Offerte entro ';
+    var chiuse = root.Formato.offerteChiuse(a);
+    var prima = D.asta ? '<span class="sr-only">Asta: </span>' : chiuse ? 'Offerte chiuse il ' : 'Offerte entro ';
     return '<div class="quando">' + U.icona('calendario') + '<span>' + prima + U.dataIt(x.data) + (x.ora ? ', ' + U.esc(x.ora) : '') + '</span>' +
       (q ? '<b class="tra' + (presto ? ' presto' : '') + (g !== null && g < 0 ? ' finita' : '') + '">' + q + '</b>' : '') + '</div>' +
       // il termine sotto la data dell'asta, se è un altro giorno o ha l'ora (anche il giorno stesso dell'asta)
-      (D.asta && to && (to.data !== D.asta.data || to.ora) ? '<div class="quando sub">' + U.icona('orologio') + '<span>Offerte entro il ' + U.dataIt(to.data) + (to.ora ? ', ' + U.esc(to.ora) : '') + '</span></div>' : '');
+      (D.asta && to && (to.data !== D.asta.data || to.ora) ? '<div class="quando sub">' + U.icona('orologio') + (chiuse ? '<span class="chiuse">Offerte chiuse il ' : '<span>Offerte entro il ') + U.dataIt(to.data) + (to.ora ? ', ' + U.esc(to.ora) : '') + '</span></div>' : '');
   }
 
   function linkEsterni(a, opz) {
@@ -145,8 +146,21 @@
       prezzi + quando(a) + metriche(a, opz) + linkEsterni(a, opz) + azioni + '</div></article>';
   }
 
+  /* Riga di classifica (home, "Le 10 aste migliori"): posto, punteggio, titolo, luogo e data, prezzo base e sconto.
+   * Lo sconto c'è solo con un valore di affidabilità media o alta. opz: { posto, seguita } */
+  function riga(a, opz) {
+    var id = U.esc(a.id), D = root.Formato.date(a), x = D.asta || D.termine, g = x ? U.giorniA(x.data) : null;
+    var sconto = a.sconto != null && isFinite(a.sconto) && (a.affidabilita === 'media' || a.affidabilita === 'alta') ? a.sconto : null;
+    var cat = ICONE_CAT[a.categoria] ? a.categoria : 'beni';
+    return '<li class="riga-top"><span class="posto" aria-hidden="true">' + opz.posto + '</span>' + anello(a, 46) +
+      '<div class="riga-testo"><h3 class="card-titolo"><a href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + id + '">' + U.esc(a.titolo || 'Asta senza titolo') + '</a></h3>' +
+      '<p class="where">' + U.icona(ICONE_CAT[cat]) + '<span>' + U.esc(luogoBreve(a) || 'Luogo non indicato') + (x ? ' · ' + (D.asta ? 'asta ' : 'offerte entro ') + U.dataIt(x.data) + (g !== null && g >= 0 && g <= 7 ? ' <b class="presto">' + U.quando(x.data) + '</b>' : '') : '') + '</span></p></div>' +
+      '<div class="riga-prezzo"><b>' + (a.prezzoBase ? U.eur(a.prezzoBase) : 'vedi l\'avviso') + '</b>' + (sconto == null ? '' : '<span class="pill p-' + C.giudizio(sconto, T).tono + '">Sconto ' + U.pct(sconto, 0) + '</span>') + '</div>' +
+      stella(a.id, opz.seguita) + '</li>';
+  }
+
   // segnaposto durante il caricamento dei dati
   function scheletri(n) { var h = ''; for (var i = 0; i < (n || 6); i++) h += '<div class="scheletro" aria-hidden="true"></div>'; return h; }
 
-  root.Schede = { card: card, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
+  root.Schede = { card: card, riga: riga, luogo: luogo, luogoBreve: luogoBreve, statoPill: statoPill, punteggioPill: punteggioPill, anello: anello, aggiornaSegui: aggiornaSegui, scheletri: scheletri };
 })(window);

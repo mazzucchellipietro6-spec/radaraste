@@ -212,7 +212,7 @@ async function main() {
   const intestazione = '/* ASTE RACCOLTE DALLE FONTI UFFICIALI – file generato da scripts/raccogli.mjs il ' + dati.aggiornato + '.\n * Non modificarlo a mano: viene riscritto a ogni raccolta. Ogni asta ha il link all\'avviso originale (linkAvviso). */\n';
   await scriviAtomico(file, intestazione + 'window.ASTE_RACCOLTE = ' + JSON.stringify(dati) + ';\n');
   // riepilogo leggero per la home e la mappa (stessa cartella del file delle aste)
-  const riepilogo = { aggiornato: dati.aggiornato, fonti: statoFonti.map((f) => ({ nome: f.nome, stato: f.stato })), ...Riepilogo.calcola(uniche, oggi), agenti: statoAgenti(uniche, dati) };
+  const riepilogo = { aggiornato: dati.aggiornato, fonti: statoFonti.map((f) => ({ nome: f.nome, stato: f.stato })), ...Riepilogo.calcola(uniche, oggi, { adesso: adessoRoma() }), agenti: statoAgenti(uniche, dati) };
   await scriviAtomico(collegati.riepilogo, '/* Riepilogo per la home, generato da scripts/raccogli.mjs il ' + dati.aggiornato + '. */\nwindow.RIEPILOGO = ' + JSON.stringify(riepilogo) + ';\n');
   // Combinazioni d'oro (lotti della stessa procedura che insieme valgono di più)
   try {

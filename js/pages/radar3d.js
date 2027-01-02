@@ -2,8 +2,9 @@
  *
  * - Colonne (mappa vicina): altezza = sconto reale, solo per le aste con sconto e valore di affidabilità media o alta;
  *   le altre sono punti bassi grigi. Colore = punteggio, con la scala del sito (--s-0, --s-50, --s-100 dal tema).
- * - Esagoni (mappa lontana): altezza = numero di aste, colore = sconto medio delle aste affidabili. Tra i due zoom
- *   le due viste si sfumano.
+ * - Esagoni (mappa lontana): altezza = numero di aste, colore a scelta: ribasso medio dal primo prezzo d'asta (quello di
+ *   partenza, perché lo sanno migliaia di aste) o sconto medio delle aste affidabili. Tra i due zoom le due viste si sfumano.
+ * - I 10 migliori affari hanno un numero sulla mappa, a ogni zoom; "Giro dei migliori" vola dall'uno all'altro.
  * - Viaggio nel tempo: le aste del mese scelto, con play e pausa (più lento e senza movimenti con prefers-reduced-motion).
  * - Clic su una colonna: la telecamera vola sul punto e si apre la scheda (foglio dal basso su telefono).
  * - Sfondo: OpenFreeMap (vettoriale, gratuito, senza chiavi); se non risponde, tile raster di OpenStreetMap; se manca
@@ -27,6 +28,9 @@
   var FPS_MIN = 10, MISURA_MS = 2500;                 // sotto 10 immagini al secondo il 3D si ferma
   var PASSO_MS = 1800, PASSO_CALMO_MS = 4000;         // viaggio nel tempo: un mese ogni…
   var ATTESA_SFONDO_MS = 7000;
+  var QUANTI_MIGLIORI = 10;
+  var TAPPA_MS = 8000, VOLO_TAPPA_MS = 2600;          // giro dei migliori: tempo su ogni asta, volo compreso
+  var K_MISURA = 'radaraste.radar3d.misura';
   var USA_OPENFREEMAP = true;                         // false: subito le tile raster di OpenStreetMap
   var STILI_OFM = { chiaro: 'https://tiles.openfreemap.org/styles/positron', scuro: 'https://tiles.openfreemap.org/styles/dark' };
   var ATTR_OFM = '<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
@@ -36,6 +40,7 @@
   };
   var ATTR_ISTAT = 'Confini: <a href="https://www.istat.it/" target="_blank" rel="noopener">ISTAT</a> (CC BY)';
   var FORZA = /[?&]forza3d=1(&|$)/;                 // radar3d.html?forza3d=1: niente misura (pulsante "Prova comunque il 3D")
+  var GIRO = /[?&]giro=1(&|$)/;
   var NOMI_AFF = { alta: 'alta', media: 'media', bassa: 'bassa' };
   var PLAY = '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>';
   var PAUSA = '<svg class="icona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13M16 5.5v13" stroke-width="3"/></svg>';
@@ -47,6 +52,11 @@
   var mappa = null, overlay = null, sfondo = '', timerSfondo = null, tileOk = 0, tileKo = 0;
   var dati = null, visibili = [], alte = [], grigie = [], mesi = [], indice = 0, scelta = null, inPlay = false, timerPlay = null;
   var COL = null, versioneTema = 0, maxEsagono = null, inAttesa = false, misurato = false, fermo = false, ritornoFuoco = null;
+
+  var misura = 'ribasso';                             // colore degli esagoni: 'ribasso' o 'sconto'
+  var segnaposti = [], giro = null;                   // giro: { lista, i, inPausa } mentre il giro dei migliori è in corso
+  var timerGiro = null;
+  try { if (localStorage.getItem(K_MISURA) === 'sconto') misura = 'sconto'; } catch (e) {}
 
   /* ---------- utilità ---------- */
   function esc(s) { return U.esc(s); }
@@ -90,7 +100,8 @@
       accento: token('--accent', '#1f3a5f'), fondo: token('--bg', '#f7f5f0'), terra: token('--mappa-terra', '#efebe3'), bordo: token('--mappa-bordo', '#cfc6b6'),
       superficie: token('--surface', '#ffffff')
     };
-    COL.esagoni = R.coloriEsagoni(COL);
+    COL.chiaro = COL.superficie;
+    COL.sconto = R.coloriEsagoni(COL); COL.ribasso = R.coloriRibasso(COL);
     return COL;
   }
   function css(c, a) { return a == null ? 'rgb(' + c.join(',') + ')' : 'rgba(' + c.join(',') + ',' + a + ')'; }
@@ -199,7 +210,8 @@
     $('#r3Alt').textContent = 'Radar 3D fermo: ' + (lento ? 'troppo lento su questo dispositivo.' : 'manca WebGL.') + ' Usa la mappa 2D.';
     $('#r3Mappa').classList.add('ripiegato');
     $('#r3Carico').hidden = true; $('#r3Tempo').hidden = true; $('#r3Avviso').hidden = true; $('#r3Tip').hidden = true;
-    $('#r3Migliore').hidden = true;
+    $('#r3Migliore').hidden = true; $('#r3AvviaGiro').hidden = true;
+    chiudiGiro(true); togliSegnaposti();
     var r = $('#r3Riprova');
     if (r) r.addEventListener('click', function () { location.href = 'radar3d.html?forza3d=1'; });
     if (dati) { aggiornaTesti(); }
@@ -228,7 +240,7 @@
   /* ---------- livelli di deck.gl ---------- */
   function posizione(p) { return [p.lng, p.lat]; }
   function altezza(p) { return p.alto; }
-  function coloreEsagono(punti) { return R.esagono(punti).valore; }
+  function coloreEsagono(punti) { return R.esagono(punti, misura).valore; }
   function contaEsagono(punti) { return punti.length; }
   function coloreColonna(p) { var c = R.colorePunto(p, colori()); c.push(255); return c; }
   function suDominio(d) {
@@ -246,9 +258,10 @@
       new D.HexagonLayer({
         id: 'esagoni', data: visibili, visible: opEs > 0.02, opacity: 0.9 * opEs, pickable: opEs > 0.5,
         gpuAggregation: false, getPosition: posizione, radius: raggio, coverage: 0.86, extruded: true, material: luce,
-        getColorValue: coloreEsagono, colorDomain: R.DOMINIO_ESAGONI, colorRange: c.esagoni, colorScaleType: 'quantize',
+        getColorValue: coloreEsagono, colorDomain: R.DOMINIO_ESAGONI, colorRange: c[misura], colorScaleType: 'quantize',
         getElevationValue: contaEsagono, elevationDomain: maxEsagono ? [0, maxEsagono] : null, elevationRange: [0, ALTEZZA_ESAGONO_PX],
-        elevationScale: mpp, onSetElevationDomain: suDominio, autoHighlight: true, highlightColor: evid
+        elevationScale: mpp, onSetElevationDomain: suDominio, autoHighlight: true, highlightColor: evid,
+        updateTriggers: { getColorValue: misura }
       }),
       new D.ColumnLayer({
         id: 'grigie', data: grigie, visible: opCol > 0.02, opacity: opCol, pickable: opCol > 0.5,
@@ -268,6 +281,7 @@
         lineWidthUnits: 'pixels', getLineWidth: 2.5, updateTriggers: { getFillColor: versioneTema, getLineColor: versioneTema }
       })
     ];
+    alzaSegnaposti(opCol);
     $('#r3Mappa').setAttribute('data-vista', opEs >= 0.5 ? 'esagoni' : 'colonne');
     return l;
   }
@@ -280,18 +294,22 @@
   /* ---------- telecamera ---------- */
   function margini() {
     var foglio = TELEFONO.matches && $('#r3Scheda').hasAttribute('data-aperto') ? $('#r3Scheda').offsetHeight : 0;
-    return TELEFONO.matches ? { top: 70, bottom: Math.max(120, foglio + 20), left: 20, right: 20 } : { top: 80, bottom: 120, left: 40, right: 40 };
+    // in alto c'è posto per i comandi, la colonna e il suo numero
+    return TELEFONO.matches ? { top: foglio ? 150 : 70, bottom: Math.max(120, foglio + 20), left: 20, right: 20 } : { top: 80, bottom: 120, left: 40, right: 40 };
   }
-  function vola(lnglat, zoom) {
+  function vola(lnglat, zoom, durata) {
     if (!mappa) return;
     var opz = { center: lnglat, zoom: zoom, padding: margini() };
     if (mappa.getPitch() < 30) opz.pitch = 50;
     if (CALMO.matches) mappa.jumpTo(opz);
-    else { opz.speed = 1.3; opz.curve = 1.4; mappa.flyTo(opz); }
+    else { if (durata) opz.duration = durata; else opz.speed = 1.3; opz.curve = 1.4; mappa.flyTo(opz); }
   }
   function vistaItalia(animata) {
     var opz = { padding: TELEFONO.matches ? { top: 60, bottom: 120, left: 10, right: 10 } : { top: 40, bottom: 110, left: 30, right: 30 }, pitch: 45, bearing: 0 };
     if (animata && !CALMO.matches) opz.duration = 900; else opz.animate = false;
+    // i voli lasciano alla mappa i loro margini (spazio per la scheda): si azzerano, tenendo il punto al centro dello schermo
+    var box = $('#r3Mappa');
+    mappa.jumpTo({ center: mappa.unproject([box.clientWidth / 2, box.clientHeight / 2]), padding: { top: 0, bottom: 0, left: 0, right: 0 } });
     mappa.fitBounds(ITALIA, opz);
   }
 
@@ -310,36 +328,46 @@
       '<dl class="kv r3-kv">' +
         '<div><dt>Prezzo base</dt><dd>' + (a.prezzoBase ? U.eur(a.prezzoBase) : '<span class="muted">nell\'avviso</span>') + '</dd></div>' +
         '<div><dt>Sconto sul valore</dt><dd>' + scontoTesto + '</dd></div>' +
+        (pt.ribasso != null ? '<div><dt>Ribasso dal primo prezzo</dt><dd>' + U.pct(pt.ribasso, 0) + ' <small>era ' + U.eur(a.primoPrezzo) + '; ora è il ' + num(a.tentativo) + '° tentativo</small></dd></div>' : '') +
         '<div><dt>Punteggio affare</dt><dd>' + (p == null ? '<span class="muted">non calcolato</span>' : Math.round(p) + ' su 100') + '</dd></div>' +
         '<div><dt>Offerta massima consigliata</dt><dd>' + (a.offertaMax > 0 ? U.eur(a.offertaMax) : '<span class="muted">non calcolabile</span>') + '</dd></div>' +
         '<div><dt>Affidabilità del valore</dt><dd>' + (NOMI_AFF[aff] ? NOMI_AFF[aff] : '<span class="muted">valore non stimato</span>') + '</dd></div>' +
         '<div><dt>' + (D.asta || !D.termine ? 'Data dell\'asta' : 'Termine offerte') + '</dt><dd>' + (xd ? U.dataIt(xd.data) + (q ? ' <small>(' + esc(q) + ')</small>' : '') : '—') + '</dd></div>' +
       '</dl>' +
+      (pt.chiusa ? '<p class="r3-nota r3-box r3-chiusa"><b>Offerte chiuse.</b> Il termine per presentare le offerte è passato: a quest\'asta non si può più partecipare.</p>' : '') +
       (!pt.affidabile ? '<p class="r3-nota r3-box">Punto basso e grigio: ' + (a.valore || a.sconto != null ? 'il valore di mercato ha affidabilità bassa' : 'manca il valore di mercato') + ', quindi lo sconto non è abbastanza sicuro da diventare un\'altezza.</p>' : '') +
-      (insieme.length ? '<div class="r3-insieme"><p class="r3-eti">Nello stesso punto: altre ' + aste(insieme.length) + '</p><ol class="r3-voci">' + insieme.slice(0, 8).map(voce).join('') + '</ol>' +
+      (insieme.length ? '<div class="r3-insieme"><p class="r3-eti">Nello stesso punto: altre ' + aste(insieme.length) + '</p><ol class="r3-voci">' + insieme.slice(0, 8).map(function (x) { return voce(x); }).join('') + '</ol>' +
         (insieme.length > 8 ? '<p class="r3-nota">E altre ' + num(insieme.length - 8) + ': avvicina la mappa 2D per vederle tutte.</p>' : '') + '</div>' : '') +
       '<div class="r3-azioni"><a class="btn" href="scheda.html?id=' + encodeURIComponent(a.id) + '" data-passa="id:' + esc(a.id) + '">Apri la scheda' + U.icona('freccia') + '</a></div>' +
       '</div>';
     return h;
   }
-  function apri(pt, conVolo) {
+  // tappa: l'asta la apre il giro dei migliori, quindi il fuoco resta sui comandi del giro
+  function apri(pt, conVolo, tappa) {
     if (!pt) return;
+    if (!tappa) chiudiGiro(true);
     var att = document.activeElement, el = $('#r3Scheda');
-    if (att && att !== document.body && !el.contains(att)) ritornoFuoco = att;
+    if (!tappa && att && att !== document.body && !el.contains(att)) ritornoFuoco = att;
     scelta = pt;
     el.innerHTML = htmlScheda(pt);
     if (!el.hasAttribute('data-aperto')) { void el.offsetWidth; el.setAttribute('data-aperto', ''); }
     if (!TELEFONO.matches) { var s = $('#r3Info'); s.inert = true; s.setAttribute('inert', ''); }
     else chiudiInfo(true);
     programma();
-    if (conVolo) vola([pt.lng, pt.lat], Math.max(Z_VOLO, mappa ? mappa.getZoom() : Z_VOLO));
+    segnaScelta();
+    if (conVolo) vola([pt.lng, pt.lat], Math.max(Z_VOLO, mappa ? mappa.getZoom() : Z_VOLO), tappa ? VOLO_TAPPA_MS : 0);
+    if (tappa) return;
     fuoco($('#hScheda'));
+    // con il movimento ridotto la scheda diventa visibile un attimo dopo, e prima non può prendere il fuoco
+    if (document.activeElement !== $('#hScheda')) setTimeout(function () { if (scelta === pt && !giro) fuoco($('#hScheda')); }, 40);
   }
   function chiudiScheda(silenzioso) {
     var el = $('#r3Scheda');
     if (!el.hasAttribute('data-aperto')) return;
     el.removeAttribute('data-aperto');
     scelta = null;
+    segnaScelta();
+    chiudiGiro(true);
     var s = $('#r3Info'); s.inert = false; s.removeAttribute('inert');
     if (TELEFONO.matches && !$('#r3Info').hasAttribute('data-aperto')) { s.inert = true; s.setAttribute('inert', ''); }
     programma();
@@ -348,6 +376,100 @@
       else fuoco($('#r3Map canvas') || $('#r3Map'));
     }
     ritornoFuoco = null;
+  }
+
+  /* ---------- i 10 migliori sulla mappa: un numero per asta, a ogni zoom ---------- */
+  function togliSegnaposti() {
+    segnaposti.forEach(function (s) { s.m.remove(); });
+    segnaposti = [];
+  }
+  function metti(lista) {
+    if (!mappa || fermo) return;
+    togliSegnaposti();
+    lista.forEach(function (pt, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'r3-num'; b.textContent = String(i + 1);
+      b.setAttribute('aria-label', (i + 1) + '° per punteggio: ' + pt.a.titolo + ', ' + luogo(pt.a).split(' · ')[0] + ', punteggio ' + Math.round(pt.punteggio) + ' su 100');
+      b.title = pt.a.titolo;
+      // il clic non arriva alla mappa: sotto c'è un esagono, che porterebbe altrove
+      b.addEventListener('click', function (e) { e.stopPropagation(); ferma(); apri(pt, true); });
+      b.style.zIndex = String(50 - i);
+      var m = new window.maplibregl.Marker({ element: b, anchor: 'bottom' }).setLngLat([pt.lng, pt.lat]).addTo(mappa);
+      segnaposti.push({ m: m, el: b, pt: pt, dx: 0, su: -1 });
+    });
+    segnaScelta();
+  }
+  /* Vicino, il numero sta in cima alla colonna (alta come nel livello "colonne"); lontano, sul punto. Due numeri che si
+   * coprirebbero si affiancano: il primo in classifica resta sul suo punto, l'altro si sposta di lato. */
+  var SPOSTA = [0, 28, -28, 56, -56];
+  function alzaSegnaposti(quota) {
+    var s = Math.sin(mappa.getPitch() * Math.PI / 180), posti = [];
+    segnaposti.forEach(function (x) {
+      var su = Math.round(x.pt.alto * ALTEZZA_PX * s * quota), q = mappa.project([x.pt.lng, x.pt.lat]), dx = 0;
+      for (var i = 0; i < SPOSTA.length; i++) {
+        dx = SPOSTA[i];
+        if (!posti.some(function (p) { return Math.abs(p[0] - q.x - dx) < 27 && Math.abs(p[1] - q.y + su) < 27; })) break;
+      }
+      posti.push([q.x + dx, q.y - su]);
+      if (su !== x.su || dx !== x.dx) { x.su = su; x.dx = dx; x.m.setOffset([dx, -su - 7]); }
+    });
+  }
+  function segnaScelta() {
+    segnaposti.forEach(function (x) { if (x.pt === scelta) x.el.setAttribute('aria-current', 'true'); else x.el.removeAttribute('aria-current'); });
+  }
+
+  /* ---------- giro dei migliori ---------- */
+  function aggiornaGiro() {
+    var b = $('#r3GiroPausa'), fine = giro.i === giro.lista.length - 1;
+    $('#r3GiroTesto').textContent = (giro.i + 1) + ' di ' + giro.lista.length;
+    $('#r3GiroPrima').disabled = giro.i === 0;
+    $('#r3GiroDopo').disabled = fine;
+    b.innerHTML = giro.inPausa ? PLAY : PAUSA;
+    b.setAttribute('aria-label', !giro.inPausa ? 'Metti in pausa il giro' : fine ? 'Ricomincia il giro' : 'Riprendi il giro');
+    b.title = !giro.inPausa ? 'Pausa' : fine ? 'Ricomincia' : 'Riprendi';
+  }
+  function tappa(i) {
+    var g = giro, att = document.activeElement;
+    g.i = limita(i, 0, g.lista.length - 1);
+    var pt = g.lista[g.i];
+    apri(pt, true, true);
+    clearTimeout(timerGiro);
+    if (!g.inPausa) timerGiro = setTimeout(function () {
+      if (!giro) return;
+      if (giro.i < giro.lista.length - 1) tappa(giro.i + 1); else pausaGiro();
+    }, TAPPA_MS);
+    aggiornaGiro();
+    // arrivati in fondo (o all'inizio) il pulsante appena premuto si spegne: il fuoco passa alla pausa
+    if (att && att.disabled) fuoco($('#r3GiroPausa'));
+    annuncia(g.i + 1 + ' di ' + g.lista.length + ': ' + pt.a.titolo + ', ' + luogo(pt.a).split(' · ')[0] + '. Punteggio ' + Math.round(pt.punteggio) + ' su 100, sconto ' + U.pct(pt.sconto, 0) + '.');
+  }
+  function avviaGiro() {
+    var lista = R.migliori(visibili, QUANTI_MIGLIORI);
+    if (!mappa || fermo || lista.length < 2) return;
+    ferma();
+    // con meno movimento chiesto al dispositivo il giro parte fermo: si va avanti con le frecce
+    giro = { lista: lista, i: 0, inPausa: CALMO.matches };
+    $('#r3Comandi').hidden = true; $('#r3Giro').hidden = false;
+    ritornoFuoco = $('#r3AvviaGiro');
+    tappa(0);
+    fuoco($('#r3GiroPausa'));
+  }
+  function pausaGiro() {
+    if (!giro || giro.inPausa) return;
+    clearTimeout(timerGiro);
+    giro.inPausa = true;
+    aggiornaGiro();
+  }
+  // silenzioso: la scheda resta com'è e il fuoco non si sposta (lo decide chi chiama)
+  function chiudiGiro(silenzioso) {
+    if (!giro) return;
+    clearTimeout(timerGiro);
+    giro = null;
+    $('#r3Giro').hidden = true; $('#r3Comandi').hidden = false;
+    if (silenzioso) return;
+    chiudiScheda(true);
+    vistaItalia(true);
+    fuoco($('#r3AvviaGiro'));
   }
 
   /* ---------- foglio "Legenda e numeri" (telefono) ---------- */
@@ -372,7 +494,9 @@
   }
   // su computer la colonna è sempre visibile; su telefono è un foglio chiuso finché non lo si apre
   function adattaLayout() {
-    var el = $('#r3Info');
+    var el = $('#r3Info'), leg = $('#r3BloccoLegenda'), mig = $('#r3BloccoMigliori');
+    // nel foglio "Legenda e numeri" la legenda viene prima dei migliori affari, su computer dopo (è già sulla mappa)
+    if (TELEFONO.matches) mig.parentNode.insertBefore(leg, mig); else mig.parentNode.insertBefore(mig, leg);
     if (TELEFONO.matches) {
       if (!el.hasAttribute('data-aperto')) { el.inert = true; el.setAttribute('inert', ''); }
     } else {
@@ -423,6 +547,7 @@
     alte = []; grigie = [];
     for (var k = 0; k < visibili.length; k++) (visibili[k].affidabile ? alte : grigie).push(visibili[k]);
     maxEsagono = null;
+    chiudiGiro(true);
     if (scelta && visibili.indexOf(scelta) < 0) chiudiScheda(true);
     var nome = $('#r3MeseNome');
     nome.setAttribute('aria-live', daPlay ? 'off' : 'polite');
@@ -471,10 +596,11 @@
   }
 
   /* ---------- testi: sintesi, numeri, migliori, legenda ---------- */
-  function voce(pt) {
+  // posto: numero in classifica, lo stesso del segnaposto sulla mappa (gli elenchi senza classifica non lo passano)
+  function voce(pt, posto) {
     var a = pt.a, p = pt.punteggio, fa = fascia(p);
     var dett = [luogo(a).split(' · ')[0], pt.sconto != null ? 'sconto ' + U.pct(pt.sconto, 0) : '', pt.giorno ? U.dataIt(pt.giorno) : ''].filter(Boolean).join(' · ');
-    return '<li><button type="button" class="r3-voce" data-id="' + esc(a.id) + '">' +
+    return '<li><button type="button" class="r3-voce' + (posto ? ' con-posto' : '') + '" data-id="' + esc(a.id) + '">' + (posto ? '<span class="r3-posto">' + posto + '</span>' : '') +
       '<span class="r3-voto f-' + fa.chiave + '" aria-hidden="true">' + (p == null ? '–' : Math.round(p)) + '</span>' +
       '<span class="r3-voce-t"><span class="sr-only">' + (p == null ? 'Senza punteggio. ' : 'Punteggio ' + Math.round(p) + ' su 100. ') + '</span><b>' + esc(a.titolo) + '</b><small>' + esc(dett) + '</small></span></button></li>';
   }
@@ -494,14 +620,16 @@
     ];
     $('#r3Numeri').innerHTML = righe.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + r[1] + '</dd></div>'; }).join('');
     // migliori
-    var top = R.migliori(visibili, 5), att = document.activeElement, idFuoco = att && att.closest && att.closest('#r3Migliori') ? att.getAttribute('data-id') : null;
-    $('#r3Migliori').innerHTML = top.map(voce).join('');
-    $('#r3MiglioriNota').textContent = top.length ? 'Punteggio più alto tra le aste con un valore di mercato affidabile' + (m ? ', con l\'asta a ' + m.etichetta : '') + (mappa ? '. Scegline una per volarci sopra.' : '.')
+    var top = R.migliori(visibili, QUANTI_MIGLIORI), att = document.activeElement, idFuoco = att && att.closest && att.closest('#r3Migliori') ? att.getAttribute('data-id') : null;
+    $('#r3Migliori').innerHTML = top.map(function (x, i) { return voce(x, i + 1); }).join('');
+    $('#r3MiglioriNota').textContent = top.length ? 'Punteggio più alto tra le aste con un valore di mercato affidabile e una posizione sulla mappa' + (m ? ', con l\'asta a ' + m.etichetta : '') + (mappa ? '. Scegline una per volarci sopra.' : '.')
       : 'Nessuna asta con un valore di mercato affidabile' + (m ? ' a ' + m.etichetta : '') + ': il miglior affare non si può indicare.';
     if (idFuoco) fuoco($('#r3Migliori .r3-voce[data-id="' + idFuoco + '"]') || $('#r3Migliori .r3-voce'));
     var b = $('#r3Migliore');
     b.disabled = !top.length;
     b.title = top.length ? '' : 'Nessuna asta con valore affidabile' + dove;
+    $('#r3AvviaGiro').disabled = top.length < 2;
+    metti(top);
     // testo alternativo della mappa
     if (!fermo) $('#r3Alt').textContent = 'Mappa 3D delle aste in corso' + dove + ': ' + aste(nVis) + ' con posizione, di cui ' + num(nAlte) + ' colonne alte quanto lo sconto (valore affidabile) e ' + num(nVis - nAlte) +
       ' punti grigi. ' + (top.length ? 'Il miglior affare è «' + top[0].a.titolo + '», ' + luogo(top[0].a).split(' · ')[0] + ', punteggio ' + Math.round(top[0].punteggio) + ' su 100. ' : '') +
@@ -510,10 +638,11 @@
   function legendaHtml(vista) {
     var c = colori();
     if (vista === 'esagoni') {
-      var cl = c.esagoni, et = ['meno di 10%', '10–20%', '20–30%', '30–40%', '40% e oltre'];
-      return '<p class="r3-leg-t">Esagoni · sconto medio</p><ul class="r3-leg-lista">' +
+      var rib = misura === 'ribasso', cl = c[misura], et = rib ? ['meno di 20%', '20–30%', '30–40%', '40–50%', '50% e oltre'] : ['meno di 10%', '10–20%', '20–30%', '30–40%', '40% e oltre'];
+      return '<p class="r3-leg-t">Esagoni · ' + (rib ? 'ribasso medio' : 'sconto medio') + '</p><ul class="r3-leg-lista">' +
         et.map(function (t, i) { return '<li><i style="background:' + css(cl[i + 1]) + '"></i>' + t + '</li>'; }).join('') +
-        '<li><i style="background:' + css(cl[0]) + '"></i>meno di ' + R.MINIMO + ' aste affidabili</li></ul><p class="r3-leg-n">Altezza: numero di aste. Avvicina per le colonne.</p>';
+        '<li><i style="background:' + css(cl[0]) + '"></i>meno di ' + R.MINIMO + (rib ? ' aste ribassate' : ' aste affidabili') + '</li></ul><p class="r3-leg-n">' +
+        (rib ? 'Quanto il prezzo è sceso dalla prima asta: un ribasso alto non è per forza un affare. ' : '') + 'Altezza: numero di aste. Avvicina per le colonne.</p>';
     }
     var g = 'linear-gradient(90deg,' + css(c.s0) + ',' + css(c.s50) + ',' + css(c.s100) + ')';
     return '<p class="r3-leg-t">Colonne · punteggio</p><div class="r3-leg-scala" style="background:' + g + '"></div>' +
@@ -523,7 +652,7 @@
   }
   var ultimaLegenda = '';
   function legendaMappa() {
-    var v = $('#r3Mappa').getAttribute('data-vista') || 'esagoni', k = v + versioneTema;
+    var v = $('#r3Mappa').getAttribute('data-vista') || 'esagoni', k = v + versioneTema + misura;
     if (k === ultimaLegenda) return;
     ultimaLegenda = k;
     $('#r3Legenda').innerHTML = legendaHtml(v);
@@ -533,13 +662,28 @@
     $('#r3Minimo').textContent = R.MINIMO;
   }
 
+  function scegliMisura(x) {
+    if (x !== 'sconto' && x !== 'ribasso') return;
+    misura = x;
+    try { localStorage.setItem(K_MISURA, x); } catch (e) {}
+    $$('[data-misura]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-misura') === misura)); });
+    legendaLista(); programma();
+  }
+
   /* ---------- eventi della mappa ---------- */
+  // [quante aste, ribasso medio, sconto medio]: tutte e due le misure, qualunque sia il colore scelto
+  function testiEsagono(punti) {
+    var s = R.esagono(punti), r = R.esagono(punti, 'ribasso'), m = R.MINIMO;
+    return [aste(s.n),
+      r.campione >= m ? 'ribasso medio ' + U.pct(r.media, 0) + ' su ' + aste(r.campione) + ' dal 2° tentativo' : r.campione ? 'solo ' + num(r.campione) + ' dal 2° tentativo' : 'nessuna ribassata',
+      s.campione >= m ? 'sconto medio ' + U.pct(s.media, 0) + ' su ' + num(s.campione) + ' con valore affidabile' : s.campione ? 'solo ' + num(s.campione) + ' con valore affidabile' : 'nessuna con valore affidabile'];
+  }
   function suClic(info) {
     if (!info || !info.object || !info.layer) return;
     var id = info.layer.id;
     if (id === 'esagoni') {
-      var o = info.object, r = R.esagono(o.points || []);
-      var t = aste(r.n) + (r.classe >= 0 ? ', sconto medio ' + U.pct(r.media, 0) + ' su ' + num(r.campione) + ' affidabili' : r.campione ? ', solo ' + num(r.campione) + ' con valore affidabile' : ', nessuna con valore affidabile') + '. Avvicino la mappa.';
+      var o = info.object;
+      var t = testiEsagono(o.points || []).join(', ') + '. Avvicino la mappa.';
       $('#r3Tip').hidden = true;
       annuncia(t);
       vola(o.position, Z_COLONNE + 1.5);
@@ -558,8 +702,8 @@
     if (!o || TOCCO.matches) { tip.hidden = true; return; }
     var h;
     if (info.layer.id === 'esagoni') {
-      var r = R.esagono(o.points || []);
-      h = '<b>' + aste(r.n) + '</b><span>' + (r.classe >= 0 ? 'Sconto medio ' + U.pct(r.media, 0) + ' su ' + num(r.campione) + ' affidabili' : r.campione ? 'Solo ' + num(r.campione) + ' con valore affidabile: grigio' : 'Nessuna con valore affidabile') + '</span><small>Clic per avvicinare</small>';
+      var te = testiEsagono(o.points || []);
+      h = '<b>' + te[0] + '</b><span>' + te[1] + '</span><span>' + te[2] + '</span><small>Clic per avvicinare</small>';
     } else {
       var a = o.a;
       var tit = String(a.titolo || '');
@@ -582,7 +726,7 @@
     if (!ml || !D || !D.MapboxOverlay || !D.HexagonLayer || !D.ColumnLayer) {
       $('#r3Carico').hidden = true;
       $('#r3Ripiego').innerHTML = '<div class="r3-ripiego-box">' + U.icona('allerta') + '<h2>Impossibile caricare le librerie del radar</h2><p>Mancano i file in assets/vendor/maplibre-gl o assets/vendor/deck.gl.</p><div class="r3-azioni"><a class="btn" href="mappa.html">Apri la mappa 2D</a></div></div>';
-      $('#r3Ripiego').hidden = false; $('#r3Mappa').classList.add('ripiegato'); $('#r3Migliore').hidden = true;
+      $('#r3Ripiego').hidden = false; $('#r3Mappa').classList.add('ripiegato'); $('#r3Migliore').hidden = true; $('#r3AvviaGiro').hidden = true;
       fermo = true;
       return false;
     }
@@ -604,6 +748,8 @@
     mappa.on('error', suErrore);
     mappa.on('data', suDati);
     mappa.on('move', programma);
+    // chi muove la mappa con le dita o il mouse mette in pausa il giro: la telecamera non gli scappa di mano
+    ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart'].forEach(function (t) { mappa.on(t, function (e) { if (e && e.originalEvent) pausaGiro(); }); });
     usaSfondo(sfondo);
     overlay = new D.MapboxOverlay({ interleaved: true, layers: [], onClick: suClic, onHover: suSopra });
     mappa.addControl(overlay);
@@ -632,6 +778,17 @@
       if (!b) { annuncia('Nessuna asta con valore affidabile in questa selezione.'); return; }
       apri(b, true);
     });
+    $('#r3AvviaGiro').addEventListener('click', avviaGiro);
+    $('#r3GiroPrima').addEventListener('click', function () { if (giro) tappa(giro.i - 1); });
+    $('#r3GiroDopo').addEventListener('click', function () { if (giro) tappa(giro.i + 1); });
+    $('#r3GiroPausa').addEventListener('click', function () {
+      if (!giro) return;
+      if (!giro.inPausa) { pausaGiro(); return; }
+      giro.inPausa = false;
+      tappa(giro.i === giro.lista.length - 1 ? 0 : giro.i + 1);
+    });
+    $('#r3GiroFine').addEventListener('click', function () { chiudiGiro(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) pausaGiro(); });
     $('#r3ApriInfo').addEventListener('click', function () { if ($('#r3Info').hasAttribute('data-aperto')) chiudiInfo(); else apriInfo(); });
     $('#r3Velo').addEventListener('click', function () { chiudiInfo(); });
     document.addEventListener('click', function (e) {
@@ -643,12 +800,15 @@
         else if (pt) location.href = 'scheda.html?id=' + encodeURIComponent(pt.id);
         return;
       }
+      var mi = e.target.closest && e.target.closest('[data-misura]');
+      if (mi) { scegliMisura(mi.getAttribute('data-misura')); return; }
       var x = e.target.closest && e.target.closest('[data-chiudi]');
       if (x) { if (x.getAttribute('data-chiudi') === 'scheda') chiudiScheda(); else chiudiInfo(); return; }
       if (e.target.closest && e.target.closest('[data-chiudi-avviso]')) nascondiAvviso();
     });
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      if (giro) { chiudiGiro(); e.preventDefault(); return; }
       if ($('#r3Scheda').hasAttribute('data-aperto')) { chiudiScheda(); e.preventDefault(); }
     });
     trascinabile($('#r3Scheda'), function () { chiudiScheda(); });
@@ -677,13 +837,13 @@
   }
   // 2. a DOMContentLoaded: aste, mesi, livelli
   function partiDati() {
-    eventi(); adattaLayout(); legendaLista();
+    eventi(); adattaLayout(); scegliMisura(misura);
     var Rc = window.ASTE_RACCOLTE, quando = Rc && typeof Rc.aggiornato === 'string' ? Rc.aggiornato.slice(0, 10) : '';
     if (/^\d{4}-\d{2}-\d{2}$/.test(quando)) $('#r3Data').textContent = '; dati della raccolta del ' + U.dataIt(quando);
     // lascia disegnare la pagina prima del lavoro pesante (decodifica di decine di migliaia di aste)
     setTimeout(function () {
       var S = window.Store;
-      dati = R.prepara(S ? S.aste() : [], { oggi: U.oggi ? U.oggi() : R.oggi(), province: window.GEO ? window.GEO.province : null });
+      dati = R.prepara(S ? S.aste() : [], { oggi: U.oggi ? U.oggi() : R.oggi(), adesso: window.Formato && window.Formato.adessoRoma ? window.Formato.adessoRoma() : null, province: window.GEO ? window.GEO.province : null });
       mesi = dati.mesi;
       barreMesi();
       scegliMese(0);
@@ -694,7 +854,8 @@
         if (!dati.totali.aste) avviso('Nessuna asta da mostrare: non ci sono aste raccolte dalle fonti ufficiali. Qui non compaiono mai dati di esempio.');
       }
       if (mappa && !fermo) {
-        var via = function () { if (mappa) { programma(); setTimeout(misuraVelocita, 600); } };
+        // radar3d.html?giro=1 (pulsante della home): il giro dei migliori parte da solo, finita la misura della velocità
+        var via = function () { if (mappa) { programma(); setTimeout(misuraVelocita, 600); if (GIRO.test(location.search)) setTimeout(function () { if (!giro && !scelta) avviaGiro(); }, 600 + MISURA_MS + 200); } };
         if (mappa.loaded()) via(); else { mappa.once('load', via); setTimeout(function () { if (!misurato) via(); }, ATTESA_SFONDO_MS + 500); }
       }
     }, 30);

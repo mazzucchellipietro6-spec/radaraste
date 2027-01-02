@@ -8,6 +8,9 @@
  * - Colore: il punteggio affare sulla scala del sito (--s-0, --s-50, --s-100, letti dal tema dalla pagina).
  * - Esagoni (mappa lontana): altezza = numero di aste, colore = sconto medio delle sole aste affidabili, con le stesse
  *   classi e lo stesso campione minimo della mappa di calore (js/calore.js).
+ *   Seconda misura, scelta dalla pagina: il ribasso medio, cioè di quanto il prezzo base di oggi è sotto il primo prezzo
+ *   base dello stesso lotto (storico del Portale). Vale solo per i lotti dal 2° tentativo in poi con il primo prezzo noto.
+ * - Migliori affari e giro guidato: mai le aste con il termine per le offerte già passato.
  * - Viaggio nel tempo: i mesi delle date d'asta delle aste in corso.
  * Usabile nel browser (window.Radar3dDati) e in Node. */
 (function (root) {
@@ -26,6 +29,7 @@
   // esagoni: dominio del colore e valori al centro di ogni classe (grigio = campione troppo piccolo)
   var DOMINIO_ESAGONI = [-0.1, 0.5];
   var GRIGIO_ESAGONO = -0.05;
+  var PASSI_RIBASSO = [0.2, 0.3, 0.4, 0.5];   // classi del ribasso medio dal primo prezzo base
 
   var Calore = modulo('Calore', './calore.js');
   var Formato = modulo('Formato', './formato.js');
@@ -60,6 +64,13 @@
     var s = numero(a && a.sconto);
     return s != null && AFFIDABILE[a.affidabilita] ? s : null;
   }
+  // termine per le offerte già passato (js/formato.js); se il termine non si conosce, no
+  function chiusa(a, adesso) { return !!(Formato && Formato.offerteChiuse && Formato.offerteChiuse(a, adesso)); }
+  // di quanto il prezzo base è sotto il primo prezzo base del lotto (0..1); null alla prima asta o senza il primo prezzo
+  function ribassoDalPrimo(a) {
+    var b = numero(a && a.prezzoBase), p = numero(a && a.primoPrezzo), t = numero(a && a.tentativo);
+    return t >= 2 && b > 0 && p > 0 && b <= p ? 1 - b / p : null;
+  }
   function punteggio(a) {
     var p = numero(a && a.punteggio);
     return p == null ? null : limita(p, 0, 100);
@@ -84,6 +95,7 @@
   function prepara(aste, opz) {
     opz = opz || {};
     var oggi = opz.oggi || oggiIso(), province = opz.province || (GEO && GEO.province) || {};
+    var adesso = opz.adesso || { data: oggi, ora: '' };   // data e ora italiane, per le offerte già chiuse
     var punti = [], perPosizione = {};
     var tot = { aste: 0, passate: 0, inCorso: 0, senzaPosizione: 0, conPosizione: 0, affidabili: 0, conPunteggio: 0, senzaMese: 0 };
     for (var i = 0; i < (aste || []).length; i++) {
@@ -97,7 +109,7 @@
       var s = scontoAffidabile(a), p = punteggio(a), g = giornoAsta(a);
       var pt = {
         id: a.id, lng: a.lng, lat: a.lat, giorno: g, mese: g ? g.slice(0, 7) : null,
-        punteggio: p, sconto: s, affidabile: s != null, alto: altezza(a),
+        punteggio: p, sconto: s, ribasso: ribassoDalPrimo(a), chiusa: chiusa(a, adesso), affidabile: s != null, alto: altezza(a),
         chiave: a.lat.toFixed(5) + ',' + a.lng.toFixed(5), insieme: 1, a: a
       };
       if (pt.affidabile) tot.affidabili++;
@@ -159,7 +171,7 @@
     return String(x.id) < String(y.id) ? -1 : String(x.id) > String(y.id) ? 1 : 0;
   }
   function migliori(punti, k) {
-    return punti.filter(function (p) { return p.affidabile && p.punteggio != null; }).sort(confronta).slice(0, k > 0 ? k : 5);
+    return punti.filter(function (p) { return p.affidabile && p.punteggio != null && !p.chiusa; }).sort(confronta).slice(0, k > 0 ? k : 5);
   }
   function migliore(punti) { return migliori(punti, 1)[0] || null; }
 
@@ -171,15 +183,22 @@
     while (k < PASSI.length && media >= PASSI[k] - 1e-9) k++;
     return k;
   }
+  function classeRibasso(media) {
+    var k = 0;
+    while (k < PASSI_RIBASSO.length && media >= PASSI_RIBASSO[k] - 1e-9) k++;
+    return k;
+  }
   /* riassunto delle aste di un esagono: { n, campione, media (null se nessuna affidabile), classe (-1 sotto il minimo),
    * valore: numero per il colore dell'HexagonLayer (centro della classe, GRIGIO_ESAGONO se il campione è piccolo) } */
-  function esagono(punti) {
-    var n = 0, cam = 0, somma = 0;
+  // misura: 'sconto' (se non indicata) o 'ribasso'. Per il ribasso il campione sono i lotti dal 2° tentativo in poi
+  function esagono(punti, misura) {
+    var n = 0, cam = 0, somma = 0, rib = misura === 'ribasso';
     for (var i = 0; i < punti.length; i++) {
+      var x = rib ? punti[i].ribasso : punti[i].affidabile ? punti[i].sconto : null;
       n++;
-      if (punti[i].affidabile) { cam++; somma += punti[i].sconto; }
+      if (x != null) { cam++; somma += x; }
     }
-    var media = cam ? somma / cam : null, k = cam >= MINIMO ? classe(media) : -1;
+    var media = cam ? somma / cam : null, k = cam >= MINIMO ? (rib ? classeRibasso(media) : classe(media)) : -1;
     return { n: n, campione: cam, media: media, classe: k, valore: k < 0 ? GRIGIO_ESAGONO : k * 0.1 + 0.05 };
   }
 
@@ -207,19 +226,24 @@
   function coloriEsagoni(scala) {
     return [scala.grigio.slice()].concat([0, 25, 50, 75, 100].map(function (p) { return colorePunteggio(p, scala); }));
   }
+  /* stessi sei posti per il ribasso medio, su una tinta sola che va dallo sfondo all'accento del tema: più intenso = più
+   * ribassato. Niente rosso e verde: un grande ribasso vuol dire aste andate deserte, non per forza un affare. */
+  function coloriRibasso(scala) {
+    return [scala.grigio.slice()].concat([0.2, 0.4, 0.6, 0.8, 1].map(function (t) { return mescola(scala.chiaro, scala.accento, t); }));
+  }
 
   /* ---------- misure ---------- */
   // metri per pixel di schermo a quella latitudine e zoom (Web Mercator, tile da 512 px come MapLibre)
   function metriPerPixel(lat, zoom) { return 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, zoom)); }
 
   var Radar3dDati = {
-    DENTRO: DENTRO, PASSI: PASSI, MINIMO: MINIMO, ALTO_MIN: ALTO_MIN, BASSO: BASSO, MAX_MESI: MAX_MESI,
+    DENTRO: DENTRO, PASSI: PASSI, PASSI_RIBASSO: PASSI_RIBASSO, MINIMO: MINIMO, ALTO_MIN: ALTO_MIN, BASSO: BASSO, MAX_MESI: MAX_MESI,
     DOMINIO_ESAGONI: DOMINIO_ESAGONI, GRIGIO_ESAGONO: GRIGIO_ESAGONO,
-    conPosizione: conPosizione, passata: passata, scontoAffidabile: scontoAffidabile, punteggio: punteggio,
+    conPosizione: conPosizione, passata: passata, scontoAffidabile: scontoAffidabile, ribassoDalPrimo: ribassoDalPrimo, punteggio: punteggio,
     giornoAsta: giornoAsta, meseDi: meseDi, altezza: altezza, prepara: prepara,
     nomeMese: nomeMese, elencoMesi: elencoMesi, delMese: delMese, migliori: migliori, migliore: migliore,
-    classe: classe, esagono: esagono, rgb: rgb, colorePunteggio: colorePunteggio, colorePunto: colorePunto,
-    coloriEsagoni: coloriEsagoni, metriPerPixel: metriPerPixel, oggi: oggiIso
+    classe: classe, classeRibasso: classeRibasso, esagono: esagono, rgb: rgb, colorePunteggio: colorePunteggio, colorePunto: colorePunto,
+    coloriEsagoni: coloriEsagoni, coloriRibasso: coloriRibasso, metriPerPixel: metriPerPixel, oggi: oggiIso
   };
   if (NODE) module.exports = Radar3dDati;
   else root.Radar3dDati = Radar3dDati;

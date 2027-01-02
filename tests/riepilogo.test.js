@@ -69,3 +69,24 @@ test('valore totale e ribassi recenti (48 ore), i più scontati prima', () => {
   assert.equal(r.ribassi.dal, '2026-10-11');
   assert.equal(r.ribassi.lista[1].prezzoPrecedente, 120000);
 });
+
+test('offerte già chiuse: fuori da migliori e in scadenza, ma ancora contate tra le aste attive', () => {
+  const buona = { punteggio: 90, punteggioCompleto: true, sconto: 0.5, affidabilita: 'alta', dataAsta: '2026-10-15', ora: '10:00' };
+  const l = [a('chiusa', { ...buona, termineOfferte: '2026-10-13T12:00' }), a('aperta', { ...buona, punteggio: 60, termineOfferte: '2026-10-13T12:01' }), a('ignota', { ...buona, punteggio: 50 })];
+  const r = R.calcola(l, OGGI, { adesso: { data: OGGI, ora: '12:00' } });
+  assert.deepEqual(r.migliori.lista.map((x) => x.id), ['aperta', 'ignota']);
+  assert.deepEqual(r.inScadenza.lista.map((x) => x.id).sort(), ['aperta', 'ignota']);
+  assert.equal(r.attive, 3);
+  assert.equal(r.sconto.campione, 3);
+  assert.equal(r.perRegione.Liguria.n, 3);
+  // senza l'ora si tolgono solo i termini dei giorni prima
+  assert.equal(R.calcola(l, OGGI).migliori.totale, 3);
+  assert.equal(R.calcola(l, '2026-10-14').migliori.totale, 1);
+});
+
+test('migliori: 14 in lista, così la home ne ha ancora 10 quando qualche termine scade dopo la raccolta', () => {
+  const l = Array.from({ length: 20 }, (_, i) => a('m' + i, { punteggio: 90 - i, punteggioCompleto: true }));
+  const r = R.calcola(l, OGGI);
+  assert.equal(r.migliori.totale, 20);
+  assert.deepEqual(r.migliori.lista.map((x) => x.id), l.slice(0, 14).map((x) => x.id));
+});

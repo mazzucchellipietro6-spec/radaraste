@@ -214,7 +214,8 @@
   .m-barra-sintesi { min-width: 0; font-size: 12.5px; font-weight: 550; color: var(--fg-2); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctrl); padding: 4px 10px; box-shadow: var(--ombra-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
   .m-pill { display: inline-flex; position: absolute; z-index: 6; left: 50%; bottom: 14px; transform: translateX(-50%); align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font: inherit; font-size: 14px; font-weight: 550; color: var(--accent-ink); background: var(--accent); border: 0; border-radius: var(--r-ctrl); box-shadow: var(--ombra-3); white-space: nowrap; cursor: pointer; }
   .m-pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-  .m-avviso { top: 64px; width: calc(100% - 20px); }
+  /* a sinistra dei pulsanti dello zoom, che restano liberi */
+  .m-avviso { top: 64px; left: 10px; right: 64px; width: auto; transform: none; }
   .m-anteprima .m-foglio-corpo { gap: 12px; }
   .m-foto { aspect-ratio: 2 / 1; }
 }

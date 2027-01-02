@@ -141,9 +141,10 @@
   function dateAsta(a) { return window.Formato.date(a); }
 
   function bloccoPrezzo(a, r) {
-    // conto alla rovescia: all'asta; per il Demanio al termine per le offerte (l'avviso spesso non dà l'ora della gara)
-    var dem = a.fonte === DEMANIO, D = dateAsta(a), x = dem && D.termine ? D.termine : D.asta || D.termine, soloTermine = !!x && x === D.termine;
-    var t = x && istante(x.data, x.ora), futura = t && t > Date.now();
+    // conto alla rovescia: al termine per le offerte, se l'avviso lo dice (è la scadenza che conta per partecipare), altrimenti
+    // all'asta. Con il termine già passato niente conto: la scheda dice che le offerte sono chiuse.
+    var dem = a.fonte === DEMANIO, D = dateAsta(a), x = D.termine || D.asta, soloTermine = !!x && x === D.termine, chiuse = window.Formato.offerteChiuse(a);
+    var t = x && istante(x.data, x.ora), futura = t && t > Date.now() && !chiuse;
     var base = r.prezzoBase ? '<b class="sc-grande">' + U.eur(r.prezzoBase) + '</b>'
       : '<b class="sc-grande sc-grande-nd">' + (dem ? 'Nel PDF dell\'avviso' : 'Non indicato') + '</b>';
     return '<div class="sc-prezzo">' +
@@ -151,8 +152,9 @@
       '<div><span class="sc-et">Offerta minima</span><b class="sc-medio">' + (r.offertaMinima ? U.eur(r.offertaMinima) : '—') + '</b></div></div>' +
       (futura ? '<div class="sc-conto-box"><span class="sc-et">' + (soloTermine ? 'Mancano al termine per le offerte' : 'Mancano all\'asta') + '</span><div class="sc-conto" data-conto="' + t + '" data-blocchi="1" aria-hidden="true">' + blocchiConto(t) + '</div>' +
         '<span class="sr-only">' + esc(conto(t, x.ora)) + '</span></div>' : '') +
-      '<p class="sc-quando">' + U.icona('calendario') + '<span>' + (D.asta ? 'Asta ' + esc(quandoEsteso(D.asta.data, D.asta.ora)) + (dem && D.termine ? ' · offerte entro ' + esc(quandoEsteso(D.termine.data, D.termine.ora)) : '')
-        : D.termine ? 'Offerte entro ' + esc(quandoEsteso(D.termine.data, D.termine.ora)) : 'Data ' + nd(a)) + '</span></p>' +
+      (chiuse ? '<p class="sc-chiuse">' + U.icona('allerta') + '<span><b>Offerte chiuse.</b> Il termine per presentare le offerte è passato: a quest\'asta non si può più partecipare. Se va deserta, di solito torna con un prezzo più basso.</span></p>' : '') +
+      '<p class="sc-quando">' + U.icona('calendario') + '<span>' + (D.asta ? 'Asta ' + esc(quandoEsteso(D.asta.data, D.asta.ora)) + (D.termine ? ' · offerte ' + (chiuse ? 'chiuse ' : 'entro ') + esc(quandoEsteso(D.termine.data, D.termine.ora)) : '')
+        : D.termine ? (chiuse ? 'Offerte chiuse ' : 'Offerte entro ') + esc(quandoEsteso(D.termine.data, D.termine.ora)) : 'Data ' + nd(a)) + '</span></p>' +
       '</div>';
   }
 

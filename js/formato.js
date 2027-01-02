@@ -121,7 +121,31 @@
     return { asta: asta, termine: termine };
   }
 
-  var Formato = { codifica: codifica, decodifica: decodifica, date: date, copertina: copertina, percorsoCopertina: percorsoCopertina, RISORSE: RISORSE };
+  /* Adesso all'ora italiana: { data: 'AAAA-MM-GG', ora: 'HH:MM' }. I termini degli avvisi sono ore italiane, anche per chi
+   * guarda il sito da un altro fuso. Se il browser non sa calcolarla, data e ora del dispositivo. */
+  function adessoRoma(d) {
+    d = d || new Date();
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+      return { data: p.year + '-' + p.month + '-' + p.day, ora: p.hour + ':' + p.minute };
+    } catch (e) {
+      var due = function (n) { return ('0' + n).slice(-2); };
+      return { data: d.getFullYear() + '-' + due(d.getMonth() + 1) + '-' + due(d.getDate()), ora: due(d.getHours()) + ':' + due(d.getMinutes()) };
+    }
+  }
+  /* Offerte chiuse: il termine per le offerte letto dall'avviso è già passato, anche se il giorno dell'asta non lo è.
+   * Un termine senza ora vale fino a fine giornata. Se il termine non è stato letto la risposta è false: non si sa. */
+  function offerteChiuse(a, adesso) {
+    var t = date(a).termine;
+    adesso = adesso || adessoRoma();
+    if (!t) return false;
+    if (t.data !== adesso.data) return t.data < adesso.data;
+    return !!(t.ora && adesso.ora && t.ora <= adesso.ora);
+  }
+
+  var Formato = { codifica: codifica, decodifica: decodifica, date: date, adessoRoma: adessoRoma, offerteChiuse: offerteChiuse, copertina: copertina, percorsoCopertina: percorsoCopertina, RISORSE: RISORSE };
   if (typeof module !== 'undefined' && module.exports) module.exports = Formato;
   else root.Formato = Formato;
 })(typeof window !== 'undefined' ? window : globalThis);
