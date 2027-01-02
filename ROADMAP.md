@@ -19,7 +19,7 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
 
 **Il sito si aggiorna di nuovo dal 28/11.** Dal 3/11 al 27/11 la raccolta falliva per un test con una data fissa. Il 28/11 hai unito la pull request [#4](https://github.com/mazzucchellipietro6-spec/radaraste/pull/4) e le raccolte n. 52, 53 e 54 sono riuscite. Il 30/11 (n. 55) la pubblicazione non è riuscita per un problema di GitHub (pacchetto del sito caricato e subito dopo non trovato); l'1/12 GitHub ha avviato la raccolta n. 56 solo alle 22:45 UTC e il 3/12 la n. 57 alle 03:56 UTC, tutte e due riuscite: il sito ha di nuovo le aste del giorno. Dal Merge della #6 la pubblicazione si riprova da sola una volta.
 
-**Pubblicata il 2/1/2027**, su tua richiesta («rendilo pubblico, cioè aggiornalo»): la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6). Lo stesso giorno, con la stessa richiesta, anche i punteggi nuovi, la tabella e l'assistente più capace (vedi il diario del 2/1). La #6 contiene:
+**Pubblicata il 2/1/2027**, su tua richiesta («rendilo pubblico, cioè aggiornalo»): la pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6). Lo stesso giorno, con la stessa richiesta, la [#7](https://github.com/mazzucchellipietro6-spec/radaraste/pull/7): punteggi confermati dalla zona, tabella, assistente più capace e versione nuova visibile subito (vedi il diario del 2/1). La #6 contiene:
 - la posizione che non va più nei link verso l'elenco;
 - le foto degli annunci nella mappa;
 - dal 29/11, le schede della mappa con la foto in alto e sotto descrizione e dati;
@@ -75,21 +75,21 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
   - su telefono fogli dal basso;
   - se lo sfondo è bloccato restano confini e nomi delle regioni.
   - Il foglio di stile della mappa mancava del tutto: ora c'è.
-  - **Più interattiva (27-28/11, su tua richiesta, in attesa del Merge):**
+  - **Più interattiva (27-28/11, su tua richiesta):**
     - da vicino ogni puntino mostra il prezzo base;
     - "Colora per" punteggio, sconto (solo valori di affidabilità media o alta) o data dell'asta, con la legenda giusta;
     - "Cerca un luogo": comuni, province, regioni e tribunali con aste, anche da tastiera;
     - "Vicino a me" o un punto scelto: cerchio di 5-100 km e aste ordinate per distanza. La posizione la chiede il browser solo quando premi il pulsante, resta nella scheda del browser e non entra nei link;
     - filtri "Asta entro" (7 giorni-3 mesi) e "Sconto minimo"; elenco della zona ordinabile (migliori, più vicine, prima asta, prezzo) con un anello sulla mappa quando passi sopra una voce;
     - "Condividi questa vista" e schermo intero.
-- ✅ **Lettore della perizia (27/11, su tua richiesta, in attesa del Merge):**
+- ✅ **Lettore della perizia (27/11, su tua richiesta):**
   - nella scheda di ogni immobile, "Leggi la perizia" la scarica dal Portale e la legge nel tuo browser; c'è anche la pagina "Lettore della perizia" negli Strumenti, per qualsiasi PDF;
   - trova abusi edilizi, conformità catastale, chi abita l'immobile, vincoli e servitù, spese condominiali arretrate, agibilità, impianti, stato di conservazione, quote parziali e costi indicati dal perito;
   - per ogni punto mostra la frase esatta e la pagina; distingue le frasi rassicuranti ("non sono state riscontrate difformità", "Nessuna", "€ 0,00") e salta le domande del giudice e l'indice;
   - provato su 8 perizie vere del Portale (tenute solo in locale: contengono nomi e codici fiscali), da 6 a 79 pagine: meno di un secondo ciascuna;
   - le perizie scansionate (pagine fotografate) non si possono leggere: il lettore lo dice e indica i capitoli da cercare;
   - nessun servizio a pagamento e nessun invio: il PDF non lascia il computer. pdf.js 4.10.38 (Apache 2.0) si carica solo quando serve;
-  - dall'1/12 (in attesa del Merge) meno falsi allarmi, visti in altre 8 perizie vere: domande del giudice, ipotesi, moduli vuoti, titoli, formalità che si cancellano, quote «per ½ e per ½» che fanno l'intero. Sulle 16 perizie vere le segnalazioni passano da 193 a 165, senza perdere problemi veri: il Revisore ha provato 55 frasi pensate per ingannare le regole e ha ristretto quelle che nascondevano un problema.
+  - dall'1/12 meno falsi allarmi, visti in altre 8 perizie vere: domande del giudice, ipotesi, moduli vuoti, titoli, formalità che si cancellano, quote «per ½ e per ½» che fanno l'intero. Sulle 16 perizie vere le segnalazioni passano da 193 a 165, senza perdere problemi veri: il Revisore ha provato 55 frasi pensate per ingannare le regole e ha ristretto quelle che nascondevano un problema.
 - ✅ **Scheda asta**:
   - valore con forchetta, fonte e affidabilità, controlli di coerenza;
   - costi e "Simula la tua offerta";
@@ -116,7 +116,7 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
   - Chat che capisce domande in italiano: luoghi, tipi, importi, date, domande di seguito.
   - Cerca, spiega un'asta, fa i conti (costi, mutuo, rendimento) e risponde sulle regole.
   - Fonti e affidabilità sotto ogni risposta.
-  - Dal 30/11 (in attesa del Merge): corregge gli errori di battitura e dice cosa ha corretto; capisce giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago e "da ristrutturare"; dice quante aste ci sono e che prezzi hanno; consiglia con tre domande (budget, zona, scopo); spiega cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode e il punteggio; ogni elenco si apre anche sulla mappa. Si apre dal pulsante «Chiedi» in alto su ogni pagina.
+  - Dal 30/11: corregge gli errori di battitura e dice cosa ha corretto; capisce giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago e "da ristrutturare"; dice quante aste ci sono e che prezzi hanno; consiglia con tre domande (budget, zona, scopo); spiega cos'è un'asta, se conviene, i rischi, le aste deserte, delegato e custode e il punteggio; ogni elenco si apre anche sulla mappa. Si apre dal pulsante «Chiedi» in alto su ogni pagina.
   - Collegamento AI pronto ma **spento**: `functions/api/consulente.js` e `config/consulente.js`, costi e attivazione in `CONSULENTE.md`.
 - ✅ **Stratega d'asta** (`stratega.html`, `js/stratega.js`, `scripts/lib/statistiche.mjs`).
   - Con capitale, mutuo, orizzonte, strategia e prudenza sceglie le aste e dice quanto offrire, la cauzione e quando pagare.
@@ -157,7 +157,7 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
 
 ## In corso 🔄
 
-- 🔄 **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più dal 18/12 la regola contro gli sconti falsi dal 20/12 quella per i veicoli rimasti invenduti dopo molte aste e dal 21/12 le quote scritte «½» o «¼» (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
+- ✅ (unita il 2/1/2027) **Pull request [#6](https://github.com/mazzucchellipietro6-spec/radaraste/pull/6)**: le ultime correzioni del Revisore del 28/11 (la posizione non va più nei link verso l'elenco), le foto degli annunci nella mappa con la copertina leggera, dal 29/11 le schede della mappa con foto, descrizione e dati, dal 30/11 l'assistente che capisce di più dal 18/12 la regola contro gli sconti falsi dal 20/12 quella per i veicoli rimasti invenduti dopo molte aste e dal 21/12 le quote scritte «½» o «¼» (vedi il registro dei controlli). Per pubblicare premi **Merge**. La pull request #4 è stata unita il 28/11.
 - 🔄 **Zona abbonamenti in modalità TEST** (vedi "Da decidere", punto 2). È tutta spenta finché non crei gli account. Nel sito pubblicato le pagine prezzi, account e bozze legali esistono ma non sono collegate da nessun menu.
   - Pronti e riveduti:
     - piani e blocchi (`config/abbonamenti.js`, `js/piani.js`) e funzioni Stripe di prova (`functions/`, `servizi/`);
@@ -165,7 +165,7 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
     - La revisione dell'account ha trovato e chiuso due falle gravi: si poteva far entrare qualcuno nell'account di un altro con un link, e i dati di una persona potevano finire nell'account di un'altra.
   - Dal 29/10 è riveduta anche la preparazione per Cloudflare Pages: intestazioni di sicurezza provate nel browser, passo nel workflow dopo GitHub Pages, wrangler 4.151.2, guida `ABBONAMENTI.md` completa. **Tutta la zona abbonamenti è ora riveduta.**
 - ✅ **Stratega su più anni** (28/10): proiezione da 1 a 5 anni, con il grafico "Il patrimonio nel tempo" (caso basso, mediana, caso alto) e ipotesi e fonti elencate. Il calcolo è stato corretto: costi e sfitto come il calcolatore, plusvalenza prudente, rivalutazione solo degli immobili.
-- ✅ **Radar 3D** (29/10, in attesa del Merge):
+- ✅ **Radar 3D** (29/10):
   - colonne per sconto e punteggio, esagoni, viaggio nel tempo, "Mostrami il miglior affare";
   - ripieghi dello sfondo e al 2D;
   - maplibre-gl 5.24.0 e deck.gl 9.3.11 inclusi con le licenze.
@@ -174,17 +174,17 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
   - le fonti ufficiali (VEBEG, Zoll-Auktion, Stato francese, BOE, Finshop) sono bloccate dalla rete di questo ambiente;
   - le piattaforme private o lo vietano nelle condizioni d'uso (Autorola, Ayvens) o bloccano i programmi (BCA, Copart, OPENLANE).
   - Nulla raccolto. Vedi "Da decidere".
-- ✅ **Foto nelle card** (6/11, su richiesta, in attesa del Merge):
+- ✅ **Foto nelle card** (6/11, su richiesta):
   - quando l'avviso ha delle foto, la prima compare in alto nelle card di home, elenco, affari e mappa; se non si apre torna l'icona;
   - le schede lette ogni giorno passano da 600 a 1000, con le stesse pause;
   - oggi le foto sono pubblicate per circa metà delle aste di cui si legge il dettaglio.
   - dal 28/11 la copertina è la prima foto leggera dell'immobile (fino a circa 700 KB, altrimenti la più leggera): il Portale dà solo i file originali, da 0,1 a quasi 4 MB. La galleria della scheda resta con tutte le foto. Vale per le schede lette da ora in poi.
-- ✅ **Schede della mappa** (29/11, su tua richiesta del 28/11, in attesa del Merge della pull request #6):
+- ✅ **Schede della mappa** (29/11, su tua richiesta del 28/11):
   - in "In questa zona" e "Stesso punto" ogni asta è una scheda: la foto in alto se l'annuncio ce l'ha, poi punteggio, titolo, luogo, prezzo base e data;
   - sotto ci sono le etichette con i dati che ci sono davvero: sconto solo con valore affidabile e con l'affidabilità accanto, libero o occupato, superficie, tentativo, punti da controllare;
   - l'anteprima mostra la descrizione completa con "Leggi tutto", i dati in breve, il valore usato per lo sconto con fonte e affidabilità, i punti da controllare e il link ai punti critici della perizia;
   - provate su telefono, iPad in verticale e in orizzontale e computer, in chiaro e scuro. Corretto anche un difetto di telefono e iPad: con il foglio pieno la foto copriva titolo e luogo.
-- ✅ **Assistente che capisce di più** (30/11, su tua richiesta del 29/11: "un assistente intelligente a cui scrivere quello che voglio", in attesa del Merge della pull request #6):
+- ✅ **Assistente che capisce di più** (30/11, su tua richiesta del 29/11: "un assistente intelligente a cui scrivere quello che voglio"):
   - errori di battitura: "apartamento a milanno" diventa "appartamento a Milano" e la risposta lo dice; per un nome incompleto ("a Montecchio") propone i comuni;
   - caratteristiche lette dal testo dell'avviso durante la raccolta (giardino, terrazzo, balcone, box, cantina, ascensore, piscina, mare, lago, da ristrutturare): sui dati del 30/11 le hanno 6.745 immobili su 17.427 con descrizione. Anche elenco e mappa le trovano con la ricerca per parole;
   - "quante case libere ci sono in Sicilia?", "quanto costano in media gli appartamenti a Milano?": conteggio e prezzi base contati sulle aste raccolte, con fonte;
@@ -243,18 +243,17 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
     - il numero è verde solo se è positivo; un valore che arrotonda a zero si scrive «0%», non «-0%»;
     - nuova nota: «spese comprese, su 257 aste con valore affidabile · dal 2° tentativo: +25%». La media dal 2° tentativo compare solo con almeno 3 aste, come per la mappa;
     - resta la media, non la mediana: è la stessa misura della mappa. Nessuna soglia sui lotti piccoli: sarebbe una scelta arbitraria;
-    - si vedrà sul sito pubblicato solo dopo il Merge della #6;
     - ⬜ da valutare: una breve spiegazione quando il numero è sotto zero (per esempio «sotto zero: con imposte e spese si paga più del valore»). Non fatta per non allungare la nota, che sul telefono prende già 4 righe.
 17. ⬜ Valore scritto nella descrizione dell'avviso diverso dalla stima del Portale (controllo dei dati del 29/12). Caso pvp-4680964, una Toyota Yaris del 2017: il campo «stima» del Portale dice 8.500 €, ma la descrizione dice «valore € 1.500,00 … valore complessivo € 1.500,00», uguale al prezzo base. Lo sconto del 76% (punteggio 75) si regge solo sulla stima. È tra gli affari pubblicati il 28/12 e nei dati locali del 29/12, anche con le regole della #6. Nello stesso giorno, per lo stesso venditore (pvp-4680945, quattro veicoli), i valori dei singoli mezzi scritti nella descrizione sommano proprio alla stima (8.000 + 13.500 + 300 + 200 = 22.000 €): lì i numeri tornano. Sui dati locali solo 8 aste su 558 con la stima hanno un «valore € …» scritto nel testo; le due con il valore uguale al prezzo base e la stima almeno 1,5 volte più alta sono questi due veicoli. Proposta:
     - se la descrizione scrive un valore uguale al prezzo base (±2%), nessun valore scritto è uguale alla stima e i valori scritti non sommano alla stima, allora affidabilità bassa, punteggio al massimo 54 e un controllo che dice quali sono i due numeri;
     - serve il testo dell'avviso nel calcolo del valore. Si può passare come già si fa per le quotazioni OMI (opzione `testi` di `valutaTutte`, in scripts/lib/arricchimento.mjs e scripts/ricalcola.mjs); poi va controllato che il Cacciatore e la scheda diano lo stesso risultato;
     - da fare come lavoro di un giorno, con il Revisore, provando prima la regola su tutte le aste con dettaglio (sul sito pubblicato ce ne sono circa 22.000, nei dati locali solo 4.400).
-18. ✅ (31/12) Portale che non risponde per qualche minuto: prima si perdeva tutto il giorno. Il 24/12 e il 30/12 la raccolta di GitHub non ha raggiunto il Portale (connessione scaduta). Ha fatto 3 tentativi in circa 47 secondi, poi ha tenuto le aste del giorno prima; le raccolte locali delle 07:14 UTC degli stessi giorni invece lo raggiungevano. Ora, solo per gli errori di rete sul primo contatto (robots.txt), i tentativi sono 6, con attese di 5 s, 10 s, 1, 3 e 6 minuti (circa 11 minuti in tutto; `scripts/lib/http.mjs`, test in `tests/raccolta.test.mjs`). 401 e 403 su robots.txt, 401, 403 e 429 sulle pagine, ed errori 5xx: come prima. Nel caso peggiore (Portale e Demanio sempre irraggiungibili) la raccolta dura circa 25 minuti, nei limiti del workflow. Vale solo dopo il Merge della #6. Restano da valutare:
+18. ✅ (31/12) Portale che non risponde per qualche minuto: prima si perdeva tutto il giorno. Il 24/12 e il 30/12 la raccolta di GitHub non ha raggiunto il Portale (connessione scaduta). Ha fatto 3 tentativi in circa 47 secondi, poi ha tenuto le aste del giorno prima; le raccolte locali delle 07:14 UTC degli stessi giorni invece lo raggiungevano. Ora, solo per gli errori di rete sul primo contatto (robots.txt), i tentativi sono 6, con attese di 5 s, 10 s, 1, 3 e 6 minuti (circa 11 minuti in tutto; `scripts/lib/http.mjs`, test in `tests/raccolta.test.mjs`). 401 e 403 su robots.txt, 401, 403 e 429 sulle pagine, ed errori 5xx: come prima. Nel caso peggiore (Portale e Demanio sempre irraggiungibili) la raccolta dura circa 25 minuti, nei limiti del workflow. Pubblicato il 2/1. Restano da valutare:
     - ⬜ ricordare il fallimento per tutta la raccolta, così un chiamante futuro non rifà gli 11 minuti (oggi nessuno richiama un sito dopo che la sua fonte si è fermata);
     - ⬜ un 429 su robots.txt oggi vale come «nessuna restrizione» (come prima): decidere se deve fermare la fonte;
     - ⬜ se il Portale continua a non rispondere solo dalla raccolta di GitHub, forse c'è un filtro sugli indirizzi: va annotato, non aggirato.
 
-19. ✅ (2/1) Sito e Radar migliori, chiesti dall'utente («rendilo incredibile»). Vale solo dopo il Merge della #6.
+19. ✅ (2/1) Sito e Radar migliori, chiesti dall'utente («rendilo incredibile»). Pubblicato il 2/1.
     - **Radar 3D**: quasi tutti gli esagoni erano grigi, perché lo sconto affidabile c'è per 204 aste su 12.167 con posizione. Ora il colore di partenza è il ribasso medio dal primo prezzo noto al Portale, che c'è per 5.888 aste. Lo sconto resta a scelta.
     - **Offerte chiuse**: 45 aste su 22.977 avevano il termine per le offerte già passato ma l'asta ancora da fare. Ora sono in fondo, fuori dalle classifiche, e la scheda lo dice.
     - **Termini impossibili**: in 30 avvisi su 5.713 il termine è prima della pubblicazione o più di 120 giorni prima dell'asta (di solito l'anno sbagliato). Non si usa: la scheda dice «da verificare nell'avviso».
@@ -379,7 +378,7 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
 - ✅ Sul telefono la riga di esempi della chat allargava la pagina.
 - ✅ Coordinate fuori dall'Italia, biciclette tra le auto, prezzi base a zero, aste di oggi già iniziate, titoli tagliati, offerte minime sopra il prezzo base: corretti nella raccolta del 12-13/10.
 - ✅ 19/10: la scheda dell'asta pubblicata mostrava "Scheda non disponibile" (un file mancava nella pagina) e il piè di pagina aveva 7 link a pagine non ancora create. Corretti con la #3; ora un test controlla che ogni voce del menu e del piè di pagina porti a una pagina esistente.
-- ✅ 22-26/10, trovati dalla squadra e corretti (in attesa del Merge):
+- ✅ 22-26/10, trovati dalla squadra e corretti:
   - Combinazioni d'oro con un falso "risparmio prima casa" su uffici, D/8 e pertinenze più care della casa.
   - Fonti OMI e perito considerate concordi anche con l'OMI più alto del 54%.
   - Stato di conservazione mai passato all'OMI.
@@ -394,9 +393,9 @@ Ultimo aggiornamento: 02/01/2027 (punteggi confermati dalla zona, elenco in tabe
 - ⬜ Azioni di GitHub su Node 20 (avviso di deprecazione).
 - ✅ 26/10: sigle di provincia diverse tra aste e indice OMI corrette: 252 immobili in più con il valore OMI nei dati locali. Restano 606 "comune non trovato": 326 senza nome del comune; 280 con nomi scritti in modo diverso nell'indice ("S MARIA CAPUA VETERE", "MERANO .MERAN."), da fare.
 - ✅ 22/12, controllo breve del capo squadra (il Controllore ha saltato il turno: dati locali non di oggi): tra i 10 affari pubblicati il 21/12, il n. 4 (punteggio 78, sconto 65%) è un negozio a Napoli. La prima asta del 13/10/2026 aveva un prezzo base di 99.659 €, il 42% della stima di 236.228 € indicata sul Portale. L'avviso dice: piena proprietà, occupato senza titolo, costi per sanare le difformità già tolti dal perito nella stima. Non spiega perché il prezzo della prima asta fosse così basso. La perizia (2 MB) non si è scaricata per intero perché il Portale era lento, e non ho insistito. Con la regola del 18/12, nella #6, l'asta ha affidabilità bassa e resta fuori dagli affari.
-- ✅ 21/12, trovato dal Guardiano della raccolta e corretto (in attesa del Merge): il primo affare scelto sui dati locali (punteggio 67) era la «Quota di ½ pro-indiviso» di un terreno, senza il rischio «quota». Il sito riconosceva le quote scritte con le cifre («1/2»), non quelle scritte con un carattere solo («½», «¼»). Ora le legge allo stesso modo: sui dati del 21/12 prendono il rischio 57 aste (da 94 con questi caratteri), nessuna lo perde, e quel terreno scende a 49, fuori dagli affari. Il Revisore le ha guardate tutte e 57: 29 quote vere, 12 lotti con la quota solo su un bene secondario, 6 quote di sole pertinenze e 10 proprietà piene divise tra più persone. Sono gli stessi errori che le cifre fanno già (vedi «Da fare», punto 14). La scheda mostra il rischio appena il sito è pubblicato; punteggio e Cacciatore cambiano dalla raccolta successiva.
-- ✅ 20/12, lavoro della domenica (in attesa del Merge): tra i 10 affari pubblicati il 19/12, il n. 5 (punteggio 87, sconto 77%) era un annuncio di Olbia con tre veicoli del 1997 e del 2005 in lotti separati, al 6° tentativo dopo 5 aste deserte. La «stima» di 8.700 € era una ricerca di mercato su AutoScout del 2024. Ora auto e moto con il valore dalla sola stima e almeno 3 aste deserte hanno affidabilità bassa: punteggio al massimo 54 e fuori dagli affari. Sui dati del 20/12 cambia solo quell'annuncio (1.056 veicoli, 50 con la sola stima). Per auto e moto la fonte del valore ora si chiama «Stima indicata nell'avviso», non «Stima del perito», in scheda e assistente. Il Revisore ha tolto un «spesso non è una perizia» non dimostrato (verificato su un solo caso) e il conteggio delle aste deserte ricavato dal tentativo, che conta anche le aste aggiudicate.
-- ✅ 18/12, trovato dal Controllore dei dati e corretto (in attesa del Merge):
+- ✅ 21/12, trovato dal Guardiano della raccolta e corretto: il primo affare scelto sui dati locali (punteggio 67) era la «Quota di ½ pro-indiviso» di un terreno, senza il rischio «quota». Il sito riconosceva le quote scritte con le cifre («1/2»), non quelle scritte con un carattere solo («½», «¼»). Ora le legge allo stesso modo: sui dati del 21/12 prendono il rischio 57 aste (da 94 con questi caratteri), nessuna lo perde, e quel terreno scende a 49, fuori dagli affari. Il Revisore le ha guardate tutte e 57: 29 quote vere, 12 lotti con la quota solo su un bene secondario, 6 quote di sole pertinenze e 10 proprietà piene divise tra più persone. Sono gli stessi errori che le cifre fanno già (vedi «Da fare», punto 14). La scheda mostra il rischio appena il sito è pubblicato; punteggio e Cacciatore cambiano dalla raccolta successiva.
+- ✅ 20/12, lavoro della domenica: tra i 10 affari pubblicati il 19/12, il n. 5 (punteggio 87, sconto 77%) era un annuncio di Olbia con tre veicoli del 1997 e del 2005 in lotti separati, al 6° tentativo dopo 5 aste deserte. La «stima» di 8.700 € era una ricerca di mercato su AutoScout del 2024. Ora auto e moto con il valore dalla sola stima e almeno 3 aste deserte hanno affidabilità bassa: punteggio al massimo 54 e fuori dagli affari. Sui dati del 20/12 cambia solo quell'annuncio (1.056 veicoli, 50 con la sola stima). Per auto e moto la fonte del valore ora si chiama «Stima indicata nell'avviso», non «Stima del perito», in scheda e assistente. Il Revisore ha tolto un «spesso non è una perizia» non dimostrato (verificato su un solo caso) e il conteggio delle aste deserte ricavato dal tentativo, che conta anche le aste aggiudicate.
+- ✅ 18/12, trovato dal Controllore dei dati e corretto:
   - tra i 7 affari pubblicati il 17/12, il n. 2 era una trappola: capannone alla prima asta con il prezzo base a poco più di un quarto della stima, perché circa 290.000 € di bonifica restano a chi compra (lo dice solo l'avviso). Ora un immobile con il prezzo della prima asta alla metà della stima o meno ha affidabilità bassa, il punteggio resta al massimo 54 e il Cacciatore lo scarta. Sui dati del 18/12 erano tali proprio i 3 sconti «affidabili» sopra il 70%;
   - offerta minima più di 5 volte il prezzo base: la scheda poteva mostrare «valore 912 €» e «costo totale 614% sopra il valore». Ora, se è l'offerta minima a essere sbagliata (di solito manca la virgola dei centesimi), il valore resta con un avviso e scheda e assistente usano il 75% del prezzo base (prima la scheda diceva «È sotto l'offerta minima ammessa: a queste condizioni l'asta non conviene»). Se il prezzo base è simbolico o non si sa quale importo sia sbagliato, niente valore, con il motivo scritto;
   - nella scheda del capannone restavano «Al prezzo base: affare · 70%» e un'offerta massima consigliata di 232.300 € «costi compresi», bonifica esclusa. Ora c'è «sconto 70% da verificare» e l'avvertenza che sconto e offerta massima non comprendono quei costi.
