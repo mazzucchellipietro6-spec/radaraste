@@ -47,8 +47,12 @@ const ORDINI = {
   "Data": ["Asta più vicina", (x, y) => String(x.data).localeCompare(String(y.data))],
   "Prezzo": ["Prezzo più basso", (x, y) => (x.prezzo || 1e12) - (y.prezzo || 1e12)],
 };
-// le aste non ancora passate, nell'ordine scelto
-const scelte = ctx => { const s = settingsOf(ctx), n = Math.min(10, Math.max(3, Math.round(s.itemsShown) || 10)); return (ctx.state.aste || []).filter(a => !(daysUntil(a.data, ctx.now, ctx.timeZone) < 0)).slice(0, n).sort((ORDINI[s.sortBy] || ORDINI.Punteggio)[1]); };
+// termine per le offerte, in ora italiana. Se non può essere giusto (prima della pubblicazione, o più di 120 giorni prima dell'asta) non conta
+const roma = now => { const p = {}; for (const { type, value } of formatOf("en-GB", { timeZone: "Europe/Rome", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(now))) p[type] = value; return p.year + "-" + p.month + "-" + p.day + "T" + p.hour + ":" + p.minute; };
+const termine = a => { const x = String(a.termineOfferte || ""), g = x.slice(0, 10), d = a.dataAsta ? dayOf(a.dataAsta) - dayOf(g) : 0; return !/^\d{4}-\d{2}-\d{2}/.test(x) || (a.pubblicata && g <= String(a.pubblicata).slice(0, 10)) || d > 120 ? null : x.length > 10 ? x.slice(0, 16) : g + "T24:00"; };
+const chiusa = (a, now) => !!a.termine && a.termine <= roma(now);
+// le aste non ancora passate e con le offerte aperte, nell'ordine scelto
+const scelte = ctx => { const s = settingsOf(ctx), n = Math.min(10, Math.max(3, Math.round(s.itemsShown) || 10)); return (ctx.state.aste || []).filter(a => !(daysUntil(a.data, ctx.now, ctx.timeZone) < 0) && !chiusa(a, ctx.now)).slice(0, n).sort((ORDINI[s.sortBy] || ORDINI.Punteggio)[1]); };
 
 // ---- mappa: un punto per asta, quello acceso è l'asta di cui si parla ----
 const punto = a => { if (a.lat && a.lng) return [(a.lng - 6.6) / 11.95, (47.1 - a.lat) / 10.5]; for (let i = 0; i < PROVINCE.length; i += 6) if (PROVINCE.slice(i, i + 2) === a.provincia) return [+PROVINCE.slice(i + 2, i + 4) / 99, +PROVINCE.slice(i + 4, i + 6) / 99]; return null; };
@@ -87,13 +91,13 @@ widget = {
     const testo = await r.text(), R = JSON.parse(testo.slice(testo.indexOf("{"), testo.lastIndexOf("}") + 1));
     if (!R.migliori || !Array.isArray(R.migliori.lista)) throw new Error("riepilogo: manca la classifica");
     ctx.state.raccolta = R.aggiornato || null;
-    ctx.state.aste = R.migliori.lista.filter(a => a && a.id && a.titolo && Number.isFinite(a.punteggio)).slice(0, 10).map(a => ({
+    ctx.state.aste = R.migliori.lista.filter(a => a && a.id && a.titolo && Number.isFinite(a.punteggio)).slice(0, 20).map(a => ({
       id: String(a.id), titolo: pulito(String(a.titolo)), comune: a.comune || "", provincia: a.provincia || "", lat: a.lat, lng: a.lng,
       prezzo: a.prezzoBase, minima: a.offertaMinima, valore: a.valore, fonte: a.fonteValore, affidabilita: a.affidabilita, punti: Math.round(a.punteggio),
       // lo sconto vale solo con un valore affidabile; su una quota sarebbe calcolato sul bene intero
       sconto: /^(media|alta)$/.test(a.affidabilita) && Number.isFinite(a.sconto) ? a.sconto : null,
       quota: (a.rischi || []).includes("quota") || /[½⅓¼⅔¾]|quota (?:indivisa|(?:pari )?(?:a|di|ad)\s*(?!1\/1|1000\/1000|100)\d)/i.test(a.titolo),
-      data: a.dataAsta || String(a.termineOfferte || "").slice(0, 10),
+      data: a.dataAsta || String(a.termineOfferte || "").slice(0, 10), termine: termine(a),
     }));
   },
   timeline(ctx) { return midnights(ctx.now); },

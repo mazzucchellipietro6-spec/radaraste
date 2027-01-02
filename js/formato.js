@@ -107,7 +107,16 @@
    * 'AAAA-MM-GGTHH:MM') il termine per le offerte. Agenzia del Demanio: dal 26/10/2026 la raccolta mette in dataAsta il
    * giorno dell'asta scritto nell'avviso e il termine in termineOfferte; nei dati raccolti prima (senza termineOfferte) e
    * negli avvisi che non scrivono il giorno dell'asta (dataAsta e ora uguali al termine) la data è il termine per le
-   * offerte e il giorno dell'asta non è noto: asta null, mai inventata. */
+   * offerte e il giorno dell'asta non è noto: asta null, mai inventata.
+   * Un termine che non può essere giusto (pubblicato lo stesso giorno o dopo il termine, o termine più di 120 giorni prima
+   * dell'asta: di solito l'anno sbagliato) non vale come termine: termine null, e la data scritta resta in termineDubbio.
+   * Il 2/1/2027 erano 30 su 5.713; tra gli altri la distanza massima dall'asta è 61 giorni, e 1 su 100 supera i 7. */
+  var TERMINE_MAX_GIORNI = 120;
+  function dubbio(termine, asta, a) {
+    if (!termine || !asta) return false;
+    var pub = dataOra(a.pubblicata);
+    return !!(pub && termine.data <= pub.data) || (Date.parse(asta.data) - Date.parse(termine.data)) / 864e5 > TERMINE_MAX_GIORNI;
+  }
   var DEMANIO = 'Agenzia del Demanio';
   function dataOra(x, ora) {
     var m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{1,2})[:.](\d{2}))?/.exec(String(x || '')), o = /^(\d{1,2})[:.](\d{2})/.exec(String(ora || ''));
@@ -118,6 +127,7 @@
     a = a || {};
     var asta = dataOra(a.dataAsta, a.ora), termine = dataOra(a.termineOfferte, a.oraTermine);
     if (a.fonte === DEMANIO && asta && (!termine || (termine.data === asta.data && termine.ora === asta.ora))) return { asta: null, termine: asta };
+    if (dubbio(termine, asta, a)) return { asta: asta, termine: null, termineDubbio: termine };
     return { asta: asta, termine: termine };
   }
 
@@ -136,7 +146,8 @@
     }
   }
   /* Offerte chiuse: il termine per le offerte letto dall'avviso è già passato, anche se il giorno dell'asta non lo è.
-   * Un termine senza ora vale fino a fine giornata. Se il termine non è stato letto la risposta è false: non si sa. */
+   * Un termine senza ora vale fino a fine giornata. Se il termine non è stato letto, o non
+   * può essere giusto (termineDubbio), la risposta è false: non si sa. */
   function offerteChiuse(a, adesso) {
     var t = date(a).termine;
     adesso = adesso || adessoRoma();

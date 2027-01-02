@@ -142,7 +142,8 @@
           : 'Data, ora e luogo dell\'apertura delle offerte sono nell\'avviso PDF', qui: dem && !D.asta };
     } else {
       termine = { chiave: 'termine', data: null, ora: '', titolo: 'Termine per le offerte',
-        nota: dem ? 'Non indicato nei dati raccolti: è nell\'avviso PDF' : 'Non indicato nei dati raccolti: di solito entro le 12 del giorno feriale prima dell\'asta, verifica nell\'avviso', qui: dem };
+        nota: D.termineDubbio ? 'Da verificare nell\'avviso: la data indicata, ' + dataIt(D.termineDubbio.data) + ', non torna con la pubblicazione o con l\'asta'
+          : dem ? 'Non indicato nei dati raccolti: è nell\'avviso PDF' : 'Non indicato nei dati raccolti: di solito entro le 12 del giorno feriale prima dell\'asta, verifica nell\'avviso', qui: dem };
     }
     var astaEv = null;
     if (!dem) {

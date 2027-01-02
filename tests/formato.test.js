@@ -28,6 +28,24 @@ test('offerteChiuse: vero solo quando il termine letto dall\'avviso è passato',
   assert.equal(F.offerteChiuse({ fonte: 'Agenzia del Demanio', dataAsta: '2027-01-04', ora: '9:00' }, adesso), true);
   assert.equal(F.offerteChiuse({ fonte: 'Agenzia del Demanio', dataAsta: '2027-01-04', ora: '16:00' }, adesso), false);
   // senza il secondo argomento si usa l'ora di adesso
-  assert.equal(F.offerteChiuse(a('2020-01-01T12:00')), true);
+  assert.equal(F.offerteChiuse(a('2020-01-01T12:00', { dataAsta: '2020-01-02' })), true);
   assert.equal(F.offerteChiuse(a('2999-01-01T12:00')), false);
+});
+
+test('termine per le offerte che non può essere giusto: non vale, e l\'asta non risulta chiusa', () => {
+  const adesso = { data: '2027-01-02', ora: '12:00' };
+  const a = (o) => ({ id: 'x', fonte: 'Portale Vendite Pubbliche', pubblicata: '2026-12-28', dataAsta: '2027-03-15', ora: '10:00', ...o });
+  // l'anno sbagliato: l'avviso è uscito nove mesi dopo il termine che indica
+  const anno = a({ termineOfferte: '2026-03-12T12:00' });
+  assert.deepEqual(F.date(anno), { asta: { data: '2027-03-15', ora: '10:00' }, termine: null, termineDubbio: { data: '2026-03-12', ora: '12:00' } });
+  assert.equal(F.offerteChiuse(anno, adesso), false);
+  // anche senza la data di pubblicazione (copie salvate): troppo lontano dall'asta
+  assert.equal(F.date(a({ termineOfferte: '2026-03-12', pubblicata: undefined })).termine, null);
+  assert.equal(F.date(a({ termineOfferte: '2026-11-14', pubblicata: undefined })).termine, null, '121 giorni prima');
+  assert.ok(F.date(a({ termineOfferte: '2026-11-15', pubblicata: undefined })).termine, '120 giorni prima');
+  // pubblicato lo stesso giorno del termine, o dopo
+  assert.equal(F.date(a({ termineOfferte: '2026-12-28T14:45', dataAsta: '2027-01-28' })).termine, null);
+  assert.ok(F.date(a({ termineOfferte: '2026-12-29T14:45', dataAsta: '2027-01-28' })).termine);
+  // un termine normale già passato chiude le offerte
+  assert.equal(F.offerteChiuse(a({ termineOfferte: '2027-01-01T12:00', dataAsta: '2027-01-04', pubblicata: '2026-11-10' }), adesso), true);
 });

@@ -32,7 +32,18 @@
   // (restano nei conteggi e nell'elenco completo: l'asta c'è ancora, ma non si può più partecipare)
   function calcola(aste, oggi, opz) {
     opz = opz || {};
-    var adesso = opz.adesso || { data: oggi, ora: '' };
+    var adesso = opz.adesso || { data: oggi, ora: '' }, domani = { data: piu(oggi, 1), ora: '23:59' };
+    // le prime n, più quelle che servono per averne almeno «resti» con le offerte aperte fino a domani sera: il file si
+    // aggiorna una volta al giorno e le liste non devono svuotarsi man mano che i termini passano
+    function cheDura(lista, n, resti) {
+      var durano = 0;
+      return lista.filter(function (a, i) {
+        var dura = a.dataAsta > domani.data && !Formato.offerteChiuse(a, domani);
+        if (i >= n && (!dura || durano >= resti)) return false;
+        if (dura) durano++;
+        return true;
+      });
+    }
     var attive = aste.filter(function (a) { return a.dataAsta && a.dataAsta >= oggi; });
     var aperte = attive.filter(function (a) { return !Formato.offerteChiuse(a, adesso); });
     var ieri = piu(oggi, -1), fra7 = piu(oggi, 7), due = piu(oggi, -2);
@@ -71,8 +82,8 @@
       perCategoria: perCategoria,
       valoreTotale: Math.round(valoreTotale),
       nuove: { totale: nuove.length, dal: ieri, lista: nuove.slice(0, opz.quanteNuove || 12).map(compatta) },
-      inScadenza: { totale: scadenza.length, al: fra7, lista: scadenza.slice(0, opz.quanteScadenza || 12).map(compatta) },
-      migliori: { totale: migliori.length, lista: migliori.slice(0, opz.quanteMigliori || 14).map(compatta) },
+      inScadenza: { totale: scadenza.length, al: fra7, lista: cheDura(scadenza, opz.quanteScadenza || 12, 8).map(compatta) },
+      migliori: { totale: migliori.length, lista: cheDura(migliori, opz.quanteMigliori || 14, 10).map(compatta) },
       ribassi: { totale: ribassi.length, dal: due, lista: ribassi.slice(0, opz.quantiRibassi || 12).map(compatta) },
       sconto: sconti.length ? { medio: tonda(media(sconti)), campione: sconti.length } : null,
       scontoDalSecondo: scontiDal2.length ? { medio: tonda(media(scontiDal2)), campione: scontiDal2.length } : null,

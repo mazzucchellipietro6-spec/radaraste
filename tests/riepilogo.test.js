@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const R = require('../js/riepilogo.js');
+const Formato = require('../js/formato.js');
 
 const OGGI = '2026-10-13';
 const a = (id, o) => ({ id, titolo: 'Asta ' + id, categoria: 'immobile', regione: 'Liguria', dataAsta: '2026-11-20', prezzoBase: 100000, pubblicata: '2026-09-01', vista: '2026-09-01', ...o });
@@ -89,4 +90,18 @@ test('migliori: 14 in lista, così la home ne ha ancora 10 quando qualche termin
   const r = R.calcola(l, OGGI);
   assert.equal(r.migliori.totale, 20);
   assert.deepEqual(r.migliori.lista.map((x) => x.id), l.slice(0, 14).map((x) => x.id));
+});
+
+test('in scadenza: la lista non si svuota durante il giorno, anche se i termini delle prime passano', () => {
+  // venti aste domani con il termine oggi a mezzogiorno, poi dieci tra cinque giorni con il termine il giorno prima
+  const l = Array.from({ length: 20 }, (_, i) => a('p' + i, { dataAsta: '2026-10-14', ora: '10:00', termineOfferte: '2026-10-13T12:00' }))
+    .concat(Array.from({ length: 10 }, (_, i) => a('d' + i, { dataAsta: '2026-10-18', ora: '10:00', termineOfferte: '2026-10-17T12:00' })));
+  const r = R.calcola(l, OGGI, { adesso: { data: OGGI, ora: '08:00' } });
+  assert.equal(r.inScadenza.totale, 30);
+  const restano = r.inScadenza.lista.filter((x) => !Formato.offerteChiuse(x, { data: OGGI, ora: '13:30' }));
+  assert.equal(r.inScadenza.lista.length, 20, 'le prime 12 e altre 8 che durano');
+  assert.equal(restano.length, 8);
+  // in ordine di data, senza doppioni
+  assert.deepEqual(r.inScadenza.lista.map((x) => x.dataAsta), r.inScadenza.lista.map((x) => x.dataAsta).sort());
+  assert.equal(new Set(r.inScadenza.lista.map((x) => x.id)).size, 20);
 });

@@ -4,7 +4,7 @@ Questo file dice **da dove ripartire**. Si aggiorna ogni volta che una voce camb
 
 Legenda: ✅ fatto · 🔄 in corso · ⬜ da fare · ⏸ aspetta una tua decisione · ⛔ non si può fare (motivo indicato)
 
-Ultimo aggiornamento: 02/01/2027 (raccolta n. 86 riuscita; collaudo di tutte le pagine senza errori anche dopo il cambio d'anno; la #6 aspetta il Merge).
+Ultimo aggiornamento: 02/01/2027 (widget per iPad con le 10 aste migliori; Radar 3D con numeri, giro guidato e colore per ribasso; classifica in home; offerte chiuse. La #6 aspetta il Merge).
 
 ---
 
@@ -209,7 +209,7 @@ Ultimo aggiornamento: 02/01/2027 (raccolta n. 86 riuscita; collaudo di tutte le 
    - sforamento dei lavori e tempi di vendita nella simulazione.
    - Oggi l'orizzonte arriva a 12 mesi e la simulazione considera vittorie e cassa.
 5. 🔄 **Consulente**: ✅ lettura delle perizie nel browser (27/11, vedi "Fatto"); ⬜ avvisi quando esce l'asta giusta; ⬜ punti critici già pronti sulle card senza aprire la perizia (vedi "Da decidere").
-6. ⬜ **Radar 3D** (MapLibre + deck.gl, colonne per sconto e punteggio, esagoni, "viaggio nel tempo", "Mostrami il miglior affare", ritorno al 2D sui dispositivi lenti). Le librerie si possono prendere dal registro npm. Lo sfondo vettoriale OpenFreeMap è bloccato da questo ambiente e i suoi termini sono da verificare.
+6. ✅ **Radar 3D** (MapLibre + deck.gl, colonne per sconto e punteggio, esagoni, "viaggio nel tempo", "Mostrami il miglior affare", ritorno al 2D sui dispositivi lenti; in `main` dal 28/11). Dal 2/1 i 10 migliori sono numerati sulla mappa, c'è il giro guidato e gli esagoni si colorano per ribasso o per sconto. ⬜ Lo sfondo vettoriale OpenFreeMap è bloccato da questo ambiente: qui si prova solo con i confini delle regioni.
 7. ⬜ **Idee extra**:
    - s) storico delle aste concluse e "a quanto si vendono davvero" (il Portale non pubblica il prezzo di aggiudicazione: si può dire solo se è stata aggiudicata);
    - t) affitti: ✅ affitto OMI e rendimento lordo già nel punteggio e nella scheda; resta il rendimento netto;
@@ -253,6 +253,12 @@ Ultimo aggiornamento: 02/01/2027 (raccolta n. 86 riuscita; collaudo di tutte le 
     - ⬜ ricordare il fallimento per tutta la raccolta, così un chiamante futuro non rifà gli 11 minuti (oggi nessuno richiama un sito dopo che la sua fonte si è fermata);
     - ⬜ un 429 su robots.txt oggi vale come «nessuna restrizione» (come prima): decidere se deve fermare la fonte;
     - ⬜ se il Portale continua a non rispondere solo dalla raccolta di GitHub, forse c'è un filtro sugli indirizzi: va annotato, non aggirato.
+
+19. ✅ (2/1) Sito e Radar migliori, chiesti dall'utente («rendilo incredibile»). Vale solo dopo il Merge della #6.
+    - **Radar 3D**: quasi tutti gli esagoni erano grigi, perché lo sconto affidabile c'è per 204 aste su 12.167 con posizione. Ora il colore di partenza è il ribasso medio dal primo prezzo noto al Portale, che c'è per 5.888 aste. Lo sconto resta a scelta.
+    - **Offerte chiuse**: 75 aste su 22.977 avevano il termine per le offerte già passato ma l'asta ancora da fare; 10 erano tra le prime 24 dell'elenco. Ora sono in fondo, fuori dalle classifiche, e la scheda lo dice.
+    - **Home**: classifica delle 10 aste migliori.
+20. ✅ (2/1) Widget «Aste migliori» per la schermata Home di iPad e iPhone, chiesto dall'utente. Il sorgente è in `widget-ipad/`; legge `data/riepilogo.js` del sito pubblicato, quindi mostra la classifica di `main`. ⬜ Da provare su un iPad vero: qui le misure sono calcolate, non viste.
 
 ---
 

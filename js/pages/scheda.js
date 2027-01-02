@@ -140,10 +140,14 @@
   // giorno dell'asta e termine per le offerte (js/formato.js): del Demanio a volte si conosce solo il termine
   function dateAsta(a) { return window.Formato.date(a); }
 
+  // termine che non può essere giusto (js/formato.js): si dice la data scritta nell'avviso, senza contarla
+  function testoDubbio(D) { return 'Termine per le offerte da verificare nell\'avviso: la data indicata (' + esc(quandoEsteso(D.termineDubbio.data, D.termineDubbio.ora)) + ') non torna con la pubblicazione o con l\'asta.'; }
+
   function bloccoPrezzo(a, r) {
     // conto alla rovescia: al termine per le offerte, se l'avviso lo dice (è la scadenza che conta per partecipare), altrimenti
     // all'asta. Con il termine già passato niente conto: la scheda dice che le offerte sono chiuse.
-    var dem = a.fonte === DEMANIO, D = dateAsta(a), x = D.termine || D.asta, soloTermine = !!x && x === D.termine, chiuse = window.Formato.offerteChiuse(a);
+    var dem = a.fonte === DEMANIO, D = dateAsta(a), x = D.termine || D.asta, soloTermine = !!x && x === D.termine;
+    var passata = !!(D.asta && D.asta.data < window.Formato.adessoRoma().data), chiuse = !passata && window.Formato.offerteChiuse(a);
     var t = x && istante(x.data, x.ora), futura = t && t > Date.now() && !chiuse;
     var base = r.prezzoBase ? '<b class="sc-grande">' + U.eur(r.prezzoBase) + '</b>'
       : '<b class="sc-grande sc-grande-nd">' + (dem ? 'Nel PDF dell\'avviso' : 'Non indicato') + '</b>';
@@ -152,9 +156,10 @@
       '<div><span class="sc-et">Offerta minima</span><b class="sc-medio">' + (r.offertaMinima ? U.eur(r.offertaMinima) : '—') + '</b></div></div>' +
       (futura ? '<div class="sc-conto-box"><span class="sc-et">' + (soloTermine ? 'Mancano al termine per le offerte' : 'Mancano all\'asta') + '</span><div class="sc-conto" data-conto="' + t + '" data-blocchi="1" aria-hidden="true">' + blocchiConto(t) + '</div>' +
         '<span class="sr-only">' + esc(conto(t, x.ora)) + '</span></div>' : '') +
-      (chiuse ? '<p class="sc-chiuse">' + U.icona('allerta') + '<span><b>Offerte chiuse.</b> Il termine per presentare le offerte è passato: a quest\'asta non si può più partecipare. Se va deserta, di solito torna con un prezzo più basso.</span></p>' : '') +
+      (chiuse ? '<p class="sc-chiuse">' + U.icona('allerta') + '<span><b>Offerte chiuse.</b> Il termine per presentare le offerte è passato: a quest\'asta non si può più partecipare.' + (dem ? '' : ' Se va deserta, di solito torna con un prezzo più basso.') + '</span></p>' : '') +
       '<p class="sc-quando">' + U.icona('calendario') + '<span>' + (D.asta ? 'Asta ' + esc(quandoEsteso(D.asta.data, D.asta.ora)) + (D.termine ? ' · offerte ' + (chiuse ? 'chiuse ' : 'entro ') + esc(quandoEsteso(D.termine.data, D.termine.ora)) : '')
         : D.termine ? (chiuse ? 'Offerte chiuse ' : 'Offerte entro ') + esc(quandoEsteso(D.termine.data, D.termine.ora)) : 'Data ' + nd(a)) + '</span></p>' +
+      (D.termineDubbio && !passata ? '<p class="sc-quando">' + U.icona('allerta') + '<span class="sc-attenzione">' + testoDubbio(D) + '</span></p>' : '') +
       '</div>';
   }
 
@@ -226,7 +231,7 @@
     } else {
       // Demanio senza l'ora della gara: niente ore contate fino a fine giornata
       h += tile(dem && x && !x.ora ? 'Data dell\'asta' : 'Data e ora dell\'asta', x ? esc(quandoEsteso(x.data, x.ora)) : nd(a), dem && x && !x.ora ? 'Ora e luogo della gara sono nell\'avviso' : contoDi(t, x && x.ora), 't-testo t-medio');
-      h += tile('Termine per le offerte', te ? esc(quandoEsteso(te.data, te.ora)) : nd(a), to ? contoDi(to, '1') : 'Di solito entro le 12 del giorno feriale prima dell\'asta: verifica nell\'avviso', 't-testo t-medio');
+      h += tile('Termine per le offerte', te ? esc(quandoEsteso(te.data, te.ora)) : D.termineDubbio ? 'Da verificare' : nd(a), to ? contoDi(to, '1') : D.termineDubbio ? 'L\'avviso indica ' + esc(quandoEsteso(D.termineDubbio.data, D.termineDubbio.ora)) + ', che non torna. Di solito è entro le 12 del giorno feriale prima dell\'asta' : 'Di solito entro le 12 del giorno feriale prima dell\'asta: verifica nell\'avviso', 't-testo t-medio');
     }
     return '<section class="sc-sez" id="sez-numeri" aria-labelledby="h-numeri"><h2 id="h-numeri" class="sr-only">Prezzi e date</h2><div class="sc-numeri">' + h + '</div></section>';
   }

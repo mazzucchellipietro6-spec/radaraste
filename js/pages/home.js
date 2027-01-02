@@ -120,7 +120,7 @@
 
     // la raccolta è di qualche ora fa: via anche le aste con il termine per le offerte passato nel frattempo
     var adesso = window.Formato.adessoRoma();
-    function aperta(a) { return !window.Formato.offerteChiuse(a, adesso); }
+    function aperta(a) { return !(a.dataAsta && a.dataAsta < adesso.data) && !window.Formato.offerteChiuse(a, adesso); }
     // classifica solo con aste che hanno davvero un punteggio (calcolato dalla raccolta con js/punteggio.js)
     var migliori = (R.migliori && R.migliori.lista || []).filter(function (a) { return a.punteggio != null && isFinite(a.punteggio) && aperta(a); }).slice(0, 10);
     if (migliori.length) {
@@ -137,9 +137,10 @@
     }
 
     schede(R.nuove.lista.slice(0, 8), '#nuove', 'Nessuna asta nuova nelle ultime 24 ore.');
-    linkTutte('#linkNuove', R.nuove.totale, R.nuove.lista.length);
-    schede(R.inScadenza.lista.filter(aperta).slice(0, 8), '#scadenza', 'Nessuna asta nei prossimi 7 giorni.');
-    linkTutte('#linkScadenza', R.inScadenza.totale, R.inScadenza.lista.length);
+    linkTutte('#linkNuove', R.nuove.totale, Math.min(8, R.nuove.lista.length));
+    var vicine = R.inScadenza.lista.filter(aperta).slice(0, 8);
+    schede(vicine, '#scadenza', R.inScadenza.totale ? 'Le aste più vicine hanno le offerte già chiuse: le altre sono nell\'elenco completo.' : 'Nessuna asta nei prossimi 7 giorni.');
+    linkTutte('#linkScadenza', R.inScadenza.totale, vicine.length);
 
     document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-segui]'); if (!b) return;

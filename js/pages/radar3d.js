@@ -29,6 +29,7 @@
   var PASSO_MS = 1800, PASSO_CALMO_MS = 4000;         // viaggio nel tempo: un mese ogni…
   var ATTESA_SFONDO_MS = 7000;
   var QUANTI_MIGLIORI = 10;
+  var VELO = 95;                                       // esagoni con troppe poche aste: trasparenti, così non si confondono con una classe
   var TAPPA_MS = 8000, VOLO_TAPPA_MS = 2600;          // giro dei migliori: tempo su ogni asta, volo compreso
   var K_MISURA = 'radaraste.radar3d.misura';
   var USA_OPENFREEMAP = true;                         // false: subito le tile raster di OpenStreetMap
@@ -211,7 +212,7 @@
     $('#r3Mappa').classList.add('ripiegato');
     $('#r3Carico').hidden = true; $('#r3Tempo').hidden = true; $('#r3Avviso').hidden = true; $('#r3Tip').hidden = true;
     $('#r3Migliore').hidden = true; $('#r3AvviaGiro').hidden = true;
-    chiudiGiro(true); togliSegnaposti();
+    chiudiScheda(true); chiudiGiro(true); togliSegnaposti();
     var r = $('#r3Riprova');
     if (r) r.addEventListener('click', function () { location.href = 'radar3d.html?forza3d=1'; });
     if (dati) { aggiornaTesti(); }
@@ -258,7 +259,7 @@
       new D.HexagonLayer({
         id: 'esagoni', data: visibili, visible: opEs > 0.02, opacity: 0.9 * opEs, pickable: opEs > 0.5,
         gpuAggregation: false, getPosition: posizione, radius: raggio, coverage: 0.86, extruded: true, material: luce,
-        getColorValue: coloreEsagono, colorDomain: R.DOMINIO_ESAGONI, colorRange: c[misura], colorScaleType: 'quantize',
+        getColorValue: coloreEsagono, colorDomain: R.DOMINIO_ESAGONI, colorRange: [c[misura][0].concat([VELO])].concat(c[misura].slice(1)), colorScaleType: 'quantize',
         getElevationValue: contaEsagono, elevationDomain: maxEsagono ? [0, maxEsagono] : null, elevationRange: [0, ALTEZZA_ESAGONO_PX],
         elevationScale: mpp, onSetElevationDomain: suDominio, autoHighlight: true, highlightColor: evid,
         updateTriggers: { getColorValue: misura }
@@ -316,6 +317,8 @@
   /* ---------- scheda dell'asta ---------- */
   function htmlScheda(pt) {
     var a = pt.a, p = pt.punteggio, fa = fascia(p), aff = a.affidabilita, sc = R.scontoAffidabile(a), D = window.Formato ? window.Formato.date(a) : { asta: null };
+    // se i ribassi dicono che le aste sono state di più di quelle che risultano al Portale: «almeno»
+    var tm = window.Punteggio && window.Punteggio.tentativoMinimo ? window.Punteggio.tentativoMinimo(a) : null;
     var xd = D.asta || D.termine, q = U.quando && xd ? U.quando(xd.data) : '';
     var insieme = pt.insieme > 1 && dati ? (dati.perPosizione[pt.chiave] || []).filter(function (x) { return x !== pt; }) : [];
     var scontoTesto = sc != null ? U.pct(sc, 0) : a.sconto != null && isFinite(a.sconto) ? U.pct(a.sconto, 0) + ' <small>con valore poco affidabile: non conta nell\'altezza</small>' : '<span class="muted">non stimato</span>';
@@ -328,7 +331,7 @@
       '<dl class="kv r3-kv">' +
         '<div><dt>Prezzo base</dt><dd>' + (a.prezzoBase ? U.eur(a.prezzoBase) : '<span class="muted">nell\'avviso</span>') + '</dd></div>' +
         '<div><dt>Sconto sul valore</dt><dd>' + scontoTesto + '</dd></div>' +
-        (pt.ribasso != null ? '<div><dt>Ribasso dal primo prezzo</dt><dd>' + U.pct(pt.ribasso, 0) + ' <small>era ' + U.eur(a.primoPrezzo) + '; ora è il ' + num(a.tentativo) + '° tentativo</small></dd></div>' : '') +
+        (pt.ribasso != null ? '<div><dt>Ribasso dal primo prezzo</dt><dd>' + U.pct(pt.ribasso, 0) + ' <small>era ' + U.eur(a.primoPrezzo) + ' alla prima asta che risulta al Portale; ora è ' + (tm ? 'almeno ' : '') + 'il ' + num(tm ? tm.tentativo : a.tentativo) + '° tentativo</small></dd></div>' : '') +
         '<div><dt>Punteggio affare</dt><dd>' + (p == null ? '<span class="muted">non calcolato</span>' : Math.round(p) + ' su 100') + '</dd></div>' +
         '<div><dt>Offerta massima consigliata</dt><dd>' + (a.offertaMax > 0 ? U.eur(a.offertaMax) : '<span class="muted">non calcolabile</span>') + '</dd></div>' +
         '<div><dt>Affidabilità del valore</dt><dd>' + (NOMI_AFF[aff] ? NOMI_AFF[aff] : '<span class="muted">valore non stimato</span>') + '</dd></div>' +
@@ -629,6 +632,7 @@
     b.disabled = !top.length;
     b.title = top.length ? '' : 'Nessuna asta con valore affidabile' + dove;
     $('#r3AvviaGiro').disabled = top.length < 2;
+    $('#r3AvviaGiro span').textContent = top.length > 1 ? 'Giro dei ' + top.length + ' migliori' : 'Giro dei migliori';
     metti(top);
     // testo alternativo della mappa
     if (!fermo) $('#r3Alt').textContent = 'Mappa 3D delle aste in corso' + dove + ': ' + aste(nVis) + ' con posizione, di cui ' + num(nAlte) + ' colonne alte quanto lo sconto (valore affidabile) e ' + num(nVis - nAlte) +
@@ -641,8 +645,8 @@
       var rib = misura === 'ribasso', cl = c[misura], et = rib ? ['meno di 20%', '20–30%', '30–40%', '40–50%', '50% e oltre'] : ['meno di 10%', '10–20%', '20–30%', '30–40%', '40% e oltre'];
       return '<p class="r3-leg-t">Esagoni · ' + (rib ? 'ribasso medio' : 'sconto medio') + '</p><ul class="r3-leg-lista">' +
         et.map(function (t, i) { return '<li><i style="background:' + css(cl[i + 1]) + '"></i>' + t + '</li>'; }).join('') +
-        '<li><i style="background:' + css(cl[0]) + '"></i>meno di ' + R.MINIMO + (rib ? ' aste ribassate' : ' aste affidabili') + '</li></ul><p class="r3-leg-n">' +
-        (rib ? 'Quanto il prezzo è sceso dalla prima asta: un ribasso alto non è per forza un affare. ' : '') + 'Altezza: numero di aste. Avvicina per le colonne.</p>';
+        '<li><i style="background:' + css(cl[0], VELO / 255) + '"></i>meno di ' + R.MINIMO + (rib ? ' aste dal 2° tentativo' : ' aste affidabili') + '</li></ul><p class="r3-leg-n">' +
+        (rib ? 'Quanto il prezzo è sceso dalla prima asta che risulta al Portale: un ribasso alto non è per forza un affare. ' : '') + 'Altezza: numero di aste. Avvicina per le colonne.</p>';
     }
     var g = 'linear-gradient(90deg,' + css(c.s0) + ',' + css(c.s50) + ',' + css(c.s100) + ')';
     return '<p class="r3-leg-t">Colonne · punteggio</p><div class="r3-leg-scala" style="background:' + g + '"></div>' +
@@ -812,6 +816,8 @@
       if ($('#r3Scheda').hasAttribute('data-aperto')) { chiudiScheda(); e.preventDefault(); }
     });
     trascinabile($('#r3Scheda'), function () { chiudiScheda(); });
+    // chi usa la scheda durante il giro la trova ferma: il contenuto non cambia sotto le dita o sotto il fuoco
+    ['pointerdown', 'wheel', 'touchstart', 'focusin'].forEach(function (t) { $('#r3Scheda').addEventListener(t, pausaGiro, { passive: true }); });
     trascinabile($('#r3Info'), function () { chiudiInfo(); });
     var suCambio = function (mq, fn) { try { mq.addEventListener('change', fn); } catch (e) { try { mq.addListener(fn); } catch (e2) {} } };
     suCambio(TELEFONO, adattaLayout);
